@@ -1,0 +1,6 @@
+.verdict { font-weight: 700; padding: 0.05em 0.45em; border-radius: 0.25em; white-space: nowrap; }
+.verdict.tradeable { background: #2e9e44; color: #fff; }
+.verdict.marginal { background: #f5d000; color: #222; }
+.verdict.avoid { background: #d63031; color: #fff; }
+.verdict.few { background: #8a8a8a; color: #fff; }
+.verdict.pending { background: transparent; color: #8a8a8a; border: 1px solid #8a8a8a; }

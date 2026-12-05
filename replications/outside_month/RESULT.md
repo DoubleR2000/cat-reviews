@@ -13,7 +13,8 @@ In the book's own years it reproduces (+2.45% vs +0.82%, 15 cases), so the claim
 
 - **Rule** (Altucher, *Trade Like a Hedge Fund*, T12): a month whose high is strictly above the prior month's high
   and low strictly below its low; buy at its close, sell at the next month's close; 0.10% round trip.
-- **Data:** S&P 500 price index, Chronos_Indices `golden/SP500.csv` copied 2026-12-05 to
+- **Data:** S&P 500 price index, our daily file (compiled from TradingView, Investing.com and Barchart; not
+  included), copied 2026-12-05 to
   `research/data/rt/sp500_2026-12-05/` (sha256 26f25b8e…). Monthly bars from daily, 1962-01 → 2026-12
   (real highs and lows start 1962-01-02). No dividends on either side.
 - **Verdict lines** were set before this run (I-039's card), but after the per-window averages had been seen

@@ -1,0 +1,52 @@
+# CAT reviews
+
+Trading ideas from books and papers, tested in the open by Riccardo Ronco. Every review ends in one of four
+verdicts from CAT, the Chronos Alpha Tester:
+
+| Verdict | Meaning |
+|---|---|
+| **Tradeable** | A real edge: worth implementing. |
+| **Marginal** | A small edge at best; harmless, not worth the effort. |
+| **Avoid** | No edge, or a negative one: trading it will hurt you. |
+| **Too few trades** | Not enough cases to say anything. |
+
+**Website:** https://doubler2000.github.io/cat-reviews/ (one page per idea, with charts).
+
+## How every idea is tested
+
+1. **The verdict lines come first.** Before a backtest runs, the numbers that make it Tradeable, Marginal or Avoid are
+   written down and committed (`PLAN.md` in the study's folder). The git history shows they came before the result.
+2. **Out of the author's sample.** The claim is judged on years the author did not test.
+3. **After costs**, against a stated baseline (an ordinary day, month or window of the same market).
+4. **Two engines.** Every test runs in Python and in RealTest, and the two must agree trade by trade
+   (`compare.py` in each study). Disagreements found on the way are written up: they are usually traps.
+
+## What is here
+
+```
+replications/<study>/     rules.py, run.py, compare.py, rt/*.rts (RealTest), RESULT.md, README.md (data needed)
+tests/                    tests on synthetic data only: they refuse to read real data
+tools/review_charts.py    the charts on the website
+docs/                     the website (MkDocs Material)
+```
+
+**No price data is included.** Our series come from vendors whose terms do not allow redistribution. Each study's
+README says which series it needs and where to put them, so you can re-run it on your own copy.
+
+## Run a study
+
+Python 3.11 with `polars`, `numpy`, `matplotlib`, `pytest`; RealTest for the `.rts` scripts.
+
+```
+python -m pytest tests -q
+cd replications/<study>
+python run.py            # prints the result, writes nothing
+python run.py --live     # also writes the trades and RealTest's CSVs
+```
+
+Then import and run the `.rts` in RealTest, and `python compare.py` to check the two engines agree.
+
+## Licence
+
+Code: MIT (`LICENSE`). Review text and charts: CC BY 4.0. Ideas belong to the authors cited on each page; the
+rules are described in our own words.
