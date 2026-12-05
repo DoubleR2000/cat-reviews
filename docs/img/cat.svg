@@ -79,7 +79,7 @@
     <text x="135" y="382" fill="#1d6b2d" font-size="11">worth implementing</text>
     <rect x="230" y="340" width="150" height="56" rx="6" fill="#fdf3d6" stroke="#c9a400"/>
     <text x="305" y="364" fill="#7a6300" font-weight="700">Marginal</text>
-    <text x="305" y="382" fill="#7a6300" font-size="11">small edge, harmless</text>
+    <text x="305" y="382" fill="#7a6300" font-size="11">small edge, not worth it</text>
     <rect x="400" y="340" width="150" height="56" rx="6" fill="#fbe5e5" stroke="#d63031"/>
     <text x="475" y="364" fill="#9b1c1c" font-weight="700">Avoid</text>
     <text x="475" y="382" fill="#9b1c1c" font-size="11">will hurt you</text>

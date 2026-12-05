@@ -42,6 +42,7 @@ turned up a trap worth writing down.
 | <span class="verdict avoid">Avoid</span> | No better than the baseline, or worse: trading it will hurt you. |
 | <span class="verdict few">Too few trades</span> | Not enough cases to say anything. |
 
+
 ## 7. The Tradeable bar rises with every idea tested
 
 Test enough ideas and some will look good by luck alone: at t ≥ 2 about one dead idea in forty clears the bar.
