@@ -292,26 +292,30 @@ def exhibit3(s, out):
     panels = {"market volatility, last 20 days (annualised)": c["vol_20d"],
               "distance above the 200-day average": c["vs_200d"], "move over the 5 days before": c["prior_5d"]}
     panels.update(s.extra)
-    fig, axes = plt.subplots(1, len(panels), figsize=(3.2 * len(panels), 3.8), dpi=110, sharey=True)
+    rows = math.ceil(len(panels) / 2)  # two panels a row, so it reads at phone width
+    fig, axes = plt.subplots(rows, 2, figsize=(9, 3.9 * rows + 0.7), dpi=110, sharey=True, squeeze=False, layout="constrained")
+    for ax in axes.flat[len(panels):]:
+        ax.set_visible(False)
     lines = []
-    for ax, (name, v) in zip(np.atleast_1d(axes), panels.items()):
+    for ax, (name, v) in zip(axes.flat, panels.items()):
         g = groups(v.to_numpy(), c["net"].to_numpy(), baseline=s.baseline)
         ax.bar(range(5), g["mean"] * 100, color=[BLUE if t >= 2 else "#9bbbe0" for t in g["t"].fill_nan(0)])
         for i, r in enumerate(g.iter_rows(named=True)):
             ax.text(i, r["mean"] * 100, f"n {r['n']}\nt {r['t']:.1f}", ha="center",
-                    va="bottom" if r["mean"] >= 0 else "top", fontsize=6.5)
+                    va="bottom" if r["mean"] >= 0 else "top", fontsize=9)
         fmt = (lambda x: f"{x:.0f}") if "RSI" in name else (lambda x: f"{x:.1%}".replace("-", "−"))
-        ax.set_xticks(range(5), [f"{fmt(a)}\nto {fmt(b)}" for a, b in zip(g["lo"], g["hi"])], fontsize=6.5)
+        ax.set_xticks(range(5), [f"{fmt(a)}\nto {fmt(b)}" for a, b in zip(g["lo"], g["hi"])], fontsize=9)
         ax.axhline(0, color="black", lw=0.5)
         ax.axhline(s.baseline * 100, color=GREY, ls="--", lw=1.0)
         ax.margins(y=0.25)
-        ax.set_title(name, fontsize=8.5)
+        ax.set_title(name[0].upper() + name[1:], fontsize=11)
+        ax.tick_params(axis="y", labelsize=9)
         _style(ax)
         lines.append(f"{name[0].upper() + name[1:]}: lowest fifth {_pct(g['mean'][0])}, highest fifth {_pct(g['mean'][-1])}")
-    np.atleast_1d(axes)[0].set_ylabel("average trade after costs, %")
-    fig.suptitle(f"Exhibit 3. When it works best: {label} in five equal groups (dark: t ≥ 2 above the baseline, "
-                 "dashed). A description, not a rule", fontsize=10)
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    for row in axes:
+        row[0].set_ylabel("average trade after costs, %", fontsize=10)
+    fig.suptitle(f"Exhibit 3. When it works best: {label} in five equal groups\n"
+                 "dark: t ≥ 2 above the baseline (dashed). A description, not a rule", fontsize=12)
     fig.savefig(out)
     plt.close(fig)
     text = (f"{c.height} trades ({label}), average after costs, against a baseline of {_pct(s.baseline)}. "
@@ -365,7 +369,7 @@ def page(s, notes):
             f"{s.what} The same four exhibits are made for every review, by "
             "[one tool](https://github.com/DoubleR2000/cat-reviews/blob/main/tools/trade_report.py). They describe "
             "the trades; they don't change the verdict, and a rule read off them would be a new idea to test on its "
-            "own.\n")
+            "own. On a phone, tap a chart to see it full size.\n")
     blocks = [head]
     for n, (name, how) in EXHIBITS.items():
         if n not in notes:

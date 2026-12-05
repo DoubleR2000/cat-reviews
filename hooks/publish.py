@@ -13,6 +13,7 @@ docs/index.md), with the next review's teaser from docs/coming.yml above them un
 A review's companion page, docs/trades/<id>.md (made by tools/trade_report.py), is built only while its
 review is live, is linked from the end of the review, and stays out of the menu (not_in_nav in mkdocs.yml).
 """
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -63,6 +64,14 @@ def _live(config):
     metas = [{**meta, "summary": build_index.summary(body)}
              for meta, body in map(build_index.read, sorted((docs / "reviews").glob("*.md")))]
     return [m for m in metas if build_index.is_live(m, today())]
+
+
+_IMG = re.compile(r'<img [^>]*src="([^"]+)"[^>]*>')
+
+
+def on_page_content(html, page, config, files):
+    """Every chart in a page opens full size on a tap: a phone shows it full screen, where pinch-zoom works."""
+    return _IMG.sub(lambda m: f'<a class="zoom" href="{m.group(1)}">{m.group(0)}</a>', html)
 
 
 def on_post_build(config):
