@@ -57,9 +57,10 @@ def _build_with(out, **extra):
     """Build the site with some extra: settings replaced; return the output folder."""
     import subprocess, sys
     text = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    import re
     for key, value in extra.items():
-        assert f'{key}: ""' in text, key
-        text = text.replace(f'{key}: ""', f'{key}: "{value}"')
+        text, n = re.subn(rf'(?m)^(\s*{key}): ".*"', lambda m: f'{m.group(1)}: "{value}"', text)
+        assert n == 1, key
     cfg = ROOT / "_test_build.yml"
     cfg.write_text(text, encoding="utf-8")
     try:
@@ -92,7 +93,7 @@ def test_no_comment_form_without_a_relay(tmp_path):
 
 
 def test_every_book_links_to_amazon_uk_without_a_tag(tmp_path):
-    out = _build_with(tmp_path)
+    out = _build_with(tmp_path, amazon_tag="")
     books = [p for p in REVIEWS if build_index.read(p)[0].get("book")]
     assert books
     for page in books:
