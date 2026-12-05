@@ -123,12 +123,15 @@ def test_home_shows_the_verdict_word_in_its_colour():
     assert '<span class="verdict avoid">Avoid</span>' in build_index.home([meta])
 
 
-def _queued_site(tmp_path):
-    """A copy of the site with one review due in the future and one due in the past; built."""
+def _queued_site(tmp_path, coming=None):
+    """A copy of the site with one review due in the future and one due in the past; built.
+    `coming`: the text of docs/coming.yml in the copy (else the real one)."""
     import shutil, subprocess, sys
     from datetime import date, timedelta
     docs = tmp_path / "docs"
-    shutil.copytree(ROOT / "docs", docs)
+    shutil.copytree(ROOT / "docs", docs, dirs_exist_ok=True)
+    if coming is not None:
+        (docs / "coming.yml").write_text(coming, encoding="utf-8")
     template = (ROOT / "docs" / "reviews" / "I-039.md").read_text(encoding="utf-8")
     for rid, when in [("I-998", date.today() + timedelta(days=30)), ("I-997", date.today() - timedelta(days=1))]:
         text = template.replace("id: I-039", f"id: {rid}").replace("title: Outside month", f"title: Queued {rid}")
@@ -270,3 +273,28 @@ def test_every_page_shows_the_cat_logo_and_uses_it_as_the_tab_icon(tmp_path):
         page = _page(out, rel)
         assert 'rel="icon" href="' in page and 'img/logo.svg"' in page.split('rel="icon"', 1)[1][:80], rel
         assert 'class="md-header__button md-logo"' in page and 'logo.svg" alt="logo"' in page, rel
+
+
+def test_coming_shows_the_next_queued_review_and_drops_it_on_its_day():
+    from datetime import date
+    entries = [{"id": "I-050", "title": "Later", "publish": date(2026, 12, 15), "teaser": "Later one."},
+               {"id": "I-049", "title": "Next", "publish": date(2026, 12, 8), "teaser": "Next one."}]
+    box = build_index.coming(entries, date(2026, 12, 5))
+    assert "Coming Tuesday 8 December: I-049 Next" in box and "Next one." in box and "I-050" not in box
+    assert "I-050 Later" in build_index.coming(entries, date(2026, 12, 8))     # its day: I-049 is live, not coming
+    assert build_index.coming(entries, date(2026, 12, 15)) == ""
+    assert build_index.coming([], date(2026, 12, 5)) == ""
+
+
+def test_home_shows_the_teaser_until_its_day(tmp_path):
+    import yaml
+    from datetime import date, timedelta
+    (tmp_path / "docs").mkdir()
+    soon, gone = date.today() + timedelta(days=3), date.today() - timedelta(days=1)
+    coming = [{"id": "I-996", "title": "Soon", "publish": soon, "teaser": "A teaser for soon."},
+              {"id": "I-995", "title": "Gone", "publish": gone, "teaser": "Already out."}]
+    out = _queued_site(tmp_path, coming=yaml.safe_dump(coming))
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert "A teaser for soon." in home and "I-996 Soon" in home
+    assert "Already out." not in home
+    assert not (out / "coming.yml").exists()
