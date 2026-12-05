@@ -1,0 +1,6 @@
+# Cloudflare Worker: the CAT reviews comment relay (see worker.js).
+# Deploy:  npx wrangler deploy            (from this folder)
+# Secret:  npx wrangler secret put GITHUB_TOKEN   (typed by the owner, never stored in a file)
+name = "cat-comments-relay"
+main = "worker.js"
+compatibility_date = "2026-12-01"

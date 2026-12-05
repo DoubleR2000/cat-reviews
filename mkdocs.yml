@@ -26,15 +26,21 @@ extra_css:
 # leave empty and no counting script is added.
 extra:
   goatcounter: "catreviews"
-  # Private comments (web3forms.com). The access key is public by design: it only lets a
-  # form deliver to the mailbox it was issued for. Leave empty and no form is shown.
-  web3forms_key: ""
+  # Private comments: the address of the comment relay (tools/comment-relay, a Cloudflare
+  # Worker that files each comment in a private repo). Empty: no form is shown.
+  comment_endpoint: ""
+  # Amazon Associates UK tracking tag (e.g. "name-21"). Empty: plain links, no disclosure.
+  # Set: every book link carries it and the required disclosure is printed beside it.
+  amazon_tag: ""
 
 markdown_extensions:
   - tables
   - attr_list
   - admonition
   - toc: {permalink: true}
+
+not_in_nav: |
+  /thanks.md
 
 nav:
   - Home: index.md
