@@ -58,6 +58,7 @@ exclude_docs: |
 
 not_in_nav: |
   /thanks.md
+  /trades/
 
 nav:
   - Home: index.md
