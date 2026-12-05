@@ -35,8 +35,9 @@ I publish all of it, failures included, because a review you can't check is just
 
 ## What I'm not
 
-- **Not paid by RealTest**, or by any software maker, data vendor, broker or author whose idea I review. I use
-  RealTest because it's good at this, and I pay for it like anyone else.
+- **Not paid by RealTest**, or by any software maker, data vendor, broker or author whose idea I review. I pay for
+  my RealTest licence and I really like it, but I don't take its word alone: every test is run again in my own
+  Python code, and the two must agree trade by trade.
 - **Not selling anything.** No course, no newsletter upsell, no signals. No affiliate links.
 - **Not giving advice.** These are research notes on published ideas. Nothing here tells you what to trade.
 
