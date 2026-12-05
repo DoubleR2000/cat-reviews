@@ -151,7 +151,6 @@ def test_home_shows_the_verdict_word_in_its_colour():
 
 
 
-
 def test_every_verdict_code_has_a_readers_word():
     words = [build_index.LABEL[v] for v in build_index.VERDICTS]
     assert words == ["Tradeable", "Marginal", "Avoid", "Too few trades", "Verdict pending"]
