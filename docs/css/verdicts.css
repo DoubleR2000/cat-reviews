@@ -4,3 +4,12 @@
 .verdict.avoid { background: #d63031; color: #fff; }
 .verdict.few { background: #8a8a8a; color: #fff; }
 .verdict.pending { background: transparent; color: #8a8a8a; border: 1px solid #8a8a8a; }
+
+/* Private comment form at the foot of each review */
+.private-comment form { display: grid; gap: .8rem; max-width: 40rem; }
+.private-comment label { display: grid; gap: .3rem; font-size: .75rem; }
+.private-comment input[type=text], .private-comment input[type=email], .private-comment textarea {
+  font: inherit; padding: .4rem .5rem; border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 4px; background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
+.private-comment .hp { display: none; }
+.private-comment button { justify-self: start; cursor: pointer; }
