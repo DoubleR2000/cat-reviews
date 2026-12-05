@@ -40,6 +40,12 @@ saves you from trading it.
 
 I publish all of it, failures included, because a review you can't check is just another opinion.
 
+The only way to make progress is to apply the scientific method as much as possible, and the idea that we can
+repeat the same "experiment" and get the same result is the foundation of that. Without a common starting point we
+cannot have a conversation, and it is only fair to share with fellow traders the genuine tools I use to get to
+certain conclusions. This way I am really open to debate, fair criticism and suggestions, and we can all learn and
+become better traders. **You have to do your own homework.**
+
 ## What I'm not
 
 - **Not paid by RealTest**, or by any software maker, data vendor, broker or author whose idea I review. I pay for
