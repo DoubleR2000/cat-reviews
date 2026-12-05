@@ -25,6 +25,11 @@ extra_css:
 # Visitor counts (GoatCounter: no cookies). The account name from goatcounter.com;
 # leave empty and no counting script is added.
 extra:
+  # The RSS icon in every page's footer (the feed is written by hooks/publish.py).
+  social:
+    - icon: fontawesome/solid/square-rss
+      link: https://doubler2000.github.io/cat-reviews/feed.xml
+      name: RSS feed of new reviews
   goatcounter: "catreviews"
   # Private comments: the address of the comment relay (tools/comment-relay, a Cloudflare
   # Worker that files each comment in a private repo). Empty: no form is shown.
