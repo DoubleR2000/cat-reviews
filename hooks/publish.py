@@ -6,7 +6,8 @@ morning, so it appears on its day with no push. A review without `publish` is li
 
 The Reviews menu is built here from the live pages, so a new review never edits mkdocs.yml.
 
-The home page's scoreboard and review table are filled here from the live reviews (the marker in
+The front page's dashboard (build_index.dashboard: tiles, verdict counts, chart, review table) is filled here
+from the live reviews and their trade pages (the marker in
 docs/index.md), with the next review's teaser from docs/coming.yml above them until its day
 (build_index.coming), and every review ends with "Read next": two other live reviews (build_index.read_next).
 
@@ -86,7 +87,9 @@ def on_page_markdown(markdown, page, config, files):
         path = Path(config["docs_dir"]) / COMING
         entries = (yaml.safe_load(path.read_text(encoding="utf-8")) or []) if path.exists() else []
         teaser = build_index.coming(entries, today())
-        return markdown.replace(MARKER, teaser + "\n" + build_index.scoreboard(live) + "\n\n" + build_index.table(live))
+        trades = {m["id"]: build_index.trades_on_page(p.read_text(encoding="utf-8"))
+                  for m in live if (p := Path(config["docs_dir"]) / TRADES / f'{m["id"]}.md').exists()}
+        return markdown.replace(MARKER, build_index.dashboard(live, trades, teaser))
     if page.meta.get("id") and page.file.src_uri.startswith("reviews/"):
         md = Path(page.file.src_uri).name  # file.name has no ".md"
         if (Path(config["docs_dir"]) / TRADES / md).exists():

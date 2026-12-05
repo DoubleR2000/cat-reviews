@@ -1,5 +1,6 @@
 """The website: every review page carries what a verdict needs, and the home page lists every review."""
 import importlib.util
+import re
 from pathlib import Path
 
 import pytest
@@ -25,7 +26,7 @@ def test_review_has_what_a_verdict_needs(page):
     assert meta["verdict"] in build_index.VERDICTS
     assert meta["id"] == page.stem
     assert "## Verdict lines" in body and "**When they were set:**" in body
-    assert f'class="verdict {build_index.VERDICTS[meta["verdict"]]}"' in body
+    assert build_index.badge(meta["verdict"]) in body  # the reader's word, in its colour
     assert (ROOT / meta["code"]).is_dir(), f"code folder {meta['code']} not in the repo"
     assert f"tree/main/{meta['code']})" in body
 
@@ -140,6 +141,92 @@ def test_home_shows_the_verdict_word_in_its_colour():
     assert '<span class="verdict avoid">Avoid</span>' in build_index.home([meta])
 
 
+
+
+
+
+
+
+
+
+
+
+
+def test_every_verdict_code_has_a_readers_word():
+    words = [build_index.LABEL[v] for v in build_index.VERDICTS]
+    assert words == ["Tradeable", "Marginal", "Avoid", "Too few trades", "Verdict pending"]
+
+
+# Each review's average trade in the author's years and in the years it was judged on: the study's own numbers.
+BOOK_AND_JUDGED = {
+    "I-039": ("replications/outside_month/numbers.json", ["windows", "book 1993-2003"], ["windows", "out of sample"]),
+    "I-029": ("replications/calendar_index/numbers.json", ["I-029", "windows", "QQQ book 1999-03 -> 2003-06"],
+              ["I-029", "windows", "QQQ after 2003-06 (judged)"]),
+    "I-033": ("replications/calendar_index/numbers.json", ["I-033", "windows", "book years to 2003, pooled"],
+              ["I-033", "windows", "from 2004, pooled (judged)"]),
+    "I-037": ("replications/calendar_index/numbers.json", ["I-037", "windows", "author 1990-2020 (short)"],
+              ["I-037", "windows", "1950-1989 + 2021 -> (judged, short)"]),
+}
+
+
+@pytest.mark.parametrize("page", REVIEWS, ids=lambda p: p.stem)
+def test_in_book_and_after_are_the_studys_own_numbers(page):
+    import json
+    from functools import reduce
+    meta = build_index.read(page)[0]
+    if page.stem not in BOOK_AND_JUDGED:
+        assert "in_book" not in meta and "after" not in meta, page.stem
+        return
+    path, book, judged = BOOK_AND_JUDGED[page.stem]
+    numbers = json.loads((ROOT / path).read_text(encoding="utf-8"))
+    window = lambda keys: reduce(lambda d, k: d[k], keys, numbers)["trade_mean"]
+    assert meta["in_book"] == pytest.approx(window(book), abs=5e-6)
+    assert meta["after"] == pytest.approx(window(judged), abs=5e-6)
+
+
+def test_trades_on_page_reads_exhibit_ones_count():
+    assert build_index.trades_on_page("# X\n\n![Exhibit 1](a.png)\n\n1,088 trades, 53% winners, adding up to") == 1088
+    with pytest.raises(ValueError):
+        build_index.trades_on_page("# A page with no trade count\n")
+
+
+def _dash(**kw):
+    from datetime import date
+    live = [_m("I-1", "Tradeable") | {"in_book": 0.0245, "after": -0.0000394}, _m("I-2", "Marginal"), _m("I-3"),
+            _m("I-4", "pending")]
+    return build_index.dashboard(live, kw.get("trades", {"I-1": 88, "I-3": 12}))
+
+
+def test_dashboard_tiles_count_ideas_tradeable_trades_and_the_next_bar():
+    import re
+    html = _dash()
+    tile = lambda name: re.search(rf'<div class="lab">{name}</div><div class="num mono">([^<]+)</div>', html).group(1)
+    assert tile("Ideas tested") == "4"
+    assert tile("Tradeable") == "1"
+    assert tile("Trades analysed") == "100"
+    assert tile("Bar for the next idea") == "t ≥ 2.33"  # tools/bar.py tradeable_t(5): the 5th idea
+    for word, n in [("Tradeable", 1), ("Marginal", 1), ("Avoid", 1), ("Verdict pending", 1)]:
+        assert f'<span class="verdict {build_index.VERDICTS[build_index.CODE[word]]}">{word}</span> <span class="mono">{n}</span>' in html
+
+
+def test_dashboard_chart_and_table_show_book_and_after_only_where_known():
+    html = _dash()
+    chart = html.split('<svg class="slope"', 1)[1].split("</svg>", 1)[0]
+    assert "I-1" in chart and "I-2" not in chart
+    assert "+2.45%" in chart and "−0.00%" in chart
+    row = lambda rid: next(l for l in html.splitlines() if f"[{rid} T{rid}]" in l)
+    assert "+2.45%" in row("I-1") and "−0.00%" in row("I-1")
+    assert row("I-2").count("—") == 2
+    assert "[Trades](trades/I-1.md)" in row("I-1") and "Trades" not in row("I-2")
+
+
+def test_dashboard_points_to_the_newest_trade_page():
+    html = _dash()
+    strip = html.split('<div class="trade-strip">', 1)[1].split("</div>\n</div>", 1)[0]
+    assert 'href="trades/I-3/"' in strip and "img/I-3/trades_money.png" in strip  # I-3 is newest of the two
+    assert '<div class="trade-strip">' not in _dash(trades={})  # no trade page yet: no strip
+
+
 def _queued_site(tmp_path, coming=None):
     """A copy of the site with one review due in the future and one due in the past; built.
     `coming`: the text of docs/coming.yml in the copy (else the real one)."""
@@ -155,7 +242,8 @@ def _queued_site(tmp_path, coming=None):
         text = text.replace("reviewed: ", f"publish: {when.isoformat()}\nreviewed: ", 1)
         (docs / "reviews" / f"{rid}.md").write_text(text, encoding="utf-8")
         (docs / "trades").mkdir(exist_ok=True)
-        (docs / "trades" / f"{rid}.md").write_text(f"# {rid}: every trade\n\nExhibits.\n", encoding="utf-8")
+        (docs / "trades" / f"{rid}.md").write_text(f"# {rid}: every trade\n\n12 trades, 50% winners.\n",
+                                                   encoding="utf-8")
     cfg = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
     cfg = cfg.replace("docs_dir: docs", f"docs_dir: {docs.as_posix()}")
     cfg = cfg.replace("  - hooks/publish.py", f"  - {(ROOT / 'hooks' / 'publish.py').as_posix()}")
@@ -197,13 +285,6 @@ def _m(rid, verdict="Avoid", book=None, code="c", reviewed="2026-12-05", related
     return {**m, **({"book": book} if book else {}), **({"related": related} if related else {})}
 
 
-def test_scoreboard_counts_each_verdict():
-    line = build_index.scoreboard([_m("I-1"), _m("I-2"), _m("I-3", "Marginal"), _m("I-4", "pending")])
-    assert line.startswith("**4 ideas tested:**")
-    assert '0 <span class="verdict tradeable">Tradeable</span>' in line and '1 <span class="verdict marginal">Marginal</span>' in line
-    assert '2 <span class="verdict avoid">Avoid</span>' in line and '1 <span class="verdict pending">verdict pending</span>' in line
-
-
 def test_read_next_prefers_related_then_book_then_code_then_newest():
     metas = [_m("I-1", book="B", code="x"), _m("I-2", book="B"), _m("I-3", code="x"), _m("I-4", reviewed="2027-01-01"),
              _m("I-5", code="y", related=["I-9", "I-3"])]
@@ -216,7 +297,18 @@ def test_read_next_prefers_related_then_book_then_code_then_newest():
 def test_home_shows_the_scoreboard_of_live_reviews_only(tmp_path):
     out = _queued_site(tmp_path)
     home = (out / "index.html").read_text(encoding="utf-8")
-    assert f"{len(LIVE) + 1} ideas tested:" in home      # I-997 is live, I-998 is queued: not counted
+    tested = f'<div class="lab">Ideas tested</div><div class="num mono">{len(LIVE) + 1}</div>'
+    assert tested in home                                 # I-997 is live, I-998 is queued: not counted
+    assert 'href="trades/I-997/"' in home and "trades/I-998" not in home  # newest live trade page, never a queued one
+
+
+def test_home_is_dark_with_the_logo_beside_the_headline(tmp_path):
+    out = _build_with(tmp_path)
+    home = _page(out, "index.html")
+    assert 'data-md-color-scheme="slate"' in home and 'data-md-component="palette"' not in home  # dark, no toggle
+    hero = home.split('<div class="hero">', 1)[1].split('<div class="hero-end">', 1)[0]
+    assert '<div class="hero-logo" role="img" aria-label="CAT logo' in hero and "<h1" in hero
+    assert '<a class="zoom"' not in hero  # the logo is not a chart
 
 
 def test_every_live_review_has_two_read_next_links_to_live_reviews(tmp_path):
