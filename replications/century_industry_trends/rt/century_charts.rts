@@ -1,0 +1,30 @@
+Notes:
+	RealTest's own trade charts for the forum article: a few signal trades since the paper,
+	with the entry band (upper), the stop band (lower) and the ratcheted stop drawn by RealTest.
+
+Include:	?scriptpath?/century.rts
+
+Settings:
+	EndDate:	Latest
+	SaveTradesAs:
+	SaveStatsAs:
+	SaveScanAs:
+	SaveTradeChartsTo:	?scriptpath?/../forum/img/rt
+	SaveTradeChartsMax:	4
+	ChartVisibleBars:	60
+	ChartTradeExtra:	30
+	ChartTradeExtraAfter:	Exit
+	ChartVolumePane:	False
+	ChartLogScale:	False
+	ChartImageWidth:	1400
+	ChartImageHeight:	800
+
+Charts:
+	Upper:	{color: blue}	upper
+	Lower:	{color: #888888, line: dashed}	lower
+	Stop:	{color: red}	IF(BarDate >= T.DateIn and BarDate <= T.DateOut, Highest(lower, SinceTrue(BarDate = T.DateIn) + 1), NaN)
+
+Trades:
+	Loss:	{$-2}	-T.Profit
+	Filter:	T.Strat = 1 and T.DateIn >= 20250101 and T.DateOut > 0 and T.Bars >= 40
+	Sort:	Loss
