@@ -77,6 +77,19 @@ def _page(out, rel):
     return (out / rel).read_text(encoding="utf-8")
 
 
+def test_every_chart_opens_full_size_on_a_tap(tmp_path):
+    import re
+    out = _build_with(tmp_path)
+    for rel in ["trades/I-039/index.html", "reviews/I-039/index.html"]:
+        html = _page(out, rel)
+        html = html[html.index("<article"):html.index("</article>")]  # the page's own images, not the logo
+        imgs = re.findall(r"<img [^>]*>", html)
+        assert imgs, rel
+        for img in imgs:
+            src = re.search(r'src="([^"]+)"', img).group(1)
+            assert f'<a class="zoom" href="{src}">{img}</a>' in html, (rel, src)
+
+
 def test_comment_form_on_every_review_and_nowhere_else(tmp_path):
     out = _build_with(tmp_path, comment_endpoint=RELAY)
     for page in LIVE:
