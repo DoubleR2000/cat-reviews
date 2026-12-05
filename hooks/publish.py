@@ -6,7 +6,8 @@ morning, so it appears on its day with no push. A review without `publish` is li
 
 The Reviews menu is built here from the live pages, so a new review never edits mkdocs.yml.
 
-The home page's review table is filled here from the live reviews (the marker in docs/index.md).
+The home page's scoreboard and review table are filled here from the live reviews (the marker in
+docs/index.md), and every review ends with "Read next": two other live reviews (build_index.read_next).
 """
 import sys
 from datetime import datetime, timezone
@@ -61,6 +62,9 @@ def on_post_build(config):
 
 def on_page_markdown(markdown, page, config, files):
     markdown = markdown.replace(AFFILIATE, WITH_TAG if config["extra"].get("amazon_tag") else NO_LINKS)
-    if MARKER not in markdown:
-        return markdown
-    return markdown.replace(MARKER, build_index.table(_live(config)))
+    if MARKER in markdown:
+        live = _live(config)
+        return markdown.replace(MARKER, build_index.scoreboard(live) + "\n\n" + build_index.table(live))
+    if page.meta.get("id") and page.file.src_uri.startswith("reviews/"):
+        return markdown + build_index.read_next_section(page.meta, _live(config))
+    return markdown

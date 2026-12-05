@@ -63,14 +63,51 @@ def is_live(meta, today: date) -> bool:
     return p is None or p <= today
 
 
+def published(meta) -> str:
+    return str(publish_date(meta) or meta["reviewed"])
+
+
+def newest_first(metas):
+    return sorted(metas, key=lambda m: (published(m), m["id"]), reverse=True)
+
+
+def badge(verdict) -> str:
+    return f'<span class="verdict {VERDICTS[verdict]}">{LABEL.get(verdict, verdict)}</span>'
+
+
 def table(metas):
     """The review table, newest first (publish date, else reviewed date)."""
-    when = lambda m: str(publish_date(m) or m["reviewed"])
-    rows = sorted(metas, key=lambda m: (when(m), m["id"]), reverse=True)
     lines = ["| Verdict | Idea | Source | Published |", "|---|---|---|---|"]
-    lines += [f'| <span class="verdict {VERDICTS[m["verdict"]]}">{LABEL.get(m["verdict"], m["verdict"])}</span> '
-              f'| [{m["id"]} {m["title"]}](reviews/{m["id"]}.md) | {m["source"]} | {when(m)} |' for m in rows]
+    lines += [f'| {badge(m["verdict"])} | [{m["id"]} {m["title"]}](reviews/{m["id"]}.md) | {m["source"]} '
+              f'| {published(m)} |' for m in newest_first(metas)]
     return "\n".join(lines) + "\n"
+
+
+def scoreboard(metas) -> str:
+    """One line: how many ideas were tested and how many got each verdict."""
+    counts = " · ".join(f'{sum(m["verdict"] == v for m in metas)} {badge(v)}' for v in VERDICTS
+                        if v != "too few trades" or any(m["verdict"] == v for m in metas))
+    return f"**{len(metas)} ideas tested:** {counts}"
+
+
+def read_next(meta, metas, n=2):
+    """Two other live reviews: the ones it names in `related`, then same book, same code, then the newest."""
+    others = [m for m in metas if m["id"] != meta["id"]]
+    by_id = {m["id"]: m for m in others}
+    order = ([by_id[r] for r in meta.get("related", []) if r in by_id]
+             + [m for m in others if meta.get("book") and m.get("book") == meta["book"]]
+             + [m for m in others if m.get("code") == meta.get("code")]
+             + newest_first(others))
+    picked = []
+    for m in order:
+        if m not in picked:
+            picked.append(m)
+    return picked[:n]
+
+
+def read_next_section(meta, metas) -> str:
+    items = "\n".join(f'- [{m["id"]} {m["title"]}]({m["id"]}.md) {badge(m["verdict"])}' for m in read_next(meta, metas))
+    return f"\n\n## Read next\n\n{items}\n"
 
 
 FEED = "feed.xml"
