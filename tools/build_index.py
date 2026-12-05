@@ -83,6 +83,23 @@ def table(metas):
     return "\n".join(lines) + "\n"
 
 
+def coming(entries, today: date) -> str:
+    """The home page's teaser: the earliest entry of docs/coming.yml not yet out (publish after today), as a box.
+
+    Each entry: id, title, publish (date), teaser (one paragraph). On its publish day it drops out by itself,
+    and the review it announces goes live the same morning.
+    """
+    ahead = sorted((e for e in entries if date.fromisoformat(str(e["publish"])) > today),
+                   key=lambda e: str(e["publish"]))
+    if not ahead:
+        return ""
+    e = ahead[0]
+    when = date.fromisoformat(str(e["publish"]))
+    head = f"Coming {when:%A} {when.day} {when:%B}: {e['id']} {e['title']}"
+    body = " ".join(str(e["teaser"]).split())
+    return f'!!! info "{head}"\n    {body}\n'
+
+
 def scoreboard(metas) -> str:
     """One line: how many ideas were tested and how many got each verdict."""
     counts = " · ".join(f'{sum(m["verdict"] == v for m in metas)} {badge(v)}' for v in VERDICTS
