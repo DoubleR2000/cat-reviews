@@ -105,3 +105,13 @@ def test_judge_baseline_is_uptrend_days_from_the_split_over_the_median_hold():
     assert base.len() < f.filter(pl.col("date") >= date(2018, 1, 1)).height       # some days are not uptrend
     assert f.filter(pl.col("uptrend") & (pl.col("date") < date(2018, 1, 1))).height > 0  # and some are before 2018
     assert v["edge"] == pytest.approx(0.02 - base.mean())
+
+
+def test_no_lookahead_trades_before_a_cut_do_not_change_when_later_bars_are_removed():
+    rng = np.random.default_rng(7)
+    d = series(list(100 * np.exp(np.cumsum(rng.normal(0.0004, 0.012, 1500)))))
+    full = rules.trades(d)
+    assert full.height > 20
+    for cut in d["date"].to_list()[300::60]:
+        part = rules.trades(d.filter(pl.col("date") <= cut))
+        assert full.filter(pl.col("exit") <= cut).equals(part), cut
