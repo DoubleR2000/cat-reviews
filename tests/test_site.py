@@ -160,3 +160,18 @@ def test_is_live_on_its_day_not_before():
     assert not build_index.is_live(m, date(2027, 1, 11))
     assert build_index.is_live(m, date(2027, 1, 12))
     assert build_index.is_live({}, date(2000, 1, 1))
+
+
+def test_feed_lists_live_reviews_only_newest_first(tmp_path):
+    import xml.etree.ElementTree as ET
+    out = _queued_site(tmp_path)
+    root = ET.fromstring((out / "feed.xml").read_text(encoding="utf-8"))
+    links = [i.findtext("link") for i in root.iter("item")]
+    assert not any("I-998" in l for l in links)                       # queued: not in the feed yet
+    from email.utils import parsedate_to_datetime
+    dates = [parsedate_to_datetime(i.findtext("pubDate")) for i in root.iter("item")]
+    assert dates == sorted(dates, reverse=True)                        # newest first
+    assert "https://doubler2000.github.io/cat-reviews/reviews/I-997/" in links  # due yesterday: in
+    assert len(links) == len(REVIEWS) + 1
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert "feed.xml" in home and 'type="application/rss+xml"' in home

@@ -47,10 +47,19 @@ WITH_TAG = ("Book links go to Amazon UK with my associate tag: if you buy, I ear
             "to you. It never affects a verdict.")
 
 
+def _live(config):
+    docs = Path(config["docs_dir"])
+    metas = [build_index.read(p)[0] for p in sorted((docs / "reviews").glob("*.md"))]
+    return [m for m in metas if build_index.is_live(m, today())]
+
+
+def on_post_build(config):
+    out = Path(config["site_dir"]) / build_index.FEED
+    out.write_text(build_index.feed(_live(config), config["site_url"]), encoding="utf-8")
+
+
 def on_page_markdown(markdown, page, config, files):
     markdown = markdown.replace(AFFILIATE, WITH_TAG if config["extra"].get("amazon_tag") else NO_LINKS)
     if MARKER not in markdown:
         return markdown
-    docs = Path(config["docs_dir"])
-    metas = [build_index.read(p)[0] for p in sorted((docs / "reviews").glob("*.md"))]
-    return markdown.replace(MARKER, build_index.table([m for m in metas if build_index.is_live(m, today())]))
+    return markdown.replace(MARKER, build_index.table(_live(config)))
