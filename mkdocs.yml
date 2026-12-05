@@ -50,9 +50,4 @@ nav:
   - The CAT: cat.md
   - How we test: method.md
   - About: about.md
-  - Reviews:
-      - I-018 A century of industry trends: reviews/I-018.md
-      - I-029 End-of-month panic: reviews/I-029.md
-      - I-033 Four down closes: reviews/I-033.md
-      - I-037 Autumn seasonal: reviews/I-037.md
-      - I-039 Outside month: reviews/I-039.md
+  - Reviews: []   # filled by hooks/publish.py from the live reviews

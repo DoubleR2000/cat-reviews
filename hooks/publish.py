@@ -4,6 +4,8 @@ A finished review waits in docs/reviews/ with `publish: YYYY-MM-DD` in its front
 date (UTC) it is not built, not in the menu, not on the home page. The workflow rebuilds the site every
 morning, so it appears on its day with no push. A review without `publish` is live.
 
+The Reviews menu is built here from the live pages, so a new review never edits mkdocs.yml.
+
 The home page's review table is filled here from the live reviews (the marker in docs/index.md).
 """
 import sys
@@ -14,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import build_index  # noqa: E402
 
 MARKER = "<!-- REVIEWS -->"
+REVIEWS = "Reviews"  # the menu section this hook fills with the live reviews
 _hidden: set[str] = set()
 
 
@@ -23,25 +26,13 @@ def today():
 
 def on_config(config):
     docs = Path(config["docs_dir"])
+    pages = sorted((docs / "reviews").glob("*.md"))
+    metas = {p.name: build_index.read(p)[0] for p in pages}
     _hidden.clear()
-    _hidden.update(f"reviews/{p.name}" for p in sorted((docs / "reviews").glob("*.md"))
-                   if not build_index.is_live(build_index.read(p)[0], today()))
-    config["nav"] = _drop(config["nav"])
+    _hidden.update(f"reviews/{n}" for n, m in metas.items() if not build_index.is_live(m, today()))
+    live = [{f'{m["id"]} {m["title"]}': f"reviews/{n}"} for n, m in metas.items() if f"reviews/{n}" not in _hidden]
+    config["nav"] = [{REVIEWS: live} if isinstance(i, dict) and REVIEWS in i else i for i in config["nav"]]
     return config
-
-
-def _drop(nav):
-    out = []
-    for item in nav:
-        if isinstance(item, dict):
-            (title, value), = item.items()
-            if isinstance(value, list):
-                out.append({title: _drop(value)})
-            elif value not in _hidden:
-                out.append(item)
-        elif item not in _hidden:
-            out.append(item)
-    return out
 
 
 def on_files(files, config):
@@ -50,7 +41,14 @@ def on_files(files, config):
     return files
 
 
+AFFILIATE = "<!-- AFFILIATE -->"
+NO_LINKS = "No affiliate links."
+WITH_TAG = ("Book links go to Amazon UK with my associate tag: if you buy, I earn a small commission at no cost "
+            "to you. It never affects a verdict.")
+
+
 def on_page_markdown(markdown, page, config, files):
+    markdown = markdown.replace(AFFILIATE, WITH_TAG if config["extra"].get("amazon_tag") else NO_LINKS)
     if MARKER not in markdown:
         return markdown
     docs = Path(config["docs_dir"])

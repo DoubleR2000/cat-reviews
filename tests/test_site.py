@@ -99,10 +99,14 @@ def test_every_book_links_to_amazon_uk_without_a_tag(tmp_path):
         built = _page(out, f"reviews/{page.stem}/index.html")
         assert 'href="https://www.amazon.co.uk/s?k=' in built, page.stem
         assert "tag=" not in built and "Amazon Associate" not in built, page.stem
+    about = _page(out, "about/index.html")
+    assert "No affiliate links." in about and "commission" not in about and "AFFILIATE" not in about
 
 
 def test_amazon_tag_goes_on_every_book_link_with_its_disclosure(tmp_path):
     out = _build_with(tmp_path, amazon_tag="test-21")
+    about = _page(out, "about/index.html")
+    assert "small commission" in about and "never affects a verdict" in about and "No affiliate links" not in about
     for page in REVIEWS:
         built = _page(out, f"reviews/{page.stem}/index.html")
         if build_index.read(page)[0].get("book"):
@@ -131,9 +135,6 @@ def _queued_site(tmp_path):
     cfg = cfg.replace("docs_dir: docs", f"docs_dir: {docs.as_posix()}")
     cfg = cfg.replace("  - hooks/publish.py", f"  - {(ROOT / 'hooks' / 'publish.py').as_posix()}")
     cfg = cfg.replace("custom_dir: overrides", f"custom_dir: {(ROOT / 'overrides').as_posix()}")
-    cfg = cfg.replace("      - I-039 Outside month: reviews/I-039.md",
-                      "      - I-039 Outside month: reviews/I-039.md\n"
-                      "      - I-998 Queued: reviews/I-998.md\n      - I-997 Queued: reviews/I-997.md")
     (tmp_path / "mkdocs.yml").write_text(cfg, encoding="utf-8")
     out = tmp_path / "site"
     subprocess.run([sys.executable, "-m", "mkdocs", "build", "-q", "-f", str(tmp_path / "mkdocs.yml"), "-d", str(out)],
@@ -146,7 +147,9 @@ def test_a_queued_review_stays_hidden_until_its_date(tmp_path):
     home = (out / "index.html").read_text(encoding="utf-8")
     assert not (out / "reviews" / "I-998").exists()
     assert "I-998" not in home
-    assert "I-998" not in (out / "reviews" / "I-039" / "index.html").read_text(encoding="utf-8")  # not in the menu
+    menu = (out / "reviews" / "I-039" / "index.html").read_text(encoding="utf-8")
+    assert "I-998" not in menu
+    assert "I-997 Queued I-997" in menu  # in the menu with no line in mkdocs.yml: the hook builds it
     assert (out / "reviews" / "I-997" / "index.html").exists() and "I-997" in home
     assert "I-039" in home and "<!-- REVIEWS -->" not in home
 
