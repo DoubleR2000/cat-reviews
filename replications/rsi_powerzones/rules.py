@@ -102,3 +102,25 @@ def forward_table(daily, entries, lo, hi, draws=10_000):
         if len(sig) >= 2:
             out[h] = signal_stats(sig, pool, draws)
     return out
+
+
+TRADEABLE_EDGE, TRADEABLE_T, MIN_TRADES = 0.002, 2.39, 30      # PLAN.md; t from tools/bar.py 6 (the 6th idea)
+
+
+def verdict(edge, tstat, n):
+    """The verdict lines in PLAN.md."""
+    if n < MIN_TRADES:
+        return "too few trades"
+    if edge >= TRADEABLE_EDGE and tstat >= TRADEABLE_T:
+        return "Tradeable"
+    return "Marginal" if edge > 0 else "Avoid"
+
+
+def judge(daily, t, since):
+    """Net trade returns against every uptrend day's return over the trades' median holding length, from `since`."""
+    h = int(round(t["bars"].median()))
+    base = forward(daily, h).filter(pl.col("uptrend") & (pl.col("date") >= since))["ret"]
+    edge = float(t["net"].mean() - base.mean())
+    tstat = float(welch_t(t["net"], base))
+    return {"hold_bars": h, "baseline_mean": float(base.mean()), "trade_mean": float(t["net"].mean()),
+            "edge": edge, "welch_t": tstat, "trades": t.height, "verdict": verdict(edge, tstat, t.height)}

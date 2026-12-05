@@ -57,6 +57,29 @@ def autumn_chart(windows, base_short, path):
     plt.close(fig)
 
 
+def markets_chart(numbers, path):
+    """I-041 on each market: average trade after costs, the book's years beside the years after."""
+    import json
+    r = json.loads(numbers.read_text(encoding="utf-8"))
+    names = [v["market"].split(" (")[0] + "\n" + k for k, v in r.items()]
+    periods = lambda v: list(v["periods"].values())
+    before = [periods(v)[0]["30/25"]["avg_net"] * 100 for v in r.values()]
+    after = [periods(v)[-1]["30/25"]["avg_net"] * 100 for v in r.values()]
+    x = range(len(names))
+    fig, ax = plt.subplots(figsize=(9, 4.2), dpi=110)
+    ax.bar([i - 0.2 for i in x], before, width=0.4, color=SHADE, edgecolor="#b8a571", label="to 2017")
+    ax.bar([i + 0.2 for i in x], after, width=0.4, color=TRADE, label="2018 on")
+    ax.axhline(0, color="black", lw=0.5)
+    ax.set_xticks(list(x), names, fontsize=8)
+    ax.set_ylabel("average trade after costs, %")
+    ax.set_title("I-041 RSI(4) PowerZones 30/25 on SPY and eight European and UK ETFs", fontsize=11)
+    ax.legend(frameon=False, fontsize=9)
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def charts():
     """(path, function, args) for every chart; numbers are the baselines from each study's numbers.json."""
     om = pl.read_csv(RT / "outside_month_out" / "python_trades.csv", try_parse_dates=True)
@@ -74,11 +97,17 @@ def charts():
          (i033, 0.00048, (date(1993, 1, 1), date(2003, 12, 31)),
           "I-033 SPY and QQQ after the 4th straight down close: close to next close")),
         (IMG / "I-037" / "years.png", autumn_chart, (read("python_I-037_autumn.csv"), -0.0062)),
+        (IMG / "I-041" / "growth.png", growth_chart,
+         (pl.read_csv(RT / "rsi_out" / "python_SPY_30_25.csv", try_parse_dates=True).select(date="entry", net="net"),
+          0.0016, (date(1993, 1, 29), date(2017, 12, 31)),
+          "I-041 RSI(4) PowerZones 30/25 on SPY, 1993-2026, after costs")),
+        (IMG / "I-041" / "markets.png", markets_chart, (ROOT / "replications" / "rsi_powerzones" / "numbers.json",)),
     ]
 
 
 def main(argv):
-    todo = charts()
+    only = [a for a in argv if a.startswith("I-")]
+    todo = [c for c in charts() if not only or c[0].parent.name in only]
     if "--live" not in argv:
         print("Would write:", *[str(p.relative_to(ROOT)) for p, _, _ in todo], "Add --live.", sep="\n  ")
         return

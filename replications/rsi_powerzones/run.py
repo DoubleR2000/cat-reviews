@@ -12,16 +12,14 @@ import sys
 from datetime import date
 from pathlib import Path
 
-import numpy as np
 import polars as pl
 
-from rules import forward, forward_table, trades, welch_t
+from rules import forward_table, judge, trades
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / "data" / "rt" / "rsi_2026-12-05"
 OUT = HERE.parents[1] / "data" / "rt" / "rsi_out"
 US_COST, EU_COST = 0.0005, 0.0010                      # a side
-TRADEABLE_EDGE, TRADEABLE_T, MIN_TRADES = 0.002, 2.39, 30      # PLAN.md; t from tools/bar.py 6
 SPLIT = date(2018, 1, 1)
 END = date(2099, 1, 1)
 
@@ -61,22 +59,6 @@ def summary(t):
             "two_units": float((t["units"] == 2).mean())}
 
 
-def judge(daily, t):
-    """The verdict lines: net trade returns against uptrend days' returns over the median holding length."""
-    h = int(round(t["bars"].median()))
-    base = forward(daily, h).filter(pl.col("uptrend") & (pl.col("date") >= SPLIT))["ret"]
-    edge = float(t["net"].mean() - base.mean())
-    tstat = float(welch_t(t["net"], base))
-    if t.height < MIN_TRADES:
-        v = "too few trades"
-    elif edge >= TRADEABLE_EDGE and tstat >= TRADEABLE_T:
-        v = "Tradeable"
-    else:
-        v = "Marginal" if edge > 0 else "Avoid"
-    return {"hold_bars": h, "baseline_mean": float(base.mean()), "trade_mean": float(t["net"].mean()),
-            "edge": edge, "welch_t": tstat, "trades": t.height, "verdict": v}
-
-
 def market(ticker, draws):
     d = load(ticker)
     cost = US_COST if ticker == "SPY" else EU_COST
@@ -91,7 +73,7 @@ def market(ticker, draws):
         r["periods"][p] = {"30/25": summary(between(t30, lo, hi)), "25/20": summary(between(t25, lo, hi)),
                            "forward": forward_table(d, between(t30, lo, hi)["entry"], lo, hi, draws)}
     if ticker == "SPY":
-        r["verdict"] = judge(d, between(t30, SPLIT, END))
+        r["verdict"] = judge(d, between(t30, SPLIT, END), SPLIT)
     return r, {"30_25": t30, "25_20": t25}, d
 
 

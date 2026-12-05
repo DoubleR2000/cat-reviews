@@ -10,6 +10,8 @@ build_index = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(build_index)
 
 REVIEWS = sorted((ROOT / "docs" / "reviews").glob("*.md"))
+# The built site holds only the reviews live today (UTC); a queued one appears on its publish day.
+LIVE = [p for p in REVIEWS if build_index.is_live(build_index.read(p)[0], build_index.datetime.now(build_index.timezone.utc).date())]
 
 
 def test_there_are_reviews():
@@ -44,7 +46,7 @@ def test_every_built_review_ends_with_its_source(tmp_path):
     import subprocess, sys
     from markupsafe import escape  # what the page template escapes with
     subprocess.run([sys.executable, "-m", "mkdocs", "build", "-q", "-d", str(tmp_path)], cwd=ROOT, check=True)
-    for page in REVIEWS:
+    for page in LIVE:
         source = escape(build_index.read(page)[0]["source"])
         built = (tmp_path / "reviews" / page.stem / "index.html").read_text(encoding="utf-8")
         assert f"<strong>Source:</strong> {source}" in built, page.stem
@@ -77,7 +79,7 @@ def _page(out, rel):
 
 def test_comment_form_on_every_review_and_nowhere_else(tmp_path):
     out = _build_with(tmp_path, comment_endpoint=RELAY)
-    for page in REVIEWS:
+    for page in LIVE:
         built = _page(out, f"reviews/{page.stem}/index.html")
         assert f'action="{RELAY}"' in built, page.stem
         assert f'name="review" value="{page.stem}"' in built, page.stem
@@ -88,13 +90,13 @@ def test_comment_form_on_every_review_and_nowhere_else(tmp_path):
 
 def test_no_comment_form_without_a_relay(tmp_path):
     out = _build_with(tmp_path, comment_endpoint="")
-    for page in REVIEWS:
+    for page in LIVE:
         assert 'name="botcheck"' not in _page(out, f"reviews/{page.stem}/index.html"), page.stem
 
 
 def test_every_book_links_to_amazon_uk_without_a_tag(tmp_path):
     out = _build_with(tmp_path, amazon_tag="")
-    books = [p for p in REVIEWS if build_index.read(p)[0].get("book")]
+    books = [p for p in LIVE if build_index.read(p)[0].get("book")]
     assert books
     for page in books:
         built = _page(out, f"reviews/{page.stem}/index.html")
@@ -108,7 +110,7 @@ def test_amazon_tag_goes_on_every_book_link_with_its_disclosure(tmp_path):
     out = _build_with(tmp_path, amazon_tag="test-21")
     about = _page(out, "about/index.html")
     assert "small commission" in about and "never affects a verdict" in about and "No affiliate links" not in about
-    for page in REVIEWS:
+    for page in LIVE:
         built = _page(out, f"reviews/{page.stem}/index.html")
         if build_index.read(page)[0].get("book"):
             assert "&amp;tag=test-21" in built and "As an Amazon Associate I earn from qualifying purchases" in built
@@ -152,7 +154,7 @@ def test_a_queued_review_stays_hidden_until_its_date(tmp_path):
     assert "I-998" not in menu
     assert "I-997 Queued I-997" in menu  # in the menu with no line in mkdocs.yml: the hook builds it
     assert (out / "reviews" / "I-997" / "index.html").exists() and "I-997" in home
-    assert "I-039" in home and "<!-- REVIEWS -->" not in home
+    assert "I-039" in home and "<!-- LIVE -->" not in home
 
 
 def _m(rid, verdict="Avoid", book=None, code="c", reviewed="2026-12-05", related=None):
@@ -179,13 +181,13 @@ def test_read_next_prefers_related_then_book_then_code_then_newest():
 def test_home_shows_the_scoreboard_of_live_reviews_only(tmp_path):
     out = _queued_site(tmp_path)
     home = (out / "index.html").read_text(encoding="utf-8")
-    assert f"{len(REVIEWS) + 1} ideas tested:" in home      # I-997 is live, I-998 is queued: not counted
+    assert f"{len(LIVE) + 1} ideas tested:" in home      # I-997 is live, I-998 is queued: not counted
 
 
 def test_every_live_review_has_two_read_next_links_to_live_reviews(tmp_path):
     import re
     out = _queued_site(tmp_path)
-    for page in [*REVIEWS, Path("I-997.md")]:
+    for page in [*LIVE, Path("I-997.md")]:
         built = (out / "reviews" / page.stem / "index.html").read_text(encoding="utf-8")
         assert 'id="read-next"' in built, page.stem
         section = built.split('id="read-next"', 1)[1].split("</ul>", 1)[0]
@@ -211,7 +213,7 @@ def test_feed_lists_live_reviews_only_newest_first(tmp_path):
     dates = [parsedate_to_datetime(i.findtext("pubDate")) for i in root.iter("item")]
     assert dates == sorted(dates, reverse=True)                        # newest first
     assert "https://doubler2000.github.io/cat-reviews/reviews/I-997/" in links  # due yesterday: in
-    assert len(links) == len(REVIEWS) + 1
+    assert len(links) == len(LIVE) + 1
     home = (out / "index.html").read_text(encoding="utf-8")
     assert "feed.xml" in home and 'type="application/rss+xml"' in home
 
@@ -233,7 +235,7 @@ def test_feed_carries_each_reviews_summary_and_source(tmp_path):
     out = _build_with(tmp_path)
     items = {i.findtext("link").rstrip("/").rsplit("/", 1)[1]: i.findtext("description")
              for i in ET.fromstring((out / "feed.xml").read_text(encoding="utf-8")).iter("item")}
-    for page in REVIEWS:
+    for page in LIVE:
         meta, body = build_index.read(page)
         assert items[page.stem].startswith(build_index.summary(body)), page.stem
         assert items[page.stem].endswith("Source: " + str(meta["source"])), page.stem
@@ -242,21 +244,21 @@ def test_feed_carries_each_reviews_summary_and_source(tmp_path):
 
 def test_no_subscribe_box_without_a_newsletter(tmp_path):
     out = _build_with(tmp_path, buttondown="")
-    for rel in ["index.html", f"reviews/{REVIEWS[0].stem}/index.html"]:
+    for rel in ["index.html", f"reviews/{LIVE[0].stem}/index.html"]:
         assert "embed-subscribe" not in _page(out, rel), rel
 
 
 def test_subscribe_box_on_every_page_posts_to_the_newsletter(tmp_path):
     out = _build_with(tmp_path, buttondown="catreviews")
     pages = ["index.html", "about/index.html", "method/index.html"]
-    pages += [f"reviews/{p.stem}/index.html" for p in REVIEWS]
+    pages += [f"reviews/{p.stem}/index.html" for p in LIVE]
     for rel in pages:
         assert 'action="https://buttondown.com/api/emails/embed-subscribe/catreviews"' in _page(out, rel), rel
 
 
 def test_menu_links_to_the_free_subscription(tmp_path):
     out = _build_with(tmp_path)
-    for rel in ["index.html", f"reviews/{REVIEWS[0].stem}/index.html"]:
+    for rel in ["index.html", f"reviews/{LIVE[0].stem}/index.html"]:
         page = _page(out, rel)
         assert 'href="https://buttondown.com/catreviews"' in page and "Subscribe (free)" in page, rel
 
@@ -264,7 +266,7 @@ def test_menu_links_to_the_free_subscription(tmp_path):
 def test_every_page_shows_the_cat_logo_and_uses_it_as_the_tab_icon(tmp_path):
     out = _build_with(tmp_path)
     assert (out / "img" / "logo.svg").is_file()
-    for rel in ["index.html", f"reviews/{REVIEWS[0].stem}/index.html"]:
+    for rel in ["index.html", f"reviews/{LIVE[0].stem}/index.html"]:
         page = _page(out, rel)
         assert 'rel="icon" href="' in page and 'img/logo.svg"' in page.split('rel="icon"', 1)[1][:80], rel
         assert 'class="md-header__button md-logo"' in page and 'logo.svg" alt="logo"' in page, rel
