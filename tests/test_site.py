@@ -259,3 +259,12 @@ def test_menu_links_to_the_free_subscription(tmp_path):
     for rel in ["index.html", f"reviews/{REVIEWS[0].stem}/index.html"]:
         page = _page(out, rel)
         assert 'href="https://buttondown.com/catreviews"' in page and "Subscribe (free)" in page, rel
+
+
+def test_every_page_shows_the_cat_logo_and_uses_it_as_the_tab_icon(tmp_path):
+    out = _build_with(tmp_path)
+    assert (out / "img" / "logo.svg").is_file()
+    for rel in ["index.html", f"reviews/{REVIEWS[0].stem}/index.html"]:
+        page = _page(out, rel)
+        assert 'rel="icon" href="' in page and 'img/logo.svg"' in page.split('rel="icon"', 1)[1][:80], rel
+        assert 'class="md-header__button md-logo"' in page and 'logo.svg" alt="logo"' in page, rel
