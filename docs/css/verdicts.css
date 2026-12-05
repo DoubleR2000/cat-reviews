@@ -47,9 +47,9 @@
 .panels { display: grid; grid-template-columns: 1.35fr 1fr; gap: .7rem; margin: 1rem 0; }
 .vbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; margin: .9rem 0 1rem; }
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; }
-svg.slope { width: 100%; margin-top: .5rem; font-family: var(--md-code-font-family); font-size: 12px; }
+svg.slope { width: 100%; margin-top: .5rem; font-family: var(--md-code-font-family); font-size: 14px; }
 svg.slope text { fill: var(--cat-ink); }
-svg.slope .dim { fill: var(--cat-dim); font-size: 11px; }
+svg.slope .dim { fill: var(--cat-dim); font-size: 12px; }
 svg.slope .axis { stroke: var(--cat-line); }
 svg.slope .zero { stroke: #33425e; stroke-dasharray: 3 4; }
 .trade-strip { background: var(--cat-panel); border: 1px solid var(--cat-line); border-radius: 10px; margin: 1rem 0; }

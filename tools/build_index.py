@@ -132,6 +132,15 @@ COLOUR = {"Tradeable": "#3ccf9a", "Marginal": "#f0b44c", "Avoid": "#f2848a", "to
           "pending": "#7fb0ef"}
 
 
+def _spread(ys, gap=19):
+    """Label heights for points at heights `ys`: each at its point, pushed apart so no two are closer than `gap`."""
+    order = sorted(range(len(ys)), key=lambda i: ys[i])
+    out = list(ys)
+    for prev, i in zip(order, order[1:]):
+        out[i] = max(out[i], out[prev] + gap)
+    return out
+
+
 def slope(metas) -> str:
     """The average trade in the author's years against the years each review was judged on, one line a review."""
     shown = [m for m in metas if "in_book" in m and "after" in m]
@@ -140,20 +149,20 @@ def slope(metas) -> str:
     vals = [v for m in shown for v in (m["in_book"], m["after"])] + [0.0]
     lo, hi = min(vals), max(vals)
     y = lambda v: 30 + (hi - v) / ((hi - lo) or 1) * 180
-    left, right = 150, 450
-    out = [f'<svg class="slope" viewBox="0 0 600 250" role="img" aria-label="Average trade in the author\'s '
+    left, right = 125, 300
+    out = [f'<svg class="slope" viewBox="0 0 430 260" role="img" aria-label="Average trade in the author\'s '
            f'years and in the years it was judged on">',
            f'<line x1="{left}" y1="20" x2="{left}" y2="220" class="axis"/>',
            f'<line x1="{right}" y1="20" x2="{right}" y2="220" class="axis"/>',
-           f'<line x1="{left - 20}" y1="{y(0):.0f}" x2="{right + 20}" y2="{y(0):.0f}" class="zero"/>',
-           f'<text x="{right + 26}" y="{y(0) + 4:.0f}" class="dim">0%</text>',
-           f'<text x="{left}" y="242" class="dim" text-anchor="middle">in the author\'s years</text>',
-           f'<text x="{right}" y="242" class="dim" text-anchor="middle">years it was judged on</text>']
-    for m in shown:
+           f'<line x1="{left}" y1="{y(0):.0f}" x2="{right}" y2="{y(0):.0f}" class="zero"/>',
+           f'<text x="{left}" y="252" class="dim" text-anchor="middle">in the author\'s years</text>',
+           f'<text x="{right}" y="252" class="dim" text-anchor="middle">years it was judged on</text>']
+    la, lb = _spread([y(m["in_book"]) for m in shown]), _spread([y(m["after"]) for m in shown])
+    for m, ta, tb in zip(shown, la, lb):
         c, a, b = COLOUR[m["verdict"]], y(m["in_book"]), y(m["after"])
         out += [f'<line x1="{left}" y1="{a:.0f}" x2="{right}" y2="{b:.0f}" stroke="{c}" stroke-width="2.2"/>',
-                f'<text x="{left - 10}" y="{a + 4:.0f}" text-anchor="end">{m["id"]} {pct(m["in_book"])}</text>',
-                f'<text x="{right + 10}" y="{b + 4:.0f}" fill="{c}">{pct(m["after"])}</text>']
+                f'<text x="{left - 10}" y="{ta + 4:.0f}" text-anchor="end">{m["id"]} {pct(m["in_book"])}</text>',
+                f'<text x="{right + 10}" y="{tb + 4:.0f}" fill="{c}">{m["id"]} {pct(m["after"])}</text>']
     return "\n".join(out + ["</svg>"])
 
 
@@ -174,8 +183,8 @@ def dashboard(metas, trades: dict, teaser: str = "") -> str:
     legend = "".join(f'<div>{badge(v)} <span class="mono">{count[v]}</span></div>' for v in shown)
     chart = slope(metas)
     panels = (f'<div class="panels">\n<div class="card">\n<div class="lab">The average trade: in the author\'s years, '
-              f'and in the years it was judged on</div>\n{chart}\n<div class="note">The edge a book shows is usually '
-              f'the edge of the years it was found on.</div>\n</div>\n'
+              f'and in the years it was judged on</div>\n{chart}\n<div class="note">Average trade after costs; dashed line: zero. The edge a book '
+              f'shows is usually the edge of the years it was found on.</div>\n</div>\n'
               f'<div class="card">\n<div class="lab">Verdicts so far</div>\n<div class="vbar">{bar}</div>\n'
               f'<div class="legend">{legend}</div>\n</div>\n</div>')
     out = [HERO, f'<div class="tiles">{tiles}</div>', "", teaser, panels, "", review_table(metas, trades), ""]
