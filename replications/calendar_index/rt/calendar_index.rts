@@ -1,0 +1,70 @@
+Notes:
+	Three index trades from the ideas register, each its own strategy (I-029, I-033, I-037).
+	SPY / QQQ: Chronos_ETF data/realtest copied 2026-12-05 (to 2026-11-20, split-adjusted, no dividends).
+	SPX: Chronos_Indices golden/SP500.csv copied 2026-12-05, from 1950. CSVs written by run.py --live.
+	Fixed $1m a trade on a large account, so positions never compete for capital; returns are
+	read from PriceIn / PriceOut. 0.025% a side (0.05% round trip), as the Python run.
+	I-037 dates read the NEXT bar's date (Day[-1], Month[-1]: a negative offset is allowed for dates,
+	never for prices): the last close before 16 Sep is the bar whose next bar is on or after the 16th.
+	A weekday rule instead missed the 1968 Wednesday closures and the September 2001 closure.
+
+Import:
+	DataSource:	CSV
+	DataPath:	?scriptpath?/../../../data/rt/index_2026-12-05/rt/
+	CSVFields:	Date, Open, High, Low, Close, Volume
+	IncludeList:	SPY, QQQ, SPX
+	StartDate:	1950-01-01
+	EndDate:	Latest
+	SaveAs:	calendar_index.rtd
+
+Settings:
+	DataFile:	calendar_index.rtd
+	StartDate:	1950-01-01
+	EndDate:	Latest
+	AccountSize:	1000000000000
+	DateDisplay:	yyyy-MM-dd
+	SaveTradesAs:	?scriptpath?/../../../data/rt/calendar_index_out/trades.csv
+	SaveStatsAs:	?scriptpath?/../../../data/rt/calendar_index_out/stats.csv
+
+Data:
+	etf:	Symbol = $SPY or Symbol = $QQQ
+	dn:	C < C[1]
+	autumnIn:	Month = 9 and Day <= 15 and (Month[-1] > 9 or Day[-1] >= 16)
+	autumnOut:	Month = 10 and Day <= 9 and (Month[-1] > 10 or Day[-1] > 9)
+
+Template:	sizing
+	QtyType:	Value
+	Quantity:	1000000
+	Commission:	0.00025 * Shares * FillPrice
+
+Strategy:	I029_month_end_panic
+	Using:	sizing
+	Side:	Long
+	EntrySetup:	etf and EndOfMonth and C / C[1] - 1 <= -0.01
+	EntryTime:	ThisClose
+	ExitRule:	1
+	ExitTime:	NextOpen
+
+Strategy:	I033_fourth_down
+	Using:	sizing
+	Side:	Long
+	EntrySetup:	etf and dn and dn[1] and dn[2] and dn[3] and not dn[4]
+	EntryTime:	ThisClose
+	ExitRule:	1
+	ExitTime:	NextClose
+
+Strategy:	I037_autumn_short
+	Using:	sizing
+	Side:	Short
+	EntrySetup:	Symbol = $SPX and autumnIn
+	EntryTime:	ThisClose
+	ExitRule:	autumnOut
+	ExitTime:	ThisClose
+
+Strategy:	I037_year_end_long
+	Using:	sizing
+	Side:	Long
+	EntrySetup:	Symbol = $SPX and autumnOut
+	EntryTime:	ThisClose
+	ExitRule:	EndOfYear
+	ExitTime:	ThisClose
