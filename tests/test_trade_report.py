@@ -55,6 +55,9 @@ def test_groups_split_by_rank_into_equal_fifths_with_n_mean_and_t():
     assert g["n"].to_list() == [2] * 5
     assert g["mean"].to_list() == pytest.approx([0.01, 0.02, 0.03, 0.04, 0.05])
     assert g["t"][0] == pytest.approx(0.01 / (np.std([0.0, 0.02], ddof=1) / np.sqrt(2)))
+    b = tr.groups(value, net, k=5, baseline=0.005)  # t against the review's baseline, not zero
+    assert b["mean"].to_list() == pytest.approx([0.01, 0.02, 0.03, 0.04, 0.05])
+    assert b["t"][0] == pytest.approx(0.005 / (np.std([0.0, 0.02], ddof=1) / np.sqrt(2)))
 
 
 def test_by_year_and_rolling_band():

@@ -78,8 +78,9 @@ def conditions(trades, closes):
     return trades.join(state, left_on=["market", "entry"], right_on=["market", "date"], how="left")
 
 
-def groups(value, net, k=5):
-    """Trades ranked by `value` and cut into k equal groups: value range, n, mean net and its t."""
+def groups(value, net, k=5, baseline=0.0):
+    """Trades ranked by `value` and cut into k equal groups: value range, n, mean net, and the t of the mean
+    against the review's baseline (an ordinary day or month of the same market), never against zero."""
     value, net = np.asarray(value, dtype=float), np.asarray(net, dtype=float)
     keep = ~np.isnan(value)
     order = np.argsort(value[keep], kind="stable")
@@ -88,7 +89,7 @@ def groups(value, net, k=5):
         v, x = value[keep][part], net[keep][part]
         sd = x.std(ddof=1) if len(x) > 1 else float("nan")
         rows.append({"lo": float(v.min()), "hi": float(v.max()), "n": len(x), "mean": float(x.mean()),
-                     "t": float(x.mean() / (sd / math.sqrt(len(x)))) if sd else float("nan")})
+                     "t": float((x.mean() - baseline) / (sd / math.sqrt(len(x)))) if sd else float("nan")})
     return pl.DataFrame(rows)
 
 
@@ -294,7 +295,7 @@ def exhibit3(s, out):
     fig, axes = plt.subplots(1, len(panels), figsize=(3.2 * len(panels), 3.8), dpi=110, sharey=True)
     lines = []
     for ax, (name, v) in zip(np.atleast_1d(axes), panels.items()):
-        g = groups(v.to_numpy(), c["net"].to_numpy())
+        g = groups(v.to_numpy(), c["net"].to_numpy(), baseline=s.baseline)
         ax.bar(range(5), g["mean"] * 100, color=[BLUE if t >= 2 else "#9bbbe0" for t in g["t"].fill_nan(0)])
         for i, r in enumerate(g.iter_rows(named=True)):
             ax.text(i, r["mean"] * 100, f"n {r['n']}\nt {r['t']:.1f}", ha="center",
@@ -302,17 +303,24 @@ def exhibit3(s, out):
         fmt = (lambda x: f"{x:.0f}") if "RSI" in name else (lambda x: f"{x:.1%}".replace("-", "−"))
         ax.set_xticks(range(5), [f"{fmt(a)}\nto {fmt(b)}" for a, b in zip(g["lo"], g["hi"])], fontsize=6.5)
         ax.axhline(0, color="black", lw=0.5)
+        ax.axhline(s.baseline * 100, color=GREY, ls="--", lw=1.0)
         ax.margins(y=0.25)
         ax.set_title(name, fontsize=8.5)
         _style(ax)
         lines.append(f"{name[0].upper() + name[1:]}: lowest fifth {_pct(g['mean'][0])}, highest fifth {_pct(g['mean'][-1])}")
     np.atleast_1d(axes)[0].set_ylabel("average trade after costs, %")
-    fig.suptitle(f"Exhibit 3. When it works best: {label} in five equal groups (dark: t ≥ 2). "
-                 "A description, not a rule", fontsize=10)
+    fig.suptitle(f"Exhibit 3. When it works best: {label} in five equal groups (dark: t ≥ 2 above the baseline, "
+                 "dashed). A description, not a rule", fontsize=10)
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(out)
     plt.close(fig)
-    return f"{c.height} trades ({label}), average after costs. " + ". ".join(lines) + "."
+    text = (f"{c.height} trades ({label}), average after costs, against a baseline of {_pct(s.baseline)}. "
+            + ". ".join(lines) + ".")
+    if s.pooled:
+        text += (f" The baseline is the judged market's ({s.trades['market'][0]}). Many of these trades fall on the "
+                 "same days in markets that move together, so the t values overstate how sure the differences "
+                 "are; compare the bars with each other, not with t of 2.")
+    return text
 
 
 def exhibit4(s, out):
@@ -333,12 +341,17 @@ def exhibit4(s, out):
     fig.savefig(out)
     plt.close(fig)
     inside = s.trades.filter(pl.col("entry").is_between(*s.sample))["net"]
+    before = s.trades.filter(pl.col("entry") < s.sample[0])["net"]
     after = s.trades.filter(pl.col("entry") > s.sample[1])["net"]
+    outside = pl.concat([before, after])
     last = r.tail(1).row(0, named=True) if r.height else None
     text = (f"In the author's sample ({s.sample[0].year}–{s.sample[1].year}) the average trade was "
             f"{_pct(inside.mean())} ({inside.len()} trades)")
-    if after.len():
-        text += f"; after it, {_pct(after.mean())} ({after.len()} trades)"
+    for word, x in (("before it", before), ("after it", after)):
+        if x.len():
+            text += f"; {word}, {_pct(x.mean())} ({x.len()} trades)"
+    if before.len() and after.len():
+        text += f"; outside it, {_pct(outside.mean())} ({outside.len()} trades)"
     if last:
         text += (f". Over the last three years ({last['year'] - 2}–{last['year']}): {_pct(last['mean'])}, "
                  f"95% band {_pct(last['lo'])} to {_pct(last['hi'])}")
@@ -373,8 +386,9 @@ EXHIBITS = {
         "the average path from the entry close, with the trades that ended up and down drawn apart. It shows "
         "how soon the edge arrives and how deep the losers go before they are closed."),
     3: ("When it works best",
-        "the trades cut into five equal groups by the market's state on the entry day. A tall bar with t of 2 or "
-        "more stands out from luck; most won't. Twenty bars will throw up one striking one by chance, so a rule "
+        "the trades cut into five equal groups by the market's state on the entry day. The dashed line is the "
+        "review's baseline, an ordinary trade in the same market; a dark bar is at least two standard errors above "
+        "it (t of 2 or more), so it stands out from luck. Twenty bars will throw up one striking one by chance, so a rule "
         "read off this chart is a new idea, to be tested on its own years."),
     4: ("Is it fading?",
         "the average trade each year, the last three years' average with its 95% band, and the baseline dashed. "
