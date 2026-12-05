@@ -6,6 +6,7 @@ table of live reviews (table()), so a queued review appears on its publish day w
     C:\\Python311\\python.exe tools\\build_index.py          # prints today's home page, writes nothing
     C:\\Python311\\python.exe tools\\build_index.py --live   # rewrites docs/index.md (intro + marker)
 """
+import re
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -40,6 +41,15 @@ def read(page):
     text = Path(page).read_text(encoding="utf-8")
     _, header, body = text.split("---", 2) if text.startswith("---") else ("", "", text)
     return (yaml.safe_load(header) or {}), body
+
+
+def summary(body: str) -> str:
+    """A review's opening in plain text: its "The idea." and "Verdict" paragraphs, else its first paragraph."""
+    paras = [" ".join(p.split()) for p in body.split("\n\n")]
+    paras = [p for p in paras if p and not p.startswith(("#", "!["))]
+    picked = [p for p in paras if p.startswith(("**The idea.**", "**Verdict"))] or paras[:1]
+    plain = lambda p: re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", p).replace("**", "").replace("*", "")
+    return "\n\n".join(plain(p) for p in picked)
 
 
 def publish_date(meta) -> date | None:
@@ -79,7 +89,7 @@ def feed(metas, site_url: str) -> str:
         label = LABEL.get(m["verdict"], m["verdict"])
         items.append(f"<item><title>{escape(m['id'] + ' ' + m['title'] + ' (' + label + ')')}</title>"
                      f"<link>{link}</link><guid isPermaLink=\"true\">{link}</guid><pubDate>{stamp}</pubDate>"
-                     f"<description>{escape(label + '. ' + str(m['source']))}</description></item>")
+                     f"<description>{escape(m.get('summary', label + '.') + chr(10) * 2 + 'Source: ' + str(m['source']))}</description></item>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
             f"<title>CAT reviews</title><link>{base}</link>"
             "<description>Trading ideas from books and papers, tested in the open. One review a week.</description>"

@@ -178,6 +178,30 @@ def test_feed_lists_live_reviews_only_newest_first(tmp_path):
     assert "feed.xml" in home and 'type="application/rss+xml"' in home
 
 
+def test_summary_is_the_idea_and_the_verdict_as_plain_text():
+    body = ("\n# I-1 X <span>Avoid</span>\n\n**The idea.** Buy QQQ after a *1%* fall\n([book](https://x)).\n\n"
+            "**Verdict: Avoid.** It loses: −0.02% a trade.\n\n![chart](a.png)\n\n## Result\n\nTable.\n")
+    assert build_index.summary(body) == ("The idea. Buy QQQ after a 1% fall (book).\n\n"
+                                         "Verdict: Avoid. It loses: −0.02% a trade.")
+
+
+def test_summary_falls_back_to_the_subtitle():
+    body = "\n# I-018 A century <span>pending</span>\n\n*Reproducing the paper: what matched.*\n\nLong text.\n"
+    assert build_index.summary(body) == "Reproducing the paper: what matched."
+
+
+def test_feed_carries_each_reviews_summary_and_source(tmp_path):
+    import xml.etree.ElementTree as ET
+    out = _build_with(tmp_path)
+    items = {i.findtext("link").rstrip("/").rsplit("/", 1)[1]: i.findtext("description")
+             for i in ET.fromstring((out / "feed.xml").read_text(encoding="utf-8")).iter("item")}
+    for page in REVIEWS:
+        meta, body = build_index.read(page)
+        assert items[page.stem].startswith(build_index.summary(body)), page.stem
+        assert items[page.stem].endswith("Source: " + str(meta["source"])), page.stem
+    assert "Verdict: Avoid." in items["I-029"] and "**" not in items["I-029"]
+
+
 def test_no_subscribe_box_without_a_newsletter(tmp_path):
     out = _build_with(tmp_path, buttondown="")
     for rel in ["index.html", f"reviews/{REVIEWS[0].stem}/index.html"]:
