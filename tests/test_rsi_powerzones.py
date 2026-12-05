@@ -83,3 +83,25 @@ def test_forward_table_uses_only_signal_days_in_the_window():
                                 draws=100)
     assert table[1]["n"] == 2
     assert table[1]["mean"] == pytest.approx(np.mean([341 / 343 - 1, 345 / 341 - 1]))
+
+
+@pytest.mark.parametrize("edge, t, n, expected", [
+    (0.002, 2.39, 30, "Tradeable"), (0.0019, 5.0, 30, "Marginal"), (0.002, 2.38, 30, "Marginal"),
+    (0.0, 5.0, 30, "Avoid"), (-0.01, -3.0, 100, "Avoid"), (0.01, 5.0, 29, "too few trades")])
+def test_verdict_lines(edge, t, n, expected):
+    assert rules.verdict(edge, t, n) == expected
+
+
+def test_judge_baseline_is_uptrend_days_from_the_split_over_the_median_hold():
+    # 300 rising days from 2017-06-01, then 60 falling 5 a day: the close ends far under its 200-day average
+    closes = [100 + i for i in range(300)] + [399 - 5 * i for i in range(1, 61)]
+    d = series(closes, start=date(2017, 6, 1))
+    t = pl.DataFrame({"bars": [2, 2, 3], "net": [0.01, 0.02, 0.03]})
+    v = rules.judge(d, t, date(2018, 1, 1))
+    f = rules.forward(d, 2)
+    base = f.filter(pl.col("uptrend") & (pl.col("date") >= date(2018, 1, 1)))["ret"]
+    assert v["hold_bars"] == 2
+    assert v["baseline_mean"] == pytest.approx(base.mean())
+    assert base.len() < f.filter(pl.col("date") >= date(2018, 1, 1)).height       # some days are not uptrend
+    assert f.filter(pl.col("uptrend") & (pl.col("date") < date(2018, 1, 1))).height > 0  # and some are before 2018
+    assert v["edge"] == pytest.approx(0.02 - base.mean())
