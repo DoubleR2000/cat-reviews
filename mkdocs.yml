@@ -33,7 +33,7 @@ extra:
   goatcounter: "catreviews"
   # Private comments: the address of the comment relay (tools/comment-relay, a Cloudflare
   # Worker that files each comment in a private repo). Empty: no form is shown.
-  comment_endpoint: ""
+  comment_endpoint: "https://cat-comments-relay.catreviews.workers.dev"
   # Amazon Associates UK tracking tag (e.g. "name-21"). Empty: plain links, no disclosure.
   # Set: every book link carries it and the required disclosure is printed beside it.
   amazon_tag: "catreviews-21"
