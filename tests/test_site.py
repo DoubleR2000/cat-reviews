@@ -137,6 +137,8 @@ def _queued_site(tmp_path, coming=None):
         text = template.replace("id: I-039", f"id: {rid}").replace("title: Outside month", f"title: Queued {rid}")
         text = text.replace("reviewed: ", f"publish: {when.isoformat()}\nreviewed: ", 1)
         (docs / "reviews" / f"{rid}.md").write_text(text, encoding="utf-8")
+        (docs / "trades").mkdir(exist_ok=True)
+        (docs / "trades" / f"{rid}.md").write_text(f"# {rid}: every trade\n\nExhibits.\n", encoding="utf-8")
     cfg = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
     cfg = cfg.replace("docs_dir: docs", f"docs_dir: {docs.as_posix()}")
     cfg = cfg.replace("  - hooks/publish.py", f"  - {(ROOT / 'hooks' / 'publish.py').as_posix()}")
@@ -158,6 +160,18 @@ def test_a_queued_review_stays_hidden_until_its_date(tmp_path):
     assert "I-997 Queued I-997" in menu  # in the menu with no line in mkdocs.yml: the hook builds it
     assert (out / "reviews" / "I-997" / "index.html").exists() and "I-997" in home
     assert "I-039" in home and "<!-- LIVE -->" not in home
+
+
+
+def test_a_trade_page_is_built_and_linked_only_with_its_live_review(tmp_path):
+    out = _queued_site(tmp_path)
+    assert not (out / "trades" / "I-998").exists()
+    assert (out / "trades" / "I-997" / "index.html").exists()
+    review = (out / "reviews" / "I-997" / "index.html").read_text(encoding="utf-8")
+    assert 'href="../../trades/I-997/"' in review and "Every trade, exhibit by exhibit" in review
+    other = (out / "reviews" / "I-039" / "index.html").read_text(encoding="utf-8")
+    assert "trades/I-997" not in other and "trades/I-998" not in other  # not in the menu
+    assert "Every trade, exhibit by exhibit" not in other  # I-039 has no trade page in this copy
 
 
 def _m(rid, verdict="Avoid", book=None, code="c", reviewed="2026-12-05", related=None):
