@@ -49,7 +49,8 @@ WITH_TAG = ("Book links go to Amazon UK with my associate tag: if you buy, I ear
 
 def _live(config):
     docs = Path(config["docs_dir"])
-    metas = [build_index.read(p)[0] for p in sorted((docs / "reviews").glob("*.md"))]
+    metas = [{**meta, "summary": build_index.summary(body)}
+             for meta, body in map(build_index.read, sorted((docs / "reviews").glob("*.md")))]
     return [m for m in metas if build_index.is_live(m, today())]
 
 
