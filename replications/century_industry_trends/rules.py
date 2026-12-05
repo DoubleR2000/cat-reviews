@@ -19,7 +19,7 @@ class Options:
     """Choices the paper leaves open. Defaults are the standard reading."""
     ema: str = "span"             # "span": alpha = 2/(n+1); "wilder": alpha = 1/n
     vol_ddof: int = 1             # sample (1) or population (0) volatility
-    n_assets: int | None = None   # N in 1.5%/N; None = all columns
+    n_assets: int | str | None = None   # N in 1.5%/N; None = all columns; "active" = those with data that day
 
 
 @dataclass
@@ -45,6 +45,8 @@ def run(price, returns=None, opts=Options()):
     upper, lower = bands(price, opts.ema)
     state = trade_states(price, upper, lower, opts.ema)
     n_assets = opts.n_assets or price.shape[1]
+    if n_assets == "active":
+        n_assets = np.maximum(np.isfinite(returns).sum(axis=1, keepdims=True), 1)
     return Run(state, weights(state.in_trade, returns, n_assets, TARGET_VOL, opts.vol_ddof))
 
 
