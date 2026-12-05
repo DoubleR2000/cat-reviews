@@ -33,6 +33,9 @@ extra:
   # Set: every book link carries it and the required disclosure is printed beside it.
   amazon_tag: ""
 
+hooks:
+  - hooks/publish.py
+
 markdown_extensions:
   - tables
   - attr_list

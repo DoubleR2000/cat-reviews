@@ -114,3 +114,46 @@ def test_amazon_tag_goes_on_every_book_link_with_its_disclosure(tmp_path):
 def test_home_shows_the_verdict_word_in_its_colour():
     meta = {"id": "I-001", "title": "t", "verdict": "Avoid", "source": "s", "reviewed": "2026-01-01", "code": "tests"}
     assert '<span class="verdict avoid">Avoid</span>' in build_index.home([meta])
+
+
+def _queued_site(tmp_path):
+    """A copy of the site with one review due in the future and one due in the past; built."""
+    import shutil, subprocess, sys
+    from datetime import date, timedelta
+    docs = tmp_path / "docs"
+    shutil.copytree(ROOT / "docs", docs)
+    template = (ROOT / "docs" / "reviews" / "I-039.md").read_text(encoding="utf-8")
+    for rid, when in [("I-998", date.today() + timedelta(days=30)), ("I-997", date.today() - timedelta(days=1))]:
+        text = template.replace("id: I-039", f"id: {rid}").replace("title: Outside month", f"title: Queued {rid}")
+        text = text.replace("reviewed: ", f"publish: {when.isoformat()}\nreviewed: ", 1)
+        (docs / "reviews" / f"{rid}.md").write_text(text, encoding="utf-8")
+    cfg = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    cfg = cfg.replace("docs_dir: docs", f"docs_dir: {docs.as_posix()}")
+    cfg = cfg.replace("  - hooks/publish.py", f"  - {(ROOT / 'hooks' / 'publish.py').as_posix()}")
+    cfg = cfg.replace("custom_dir: overrides", f"custom_dir: {(ROOT / 'overrides').as_posix()}")
+    cfg = cfg.replace("      - I-039 Outside month: reviews/I-039.md",
+                      "      - I-039 Outside month: reviews/I-039.md\n"
+                      "      - I-998 Queued: reviews/I-998.md\n      - I-997 Queued: reviews/I-997.md")
+    (tmp_path / "mkdocs.yml").write_text(cfg, encoding="utf-8")
+    out = tmp_path / "site"
+    subprocess.run([sys.executable, "-m", "mkdocs", "build", "-q", "-f", str(tmp_path / "mkdocs.yml"), "-d", str(out)],
+                   check=True)
+    return out
+
+
+def test_a_queued_review_stays_hidden_until_its_date(tmp_path):
+    out = _queued_site(tmp_path)
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert not (out / "reviews" / "I-998").exists()
+    assert "I-998" not in home
+    assert "I-998" not in (out / "reviews" / "I-039" / "index.html").read_text(encoding="utf-8")  # not in the menu
+    assert (out / "reviews" / "I-997" / "index.html").exists() and "I-997" in home
+    assert "I-039" in home and "<!-- REVIEWS -->" not in home
+
+
+def test_is_live_on_its_day_not_before():
+    from datetime import date
+    m = {"publish": "2027-01-12"}
+    assert not build_index.is_live(m, date(2027, 1, 11))
+    assert build_index.is_live(m, date(2027, 1, 12))
+    assert build_index.is_live({}, date(2000, 1, 1))
