@@ -40,6 +40,16 @@ def test_home_puts_the_newest_review_first():
     assert home.index("I-002") < home.index("I-001")
 
 
+def test_every_built_review_ends_with_its_source(tmp_path):
+    import subprocess, sys
+    from markupsafe import escape  # what the page template escapes with
+    subprocess.run([sys.executable, "-m", "mkdocs", "build", "-q", "-d", str(tmp_path)], cwd=ROOT, check=True)
+    for page in REVIEWS:
+        source = escape(build_index.read(page)[0]["source"])
+        built = (tmp_path / "reviews" / page.stem / "index.html").read_text(encoding="utf-8")
+        assert f"<strong>Source:</strong> {source}" in built, page.stem
+
+
 def test_home_shows_the_verdict_word_in_its_colour():
     meta = {"id": "I-001", "title": "t", "verdict": "Avoid", "source": "s", "reviewed": "2026-01-01", "code": "tests"}
     assert '<span class="verdict avoid">Avoid</span>' in build_index.home([meta])
