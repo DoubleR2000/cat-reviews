@@ -6,6 +6,24 @@
   <hr>
   <p class="review-source"><strong>Source:</strong> {{ page.meta.source | e }}</p>
   {% endif %}
+  {% if page.meta and page.meta.id and config.extra.web3forms_key %}
+  <section class="private-comment">
+    <h2 id="comment">Comment privately</h2>
+    <p>Spotted a mistake, ran it on your own data, or think the verdict is wrong? Tell me. Comments come to me
+      only; nothing is published. Leave an email if you'd like a reply.</p>
+    <form action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="{{ config.extra.web3forms_key | e }}">
+      <input type="hidden" name="subject" value="CAT reviews comment: {{ page.meta.id | e }} {{ page.meta.title | e }}">
+      <input type="hidden" name="from_name" value="CAT reviews">
+      <input type="hidden" name="review" value="{{ page.meta.id | e }}">
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+      <label>Name (optional)<input type="text" name="name" maxlength="100"></label>
+      <label>Email (optional, for a reply)<input type="email" name="email" maxlength="200"></label>
+      <label>Comment<textarea name="message" rows="6" maxlength="5000" required></textarea></label>
+      <button type="submit" class="md-button md-button--primary">Send privately</button>
+    </form>
+  </section>
+  {% endif %}
 {% endblock %}
 
 {% block scripts %}

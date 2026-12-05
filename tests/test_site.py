@@ -50,6 +50,40 @@ def test_every_built_review_ends_with_its_source(tmp_path):
         assert f"<strong>Source:</strong> {source}" in built, page.stem
 
 
+def _build_with_key(key, out):
+    """Build the site with extra.web3forms_key set to `key`; return the output folder."""
+    import subprocess, sys
+    text = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    cfg = ROOT / "_test_comment_form.yml"
+    cfg.write_text(text.replace('web3forms_key: ""', f'web3forms_key: "{key}"'), encoding="utf-8")
+    try:
+        subprocess.run([sys.executable, "-m", "mkdocs", "build", "-q", "-f", str(cfg), "-d", str(out)],
+                       cwd=ROOT, check=True)
+    finally:
+        cfg.unlink()
+    return out
+
+
+def test_comment_form_on_every_review_and_nowhere_else(tmp_path):
+    out = _build_with_key("TESTKEY123", tmp_path)
+    for page in REVIEWS:
+        meta = build_index.read(page)[0]
+        built = (out / "reviews" / page.stem / "index.html").read_text(encoding="utf-8")
+        assert 'action="https://api.web3forms.com/submit"' in built, page.stem
+        assert 'name="access_key" value="TESTKEY123"' in built, page.stem
+        assert f"CAT reviews comment: {meta['id']} " in built, page.stem
+        assert 'name="botcheck"' in built, page.stem
+    for other in ["index.html", "about/index.html", "cat/index.html", "method/index.html"]:
+        assert "api.web3forms.com" not in (out / other).read_text(encoding="utf-8"), other
+
+
+def test_no_comment_form_without_a_key(tmp_path):
+    out = _build_with_key("", tmp_path)
+    for page in REVIEWS:
+        built = (out / "reviews" / page.stem / "index.html").read_text(encoding="utf-8")
+        assert "api.web3forms.com" not in built, page.stem
+
+
 def test_home_shows_the_verdict_word_in_its_colour():
     meta = {"id": "I-001", "title": "t", "verdict": "Avoid", "source": "s", "reviewed": "2026-01-01", "code": "tests"}
     assert '<span class="verdict avoid">Avoid</span>' in build_index.home([meta])
