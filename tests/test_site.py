@@ -171,7 +171,8 @@ def test_a_trade_page_is_built_and_linked_only_with_its_live_review(tmp_path):
     assert 'href="../../trades/I-997/"' in review and "Every trade, exhibit by exhibit" in review
     other = (out / "reviews" / "I-039" / "index.html").read_text(encoding="utf-8")
     assert "trades/I-997" not in other and "trades/I-998" not in other  # not in the menu
-    assert "Every trade, exhibit by exhibit" not in other  # I-039 has no trade page in this copy
+    no_page = (out / "reviews" / "I-018" / "index.html").read_text(encoding="utf-8")
+    assert "Every trade, exhibit by exhibit" not in no_page  # I-018 has no trade page
 
 
 def _m(rid, verdict="Avoid", book=None, code="c", reviewed="2026-12-05", related=None):

@@ -286,7 +286,7 @@ def exhibit2(s, out):
 
 
 def exhibit3(s, out):
-    label, trades, closes = s.pooled or ("these trades", s.trades, s.closes)
+    label, trades, closes = s.pooled or ("all of them", s.trades, s.closes)
     c = conditions(trades, closes)
     panels = {"market volatility, last 20 days (annualised)": c["vol_20d"],
               "distance above the 200-day average": c["vs_200d"], "move over the 5 days before": c["prior_5d"]}
@@ -305,14 +305,18 @@ def exhibit3(s, out):
         ax.margins(y=0.25)
         ax.set_title(name, fontsize=8.5)
         _style(ax)
-        lines.append(f"{name}: lowest fifth {_pct(g['mean'][0])}, highest fifth {_pct(g['mean'][-1])}")
+        lines.append(f"{name[0].upper() + name[1:]}: lowest fifth {_pct(g['mean'][0])}, highest fifth {_pct(g['mean'][-1])}")
     np.atleast_1d(axes)[0].set_ylabel("average trade after costs, %")
     fig.suptitle(f"Exhibit 3. When it works best: {label} in five equal groups (dark: t ≥ 2). "
                  "A description, not a rule", fontsize=10)
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(out)
     plt.close(fig)
-    return f"{c.height} trades ({label}). " + "; ".join(lines) + "."
+    text = f"{c.height} trades ({label}), average after costs. " + ". ".join(lines) + "."
+    if s.pooled:
+        text += (" Many of these trades fall on the same days in markets that move together, so the t values "
+                 "overstate how sure the differences are; compare the bars with each other, not with t of 2.")
+    return text
 
 
 def exhibit4(s, out):
@@ -354,9 +358,32 @@ def page(s, notes):
             "the trades; they don't change the verdict, and a rule read off them would be a new idea to test on its "
             "own.\n")
     blocks = [head]
-    for n, (img, text) in enumerate(notes, 1):
-        blocks.append(f"## Exhibit {n}\n\n![Exhibit {n}](../img/{s.id}/{img})\n\n{text}\n")
+    for n, (name, how) in EXHIBITS.items():
+        if n not in notes:
+            blocks.append(f"## Exhibit {n}. {name}\n\nLeft out: these trades last a day or less, so there is no "
+                          "day-by-day path to draw.\n")
+            continue
+        img, text = notes[n]
+        blocks.append(f"## Exhibit {n}. {name}\n\n*How to read it:* {how}\n\n![Exhibit {n}](../img/{s.id}/{img})\n\n"
+                      f"{text}\n")
     return "\n".join(blocks)
+
+
+EXHIBITS = {
+    1: ("Where the money comes from",
+        "every trade, worst on the left to best on the right, with the running total in black. An idea that lives "
+        "on a few big winners is fragile: miss two of them and the result is gone."),
+    2: ("The average trade, day by day",
+        "the average path from the entry close, with the trades that ended up and down drawn apart. It shows "
+        "how soon the edge arrives and how deep the losers go before they are closed."),
+    3: ("When it works best",
+        "the trades cut into five equal groups by the market's state on the entry day. A tall bar with t of 2 or "
+        "more stands out from luck; most won't. Twenty bars will throw up one striking one by chance, so a rule "
+        "read off this chart is a new idea, to be tested on its own years."),
+    4: ("Is it fading?",
+        "the average trade each year, the last three years' average with its 95% band, and the baseline dashed. "
+        "When the band sits on or under the baseline, the recent trades are no better than an ordinary one."),
+}
 
 
 def report(idea, live):
@@ -366,12 +393,12 @@ def report(idea, live):
         img.mkdir(parents=True, exist_ok=True)
     tmp = img if live else Path(os.environ.get("TEMP", ".")) / f"trade_report_{s.id}"
     tmp.mkdir(parents=True, exist_ok=True)
-    notes = []
-    for name, draw in (("trades_money.png", exhibit1), ("trades_path.png", exhibit2),
-                       ("trades_when.png", exhibit3), ("trades_fading.png", exhibit4)):
+    notes = {}
+    for n, name, draw in ((1, "trades_money.png", exhibit1), (2, "trades_path.png", exhibit2),
+                          (3, "trades_when.png", exhibit3), (4, "trades_fading.png", exhibit4)):
         text = draw(s, tmp / name)
         if text is not None:
-            notes.append((name, text))
+            notes[n] = (name, text)
         print(f"{s.id} {name}: {text}")
     md = page(s, notes)
     if live:
