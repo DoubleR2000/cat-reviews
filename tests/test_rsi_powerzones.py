@@ -38,7 +38,7 @@ def test_trade_enters_under_30_adds_under_25_on_a_later_bar_and_exits_over_55():
     assert t.height == 1
     row = t.row(0, named=True)
     assert row["entry"] == date(2000, 9, 9) and row["exit"] == date(2000, 9, 12)   # 343 in, 352 out
-    assert row["units"] == 2 and row["bars"] == 3
+    assert row["units"] == 2 and row["bars"] == 3 and row["added"] == date(2000, 9, 10)     # 341, RSI 17.9
     units = [352 / 343 - 1, 352 / 341 - 1]
     assert row["ret"] == pytest.approx(np.mean(units))
     assert row["unit_sum"] == pytest.approx(sum(units))
