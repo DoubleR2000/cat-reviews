@@ -14,9 +14,9 @@ Notes:
 
 Import:
 	DataSource:	CSV
-	DataPath:	C:/operation_freedom/research/data/rt/century_2026-10-27/
+	DataPath:	?scriptpath?/../../../data/rt/century_2026-10-27/
 	CSVFields:	Date, Open, High, Low, Close, Volume
-	IncludeList:	C:/operation_freedom/research/data/rt/century_2026-10-27/symbols.txt
+	IncludeList:	?scriptpath?/../../../data/rt/century_2026-10-27/symbols.txt
 	StartDate:	1926-07-01
 	EndDate:	Latest
 	SaveAs:	century_ff48.rtd
@@ -32,11 +32,10 @@ Settings:
 	CashIntPct:	0.0000001
 	MarginIntPct:	0.0000001
 	KeepTrades:	Strategy,Benchmark
-	SaveTradesAs:	C:/operation_freedom/research/data/rt/century_out/trades.csv
-	SaveStatsAs:	C:/operation_freedom/research/data/rt/century_out/stats.csv
+	SaveTradesAs:	?scriptpath?/../../../data/rt/century_out/trades.csv
+	SaveStatsAs:	?scriptpath?/../../../data/rt/century_out/stats.csv
 	SaveStatsInclude:	Strategies, Combined
-	SaveScanAs:	C:/operation_freedom/research/data/rt/century_out/scan.csv
-	SaveLogAs:	C:/operation_freedom/research/data/rt/century_out/run_?time?.log
+	SaveScanAs:	?scriptpath?/../../../data/rt/century_out/scan.csv
 
 Parameters:
 	NumAssets:	48

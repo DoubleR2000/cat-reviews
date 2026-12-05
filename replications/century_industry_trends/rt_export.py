@@ -25,6 +25,7 @@ START_LEVEL = 1000.0
 RT_YEAR_DAYS = 365.25
 ZERO_RATE_FLOOR = 1e-6   # annual percent
 VOLUME = 1_000_000_000
+LAST_DATE = 99999999   # every date in the file; the .rts EndDate picks the period
 
 
 def index_rows(dates, returns):
@@ -58,7 +59,7 @@ def iso(yyyymmdd):
 
 
 def main(argv):
-    dates, names, ind, _mkt, rf = french.load(end=20240331)
+    dates, names, ind, _mkt, rf = french.load(end=LAST_DATE)
     files = {f"{name}.csv": price_csv(index_rows(dates, ind[:, j])) for j, name in enumerate(names)}
     files["TBILL.csv"] = price_csv(rate_rows(dates, rf))
     if "--live" not in argv:
