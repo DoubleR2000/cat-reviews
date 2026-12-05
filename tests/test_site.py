@@ -87,7 +87,7 @@ def test_comment_form_on_every_review_and_nowhere_else(tmp_path):
 
 
 def test_no_comment_form_without_a_relay(tmp_path):
-    out = _build_with(tmp_path)
+    out = _build_with(tmp_path, comment_endpoint="")
     for page in REVIEWS:
         assert 'name="botcheck"' not in _page(out, f"reviews/{page.stem}/index.html"), page.stem
 
