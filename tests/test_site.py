@@ -176,3 +176,17 @@ def test_feed_lists_live_reviews_only_newest_first(tmp_path):
     assert len(links) == len(REVIEWS) + 1
     home = (out / "index.html").read_text(encoding="utf-8")
     assert "feed.xml" in home and 'type="application/rss+xml"' in home
+
+
+def test_no_subscribe_box_without_a_newsletter(tmp_path):
+    out = _build_with(tmp_path, buttondown="")
+    for rel in ["index.html", f"reviews/{REVIEWS[0].stem}/index.html"]:
+        assert "embed-subscribe" not in _page(out, rel), rel
+
+
+def test_subscribe_box_on_every_page_posts_to_the_newsletter(tmp_path):
+    out = _build_with(tmp_path, buttondown="catreviews")
+    pages = ["index.html", "about/index.html", "method/index.html"]
+    pages += [f"reviews/{p.stem}/index.html" for p in REVIEWS]
+    for rel in pages:
+        assert 'action="https://buttondown.com/api/emails/embed-subscribe/catreviews"' in _page(out, rel), rel

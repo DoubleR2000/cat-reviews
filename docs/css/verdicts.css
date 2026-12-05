@@ -13,3 +13,10 @@
   border-radius: 4px; background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
 .private-comment .hp { display: none; }
 .private-comment button { justify-self: start; cursor: pointer; }
+.subscribe { margin-top: 2rem; padding: .2rem 1rem 1rem; border: 1px solid var(--md-default-fg-color--lightest); border-radius: 6px; }
+.subscribe form { display: grid; gap: .8rem; max-width: 30rem; }
+.subscribe label { display: grid; gap: .3rem; font-size: .75rem; }
+.subscribe input[type=email] {
+  font: inherit; padding: .4rem .5rem; border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 4px; background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
+.subscribe button { justify-self: start; cursor: pointer; }
