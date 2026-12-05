@@ -115,3 +115,76 @@ def test_no_lookahead_trades_before_a_cut_do_not_change_when_later_bars_are_remo
     for cut in d["date"].to_list()[300::60]:
         part = rules.trades(d.filter(pl.col("date") <= cut))
         assert full.filter(pl.col("exit") <= cut).equals(part), cut
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(
+        f"rsi_powerzones_{name}", Path(__file__).resolve().parents[1] / "replications" / "rsi_powerzones" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+prices, perf = _load("prices"), _load("perf")
+
+
+def bars_ohlc(closes, real=None, start=date(2020, 1, 1)):
+    n = len(closes)
+    c = [float(x) for x in closes]
+    return pl.DataFrame({"date": [start + timedelta(days=i) for i in range(n)], "open": c, "high": c, "low": c,
+                         "close": c, "RealClose": [float(x) for x in (real or closes)]})
+
+
+def test_total_return_adds_the_dividend_on_its_ex_date_and_keeps_the_last_close():
+    d = bars_ohlc([100, 98, 99])                                     # ex-date day 2: price falls 2, dividend 2
+    divs = pl.DataFrame({"date": [date(2020, 1, 2)], "div": [2.0]})
+    tr = prices.total_return(d, divs)
+    assert tr["close"][-1] == pytest.approx(99)
+    r = tr["close"] / tr["close"].shift(1) - 1
+    assert r[1] == pytest.approx(0.0)                                # 98/100 - 1 + 2/100
+    assert r[2] == pytest.approx(99 / 98 - 1)
+
+
+def test_total_return_divides_the_dividend_by_the_as_traded_close():
+    d = bars_ohlc([50, 49], real=[100, 98])                          # a 2:1 split later: close halved, RealClose not
+    tr = prices.total_return(d, pl.DataFrame({"date": [date(2020, 1, 2)], "div": [2.0]}))
+    assert tr["close"][1] / tr["close"][0] - 1 == pytest.approx(49 / 50 - 1 + 2 / 100)
+
+
+def test_pence_line_takes_gbp_dividends_times_100_and_refuses_other_currencies():
+    divs = pl.DataFrame({"date": [date(2020, 1, 2)], "value": [0.23], "currency": ["GBP"]})
+    assert prices.dividends_in_price_units(divs, "GBX")["div"][0] == pytest.approx(23.0)
+    assert prices.dividends_in_price_units(divs.with_columns(currency=pl.lit("EUR")), "EUR")["div"][0] == 0.23
+    with pytest.raises(ValueError):
+        prices.dividends_in_price_units(divs, "USD")
+
+
+def test_clean_start_skips_a_long_gap_and_thin_years():
+    days = [date(2004, 1, 1) + timedelta(days=i) for i in range(0, 8 * 365)]
+    weekdays = [x for x in days if x.weekday() < 5]
+    thin_2006 = [x for x in weekdays if x.year != 2006 or x.day % 3 == 0]              # 2006 about 87 bars
+    d = pl.DataFrame({"date": thin_2006})
+    assert prices.clean_start(d) == date(2007, 1, 1)
+    gap = pl.DataFrame({"date": [x for x in weekdays if not (date(2009, 3, 1) <= x <= date(2009, 3, 20))]})
+    assert prices.clean_start(gap) == date(2009, 3, 23)
+    assert prices.clean_start(pl.DataFrame({"date": weekdays})) == weekdays[0]
+
+
+def test_strategy_returns_earn_half_a_unit_from_the_day_after_entry_to_the_exit_day():
+    d = bars_ohlc([100, 100, 110, 121, 121])
+    t = pl.DataFrame({"entry": [date(2020, 1, 2)], "added": [date(2020, 1, 3)], "exit": [date(2020, 1, 4)]},
+                     schema={"entry": pl.Date, "added": pl.Date, "exit": pl.Date})
+    r = perf.strategy_returns(d, t, cost_side=0.001)
+    assert r["ret"].to_list() == pytest.approx([0, -0.0005, 0.05 - 0.0005, 0.1 * 1.0 - 0.001, 0])
+    assert r["invested"].to_list() == [0, 0, 0.5, 1.0, 0]
+
+
+def test_stats_on_a_known_series():
+    dates = [date(2020, 1, 1) + timedelta(days=i) for i in range(4)]
+    s = perf.stats(pl.DataFrame({"date": dates, "ret": [0.0, 0.10, -0.20, 0.05], "invested": [0, 1, 1, 0]}))
+    assert s["growth"] == pytest.approx(1.1 * 0.8 * 1.05)
+    assert s["max_dd"] == pytest.approx(-0.20)
+    assert s["invested"] == 0.5
+    downside = np.sqrt(np.mean(np.minimum([0, 0.1, -0.2, 0.05], 0) ** 2))
+    assert s["sortino"] == pytest.approx(np.mean([0, 0.1, -0.2, 0.05]) / downside * np.sqrt(252))
+    assert s["calmar"] == pytest.approx(s["cagr"] / 0.20)
