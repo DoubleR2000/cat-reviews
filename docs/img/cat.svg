@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#888"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="430" rx="10" fill="#ffffff"/>
+
+  <!-- 1. the idea library -->
+  <rect x="20" y="20" width="720" height="100" rx="8" fill="none" stroke="#c9c9c9" stroke-dasharray="5 4"/>
+  <text x="32" y="40" font-size="12" fill="#666">1 · The idea library: read, distil, grade (kept private)</text>
+  <g font-size="14" text-anchor="middle">
+    <rect x="40" y="52" width="150" height="52" rx="6" fill="#eeedfb" stroke="#b9b4ef"/>
+    <text x="115" y="74" fill="#3f3a8f" font-weight="600">Read</text>
+    <text x="115" y="92" fill="#3f3a8f" font-size="11">books, papers, practitioners</text>
+    <rect x="215" y="52" width="150" height="52" rx="6" fill="#eeedfb" stroke="#b9b4ef"/>
+    <text x="290" y="74" fill="#3f3a8f" font-weight="600">Extract</text>
+    <text x="290" y="92" fill="#3f3a8f" font-size="11">the testable rule</text>
+    <rect x="390" y="52" width="150" height="52" rx="6" fill="#eeedfb" stroke="#b9b4ef"/>
+    <text x="465" y="74" fill="#3f3a8f" font-weight="600">Specify</text>
+    <text x="465" y="92" fill="#3f3a8f" font-size="11">rule, formula, pass marks</text>
+    <rect x="565" y="52" width="150" height="52" rx="6" fill="#eeedfb" stroke="#b9b4ef"/>
+    <text x="640" y="74" fill="#3f3a8f" font-weight="600">Library</text>
+    <text x="640" y="92" fill="#3f3a8f" font-size="11">deduplicated, graded</text>
+  </g>
+  <g stroke="#888" stroke-width="1.3" marker-end="url(#a)">
+    <line x1="190" y1="78" x2="213" y2="78"/>
+    <line x1="365" y1="78" x2="388" y2="78"/>
+    <line x1="540" y1="78" x2="563" y2="78"/>
+  </g>
+
+  <!-- 2. the CAT -->
+  <rect x="20" y="160" width="720" height="255" rx="8" fill="none" stroke="#c9c9c9" stroke-dasharray="5 4"/>
+  <text x="32" y="180" font-size="12" fill="#666">2 · The CAT: build, test twice, judge, record (all public)</text>
+  <g font-size="14" text-anchor="middle">
+    <rect x="565" y="215" width="150" height="52" rx="6" fill="#e3f5ef" stroke="#9fd3c0"/>
+    <text x="640" y="237" fill="#1f5f4c" font-weight="600">Build</text>
+    <text x="640" y="255" fill="#1f5f4c" font-size="11">the rule, twice</text>
+    <rect x="390" y="190" width="150" height="46" rx="6" fill="#e3f5ef" stroke="#9fd3c0"/>
+    <text x="465" y="210" fill="#1f5f4c" font-weight="600">Python</text>
+    <text x="465" y="226" fill="#1f5f4c" font-size="11">our own backtester</text>
+    <rect x="390" y="246" width="150" height="46" rx="6" fill="#e3f5ef" stroke="#9fd3c0"/>
+    <text x="465" y="266" fill="#1f5f4c" font-weight="600">RealTest</text>
+    <text x="465" y="282" fill="#1f5f4c" font-size="11">independent engine</text>
+    <rect x="215" y="215" width="150" height="52" rx="6" fill="#e3f5ef" stroke="#9fd3c0"/>
+    <text x="290" y="237" fill="#1f5f4c" font-weight="600">Judge</text>
+    <text x="290" y="255" fill="#1f5f4c" font-size="11">by the lines set before</text>
+    <rect x="40" y="215" width="150" height="52" rx="6" fill="#e3f5ef" stroke="#9fd3c0"/>
+    <text x="115" y="237" fill="#1f5f4c" font-weight="600">Record</text>
+    <text x="115" y="255" fill="#1f5f4c" font-size="11">results ledger</text>
+  </g>
+  <text x="465" y="308" font-size="11" fill="#666" text-anchor="middle">must agree trade by trade</text>
+  <g stroke="#888" stroke-width="1.3" fill="none" marker-end="url(#a)">
+    <line x1="640" y1="104" x2="640" y2="213"/>
+    <line x1="565" y1="235" x2="542" y2="215"/>
+    <line x1="565" y1="247" x2="542" y2="267"/>
+    <line x1="390" y1="215" x2="367" y2="236"/>
+    <line x1="390" y1="267" x2="367" y2="248"/>
+    <line x1="215" y1="241" x2="192" y2="241"/>
+    <line x1="115" y1="215" x2="115" y2="106"/>
+  </g>
+  <text x="650" y="142" font-size="11" fill="#666">ready cards only</text>
+  <text x="125" y="142" font-size="11" fill="#666">every verdict feeds back</text>
+
+  <!-- verdicts -->
+  <g stroke="#888" stroke-width="1.3" fill="none">
+    <polyline points="290,267 290,322"/>
+    <line x1="135" y1="322" x2="645" y2="322"/>
+  </g>
+  <g stroke="#888" stroke-width="1.3" marker-end="url(#a)">
+    <line x1="135" y1="322" x2="135" y2="338"/>
+    <line x1="305" y1="322" x2="305" y2="338"/>
+    <line x1="475" y1="322" x2="475" y2="338"/>
+    <line x1="645" y1="322" x2="645" y2="338"/>
+  </g>
+  <g font-size="14" text-anchor="middle">
+    <rect x="60" y="340" width="150" height="56" rx="6" fill="#e6f4e3" stroke="#2e9e44"/>
+    <text x="135" y="364" fill="#1d6b2d" font-weight="700">Tradeable</text>
+    <text x="135" y="382" fill="#1d6b2d" font-size="11">worth implementing</text>
+    <rect x="230" y="340" width="150" height="56" rx="6" fill="#fdf3d6" stroke="#c9a400"/>
+    <text x="305" y="364" fill="#7a6300" font-weight="700">Marginal</text>
+    <text x="305" y="382" fill="#7a6300" font-size="11">small edge, harmless</text>
+    <rect x="400" y="340" width="150" height="56" rx="6" fill="#fbe5e5" stroke="#d63031"/>
+    <text x="475" y="364" fill="#9b1c1c" font-weight="700">Avoid</text>
+    <text x="475" y="382" fill="#9b1c1c" font-size="11">will hurt you</text>
+    <rect x="570" y="340" width="150" height="56" rx="6" fill="#eeeeee" stroke="#999"/>
+    <text x="645" y="364" fill="#555" font-weight="700">No verdict</text>
+    <text x="645" y="382" fill="#555" font-size="11">too few trades</text>
+  </g>
+</svg>

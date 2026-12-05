@@ -35,6 +35,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - The CAT: cat.md
   - How we test: method.md
   - About: about.md
   - Reviews:
