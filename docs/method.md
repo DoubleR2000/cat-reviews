@@ -1,6 +1,8 @@
 # How we test
 
 Every review follows the same steps, so a verdict means the same thing on every page.
+Every step can be repeated: the code is public and the data sources are named, so anyone can run the same
+experiment and check the result ([why that matters](about.md#why-i-do-this)).
 
 ## 1. The verdict lines come before the run
 

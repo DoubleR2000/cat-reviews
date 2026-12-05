@@ -15,6 +15,7 @@ import matplotlib
 import numpy as np
 import polars as pl
 
+import perf
 from rules import with_indicators, next_open, worst_fills
 
 matplotlib.use("Agg")
@@ -53,8 +54,7 @@ def _style(ax):
 def equity(k, n, path):
     """Growth of 1 (log) for the strategy, buy-and-hold, and buy-and-hold at the strategy's time invested; drawdowns."""
     d = pl.read_csv(OUT / f"daily_{k}.csv", try_parse_dates=True)
-    invested = float(np.mean(d["strategy"].to_numpy() != 0))   # share of days with a position
-    exposure = n[k]["periods"]["to 2017"]["portfolio"]["strategy"]["invested"]
+    exposure = float(perf.strategy_returns(bars(k), trades(k), n[k]["cost_side"])["invested"].mean())   # whole period
     d = d.with_columns(scaled=pl.col("buy_and_hold") * exposure)
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(9, 6), dpi=110, sharex=True, gridspec_kw={"height_ratios": [3, 1.3]})
     for col, colour, label in [("strategy", STRAT, "RSI(4) PowerZones 30/25, after costs"),
@@ -74,7 +74,6 @@ def equity(k, n, path):
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
-    return invested
 
 
 def markets(n, path):
