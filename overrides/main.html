@@ -1,5 +1,13 @@
 {% extends "base.html" %}
 
+{% block content %}
+  {{ super() }}
+  {% if page.meta and page.meta.source %}
+  <hr>
+  <p class="review-source"><strong>Source:</strong> {{ page.meta.source | e }}</p>
+  {% endif %}
+{% endblock %}
+
 {% block scripts %}
   {{ super() }}
   {% if config.extra.goatcounter %}
