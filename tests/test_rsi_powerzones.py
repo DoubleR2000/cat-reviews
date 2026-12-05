@@ -188,3 +188,23 @@ def test_stats_on_a_known_series():
     downside = np.sqrt(np.mean(np.minimum([0, 0.1, -0.2, 0.05], 0) ** 2))
     assert s["sortino"] == pytest.approx(np.mean([0, 0.1, -0.2, 0.05]) / downside * np.sqrt(252))
     assert s["calmar"] == pytest.approx(s["cagr"] / 0.20)
+
+
+def test_next_open_fills_buy_and_sell_at_the_following_open():
+    d = pl.DataFrame({"date": [date(2020, 1, i) for i in range(1, 7)],
+                      "open": [10.0, 11, 12, 13, 14, 15], "close": [10.0, 11, 12, 13, 14, 15]})
+    t = pl.DataFrame({"entry": [date(2020, 1, 1)], "added": [date(2020, 1, 2)], "exit": [date(2020, 1, 4)]},
+                     schema={"entry": pl.Date, "added": pl.Date, "exit": pl.Date})
+    n = rules.next_open(d, t, 0.001)
+    assert n["net"][0] == pytest.approx(np.mean([14 / 11 - 1, 14 / 12 - 1]) - 0.002)
+    last = t.with_columns(exit=pl.lit(date(2020, 1, 6)))
+    assert rules.next_open(d, last, 0.0).height == 0
+
+
+def test_worst_fills_buy_at_the_bar_high_and_sell_at_the_exit_low():
+    d = pl.DataFrame({"date": [date(2020, 1, i) for i in range(1, 5)],
+                      "high": [10.5, 11.5, 12.5, 13.5], "low": [9.5, 10.5, 11.5, 12.5]})
+    t = pl.DataFrame({"entry": [date(2020, 1, 1)], "added": [date(2020, 1, 2)], "exit": [date(2020, 1, 4)]},
+                     schema={"entry": pl.Date, "added": pl.Date, "exit": pl.Date})
+    w = rules.worst_fills(d, t, 0.001)
+    assert w["net"][0] == pytest.approx(np.mean([12.5 / 10.5 - 1, 12.5 / 11.5 - 1]) - 0.002)

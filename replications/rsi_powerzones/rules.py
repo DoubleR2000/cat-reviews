@@ -124,3 +124,36 @@ def judge(daily, t, since):
     tstat = float(welch_t(t["net"], base))
     return {"hold_bars": h, "baseline_mean": float(base.mean()), "trade_mean": float(t["net"].mean()),
             "edge": edge, "welch_t": tstat, "trades": t.height, "verdict": verdict(edge, tstat, t.height)}
+
+
+def next_open(daily, trades_, cost_side):
+    """The same trades filled at the next bar's open, on both sides: one net return per trade (units averaged).
+
+    A trade whose exit is the last bar has no next open and is left out.
+    """
+    d = daily.sort("date")
+    ix = {x: i for i, x in enumerate(d["date"].to_list())}
+    o = d["open"].to_numpy()
+    out = []
+    for r in trades_.iter_rows(named=True):
+        sell = ix[r["exit"]] + 1
+        if sell >= len(o):
+            continue
+        buys = [o[ix[r["entry"]] + 1]] + ([o[ix[r["added"]] + 1]] if r["added"] else [])
+        out.append({"entry": r["entry"], "net": float(np.mean([o[sell] / b - 1 for b in buys])) - 2 * cost_side})
+    return pl.DataFrame(out, schema={"entry": pl.Date, "net": pl.Float64})
+
+
+def worst_fills(daily, trades_, cost_side):
+    """The maximum-slippage test: every unit bought at its signal bar's high, all sold at the exit bar's low.
+
+    No trader gets these fills every time; if the edge survives them, slippage cannot remove it.
+    """
+    d = daily.sort("date")
+    ix = {x: i for i, x in enumerate(d["date"].to_list())}
+    hi, lo = d["high"].to_numpy(), d["low"].to_numpy()
+    out = []
+    for r in trades_.iter_rows(named=True):
+        buys = [hi[ix[r["entry"]]]] + ([hi[ix[r["added"]]]] if r["added"] else [])
+        out.append({"entry": r["entry"], "net": float(np.mean([lo[ix[r["exit"]]] / b - 1 for b in buys])) - 2 * cost_side})
+    return pl.DataFrame(out, schema={"entry": pl.Date, "net": pl.Float64})

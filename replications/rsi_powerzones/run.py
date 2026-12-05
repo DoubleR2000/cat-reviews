@@ -1,10 +1,12 @@
-"""I-041 RSI(4) PowerZones on SPY and eight European and UK ETFs, judged on the verdict lines in PLAN.md.
+"""I-041 RSI(4) PowerZones on 55 ETFs, on total-return prices, each beside buy-and-hold; SPY judged on PLAN.md.
 
     C:\\Python311\\python.exe run.py          # prints the results, writes nothing
-    C:\\Python311\\python.exe run.py --live   # also writes numbers.json, the Python trades and RealTest's CSVs
+    C:\\Python311\\python.exe run.py --live   # also writes numbers.json, trades, daily returns and RealTest's CSVs
 
-Reads only the dated copies in data/rt/rsi_2026-12-05/ (Chronos ETF store, copied 2026-12-05; prices as
-traded, not dividend-adjusted). Each European ETF starts where its history is continuous (README).
+Markets: markets.csv (Connors' 47 US ETFs from The Alpha Formula, tables 5.1 and 8.1, and eight European/UK
+listings). Reads only the dated copies in data/rt/rsi_2026-12-05/ (Chronos ETF store, copied 2026-12-05):
+prices as traded, dividends in dividends/<ISIN>.csv. Each series starts where its history is clean
+(prices.clean_start). Dividends are added back here (prices.total_return); the stored files are never changed.
 """
 import json
 import os
@@ -14,36 +16,35 @@ from pathlib import Path
 
 import polars as pl
 
-from rules import forward_table, judge, trades
+import perf
+import prices
+from rules import forward_table, judge, next_open, trades, worst_fills
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / "data" / "rt" / "rsi_2026-12-05"
 OUT = HERE.parents[1] / "data" / "rt" / "rsi_out"
-US_COST, EU_COST = 0.0005, 0.0010                      # a side
-SPLIT = date(2018, 1, 1)
-END = date(2099, 1, 1)
-
-# ticker: (file, first date used, market)
-MARKETS = {
-    "SPY": ("SPY_US78462F1030.csv", None, "S&P 500 (the book's market)"),
-    "L100": ("L100_LU1650492173.csv", None, "FTSE 100"),
-    "MIDD": ("MIDD_IE00B00FV128.csv", None, "FTSE 250"),
-    "DBXD": ("DBXD_LU0274211480.csv", None, "DAX"),
-    "DX2G": ("DX2G_LU0322250985.csv", date(2013, 1, 1), "CAC 40"),
-    "EXW1": ("EXW1_DE0005933956.csv", None, "Euro Stoxx 50"),
-    "TDT": ("TDT_NL0009272749.csv", None, "AEX"),
-    "LYXIB": ("LYXIB_FR0010251744.csv", date(2009, 1, 2), "IBEX 35"),
-    "DBXI": ("DBXI_LU0274212538.csv", date(2011, 1, 1), "FTSE MIB"),
-}
+MARKETS = pl.read_csv(HERE / "markets.csv")
+COST = {"USD": 0.0005, "EUR": 0.0010, "GBX": 0.0010}   # a side: wider spreads on the European listings
+SPLIT, START, END = date(2018, 1, 1), date(1900, 1, 1), date(2099, 1, 1)
+PERIODS = {"to 2017": (START, SPLIT), "2018 on": (SPLIT, END)}
+BOOK = {"book 1993-2017": (date(1993, 1, 1), SPLIT), "book 2009-2017": (date(2009, 1, 1), SPLIT)}
 
 
-def load(ticker):
+def load(row):
+    """(as-traded bars, total-return bars), both from the series' clean start."""
     if os.environ.get("RESEARCH_TESTS"):
         raise RuntimeError("real data is never read inside the tests")
-    name, first, _ = MARKETS[ticker]
-    d = (pl.read_csv(DATA / name, try_parse_dates=True, infer_schema_length=None)
-         .select("date", "open", "high", "low", "close", "volume").sort("date"))
-    return d if first is None else d.filter(pl.col("date") >= first)
+    d = (pl.read_csv(DATA / f"{row['ticker']}_{row['isin']}.csv", try_parse_dates=True, infer_schema_length=None)
+         .select("date", "open", "high", "low", "close", "volume", "RealClose").sort("date"))
+    d = d.filter(pl.col("date") >= prices.clean_start(d))
+    path = DATA / "dividends" / f"{row['isin']}.csv"
+    divs = pl.DataFrame(schema={"date": pl.Date, "div": pl.Float64})
+    if path.exists():
+        # Typed on read: a fund that pays nothing (GLD) has a header-only file, which would otherwise read as text.
+        raw = (pl.read_csv(path, schema_overrides={"ex_date": pl.Date, "value": pl.Float64, "currency": pl.String})
+               .filter(pl.col("type") == "div").rename({"ex_date": "date"}))
+        divs = prices.dividends_in_price_units(raw, row["currency"])
+    return d, prices.total_return(d, divs)
 
 
 def between(t, lo, hi):
@@ -59,69 +60,92 @@ def summary(t):
             "two_units": float((t["units"] == 2).mean())}
 
 
-def market(ticker, draws):
-    d = load(ticker)
-    cost = US_COST if ticker == "SPY" else EU_COST
-    t30, t25 = trades(d, 30, 25, 55, cost), trades(d, 25, 20, 55, cost)
-    periods = {"book years (to 2017)": (date(1900, 1, 1), SPLIT), "after (2018 ->)": (SPLIT, END)}
-    if ticker == "SPY":
-        periods = {"book 1993-2017": (date(1993, 1, 1), SPLIT), "book 2009-2017": (date(2009, 1, 1), SPLIT),
-                   "after (2018 ->)": (SPLIT, END)}
-    r = {"market": MARKETS[ticker][2], "first_bar": str(d["date"][0]), "last_bar": str(d["date"][-1]),
-         "cost_side": cost, "periods": {}}
-    for p, (lo, hi) in periods.items():
+def portfolio(tr, t30, cost, lo, hi):
+    """The strategy and buy-and-hold over [lo, hi), plus buy-and-hold scaled to the strategy's time invested."""
+    s = perf.between(perf.strategy_returns(tr, t30, cost), lo, hi)
+    b = perf.between(perf.buy_and_hold_returns(tr), lo, hi)
+    if s.height < 60:
+        return None
+    strat, bh = perf.stats(s), perf.stats(b)
+    scaled = perf.stats(b.with_columns(ret=pl.col("ret") * strat["invested"], invested=pl.lit(strat["invested"])))
+    return {"strategy": strat, "buy_and_hold": bh, "buy_and_hold_scaled": scaled}
+
+
+def market(row, draws):
+    raw, tr = load(row)
+    cost = COST[row["currency"]]
+    t30, t25 = trades(tr, 30, 25, 55, cost), trades(tr, 25, 20, 55, cost)
+    r = {"ticker": row["ticker"], "market": row["market"], "group": row["group"], "first_bar": str(tr["date"][0]),
+         "last_bar": str(tr["date"][-1]), "cost_side": cost, "periods": {}}
+    for p, (lo, hi) in PERIODS.items():
+        n = between(next_open(tr, t30, cost), lo, hi)
+        w = between(worst_fills(tr, t30, cost), lo, hi)
         r["periods"][p] = {"30/25": summary(between(t30, lo, hi)), "25/20": summary(between(t25, lo, hi)),
-                           "forward": forward_table(d, between(t30, lo, hi)["entry"], lo, hi, draws)}
-    if ticker == "SPY":
-        r["verdict"] = judge(d, between(t30, SPLIT, END), SPLIT)
-    return r, {"30_25": t30, "25_20": t25}, d
+                           "next_open_30/25": {"trades": n.height, "avg_net": float(n["net"].mean()) if n.height else None},
+                           "worst_fills_30/25": {"trades": w.height, "avg_net": float(w["net"].mean()) if w.height else None,
+                                                 "net_win_rate": float((w["net"] > 0).mean()) if w.height else None},
+                           "forward": forward_table(tr, between(t30, lo, hi)["entry"], lo, hi, draws),
+                           "portfolio": portfolio(tr, t30, cost, lo, hi)}
+    if row["ticker"] == "SPY":
+        p30, p25 = trades(raw, 30, 25, 55, cost), trades(raw, 25, 20, 55, cost)
+        r["book_price_only"] = {p: {"30/25": summary(between(p30, lo, hi)), "25/20": summary(between(p25, lo, hi))}
+                                for p, (lo, hi) in BOOK.items()}
+        r["verdict"] = judge(tr, between(t30, SPLIT, END), SPLIT)
+        r["verdict_price_only"] = judge(raw, between(p30, SPLIT, END), SPLIT)
+        worst = between(t30, SPLIT, END).with_columns(net=worst_fills(tr, between(t30, SPLIT, END), cost)["net"])
+        r["verdict_worst_fills"] = judge(tr, worst, SPLIT)
+    curves = pl.DataFrame({"date": tr["date"], "strategy": perf.strategy_returns(tr, t30, cost)["ret"],
+                           "buy_and_hold": perf.buy_and_hold_returns(tr)["ret"]})
+    return r, {"30_25": t30, "25_20": t25}, tr, curves
 
 
 def pct(x):
-    return f"{x:+.2%}" if x == x else "  n/a"
+    return f"{x:+.2%}" if x is not None and x == x else "   n/a"
 
 
-def show(ticker, r):
-    print(f"\n{ticker}  {r['market']}  {r['first_bar']} -> {r['last_bar']}  cost {r['cost_side']:.2%} a side")
+def show(r):
+    print(f"\n{r['ticker']:5} {r['market']} ({r['group']})  {r['first_bar']} -> {r['last_bar']}")
     for p, s in r["periods"].items():
-        for rule in ("30/25", "25/20"):
-            x = s[rule]
-            if not x["trades"]:
-                print(f"  {p:22} {rule}  no trades")
-                continue
-            print(f"  {p:22} {rule}  n {x['trades']:4}  win {x['win_rate']:.1%}  avg {pct(x['avg_ret'])}  "
-                  f"units-sum {pct(x['avg_unit_sum'])}  net {pct(x['avg_net'])}  days {x['avg_bars']:.2f}  "
-                  f"2 units {x['two_units']:.0%}")
-        for h, f in s["forward"].items():
-            print(f"      +{h:2}d  n {f['n']:4}  up {f['win_rate']:.0%}  win {pct(f['avg_win'])}  loss {pct(f['avg_loss'])}"
-                  f"  w/l {f['win_loss']:.2f}  mean {pct(f['mean'])}  sd {f['std']:.2%}  base {pct(f['base_mean'])}"
-                  f"  t {f['welch_t']:+.2f}  perm p {f['perm_p']:.4f}")
-    if "verdict" in r:
-        v = r["verdict"]
-        print(f"  VERDICT 2018 -> (30/25): n {v['trades']}  trade {pct(v['trade_mean'])}  base {pct(v['baseline_mean'])}"
-              f" over {v['hold_bars']} bars  edge {pct(v['edge'])}  t {v['welch_t']:+.2f}  -> {v['verdict']}")
+        x, f = s["30/25"], s["portfolio"]
+        if not x["trades"] or f is None:
+            print(f"  {p:8} no trades")
+            continue
+        st, bh = f["strategy"], f["buy_and_hold"]
+        print(f"  {p:8} n {x['trades']:4} win {x['net_win_rate']:.0%} net {pct(x['avg_net'])} next-open "
+              f"{pct(s['next_open_30/25']['avg_net'])} worst {pct(s['worst_fills_30/25']['avg_net'])} | strat CAGR {pct(st['cagr'])} Sharpe {st['sharpe']:.2f} "
+              f"MDD {pct(st['max_dd'])} in {st['invested']:.0%} | B&H CAGR {pct(bh['cagr'])} Sharpe {bh['sharpe']:.2f} "
+              f"MDD {pct(bh['max_dd'])}")
+    for key in ("verdict", "verdict_price_only", "verdict_worst_fills"):
+        if key in r:
+            v = r[key]
+            print(f"  {key}: n {v['trades']} trade {pct(v['trade_mean'])} base {pct(v['baseline_mean'])} edge "
+                  f"{pct(v['edge'])} t {v['welch_t']:+.2f} -> {v['verdict']}")
 
 
 def main(argv):
     draws = 10_000
-    results, all_trades, bars = {}, {}, {}
-    for ticker in MARKETS:
-        results[ticker], all_trades[ticker], bars[ticker] = market(ticker, draws)
-        show(ticker, results[ticker])
+    results, all_trades, bars, curves = {}, {}, {}, {}
+    for row in MARKETS.iter_rows(named=True):
+        k = row["ticker"]
+        results[k], all_trades[k], bars[k], curves[k] = market(row, draws)
+        show(results[k])
     if "--live" not in argv:
-        print(f"\nWould write numbers.json, Python trades to {OUT} and RealTest CSVs to {DATA / 'rt'}. Add --live.")
+        print(f"\nWould write numbers.json, trades and daily returns to {OUT}, RealTest CSVs to {DATA / 'rt'}. "
+              "Add --live.")
         return
     (HERE / "numbers.json").write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
     OUT.mkdir(parents=True, exist_ok=True)
     (DATA / "rt").mkdir(exist_ok=True)
-    for ticker, ts in all_trades.items():
-        for rule, t in ts.items():
-            t.write_csv(OUT / f"python_{ticker}_{rule}.csv")
-        bars[ticker].write_csv(DATA / "rt" / f"{ticker}.csv", date_format="%Y-%m-%d")
-    # European ETFs quote to 3 decimals; without a TickSize RealTest rounds every fill to the cent.
-    pl.DataFrame({"Symbol": list(MARKETS), "Name": [m[2] for m in MARKETS.values()], "Type": "Stock",
-                  "TickSize": 0.0001}).write_csv(DATA / "rt" / "symbols.csv")
-    print("Wrote numbers.json, Python trades and RealTest CSVs.")
+    for k in results:
+        for rule, t in all_trades[k].items():
+            t.write_csv(OUT / f"python_{k}_{rule}.csv")
+        curves[k].write_csv(OUT / f"daily_{k}.csv")
+        bars[k].select("date", "open", "high", "low", "close", "volume").write_csv(
+            DATA / "rt" / f"{k}.csv", date_format="%Y-%m-%d")
+    # Total-return prices carry many decimals; without a TickSize RealTest rounds every fill to the cent.
+    MARKETS.select(Symbol="ticker", Name="market", Type=pl.lit("Stock"), TickSize=pl.lit(0.000001)).write_csv(
+        DATA / "rt" / "symbols.csv")
+    print("Wrote numbers.json, trades, daily returns and RealTest CSVs.")
 
 
 if __name__ == "__main__":
