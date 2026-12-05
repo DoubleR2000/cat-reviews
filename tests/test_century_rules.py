@@ -89,6 +89,15 @@ def test_volatility_sizing_and_200pct_cap():
     assert w_hot[-1].sum() == pytest.approx(2.0)
 
 
+def test_cap_can_be_switched_off_for_like_for_like_runs():
+    returns = np.random.default_rng(1).normal(0, 0.0001, (40, 3))   # tiny vol -> raw weights far above 200%
+    in_trade = np.ones((40, 3), dtype=bool)
+    w = rules.weights(in_trade, returns, n_assets=3, target=0.015, max_leverage=None)
+    sigma = returns[-14:].std(axis=0, ddof=1)
+    np.testing.assert_allclose(w[-1], (0.015 / 3) / sigma, rtol=1e-9)
+    assert w[-1].sum() > 2.0
+
+
 def test_no_weight_outside_a_trade():
     returns = np.random.default_rng(2).normal(0, 0.01, (30, 2))
     in_trade = np.zeros((30, 2), dtype=bool)

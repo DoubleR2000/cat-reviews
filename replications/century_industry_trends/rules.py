@@ -20,6 +20,7 @@ class Options:
     ema: str = "span"             # "span": alpha = 2/(n+1); "wilder": alpha = 1/n
     vol_ddof: int = 1             # sample (1) or population (0) volatility
     n_assets: int | str | None = None   # N in 1.5%/N; None = all columns; "active" = those with data that day
+    max_leverage: float | None = MAX_LEVERAGE   # None = no cap (like for like with a RealTest run that has none)
 
 
 @dataclass
@@ -47,7 +48,7 @@ def run(price, returns=None, opts=Options()):
     n_assets = opts.n_assets or price.shape[1]
     if n_assets == "active":
         n_assets = np.maximum(np.isfinite(returns).sum(axis=1, keepdims=True), 1)
-    return Run(state, weights(state.in_trade, returns, n_assets, TARGET_VOL, opts.vol_ddof))
+    return Run(state, weights(state.in_trade, returns, n_assets, TARGET_VOL, opts.vol_ddof, opts.max_leverage))
 
 
 def bands(price, ema_mode="span"):
@@ -86,14 +87,16 @@ def trade_states(price, upper, lower, ema_mode="span"):
     return state
 
 
-def weights(in_trade, returns, n_assets, target=TARGET_VOL, ddof=1):
-    """Eq. 8-10: each held asset gets (target/N) / its 14-day vol; total capped at 200%."""
+def weights(in_trade, returns, n_assets, target=TARGET_VOL, ddof=1, max_leverage=MAX_LEVERAGE):
+    """Eq. 8-10: each held asset gets (target/N) / its 14-day vol; total capped at max_leverage (200%)."""
     sigma = rolling(returns, VOL_DAYS, lambda w: w.std(axis=-1, ddof=ddof))
     with np.errstate(divide="ignore", invalid="ignore"):
         raw = np.where(in_trade, (target / n_assets) / sigma, 0.0)
     raw = np.nan_to_num(raw, nan=0.0, posinf=0.0)
+    if max_leverage is None:
+        return raw
     total = raw.sum(axis=1, keepdims=True)
-    return np.where(total > MAX_LEVERAGE, raw * MAX_LEVERAGE / np.where(total == 0, 1, total), raw)
+    return np.where(total > max_leverage, raw * max_leverage / np.where(total == 0, 1, total), raw)
 
 
 def keltner_up(price, n, k, ema_mode="span"):
