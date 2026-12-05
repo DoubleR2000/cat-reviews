@@ -34,7 +34,7 @@ def with_indicators(daily, sma=200, n=4):
 
 
 def trades(daily, entry=30, add=25, exit_=55, cost_side=0.0):
-    """One row per closed trade: entry/exit dates, bars held, units, its return and net of costs.
+    """One row per closed trade: entry, second-unit (or null) and exit dates, bars held, units, return, net.
 
     ret = the average of the units' returns (per cash invested); unit_sum = their sum (per unit of size).
     """
@@ -46,16 +46,17 @@ def trades(daily, entry=30, add=25, exit_=55, cost_side=0.0):
             continue
         if not buys:
             if up[i] and rsi[i] < entry:
-                buys, start = [close[i]], i
+                buys, start, added = [close[i]], i, None
         elif len(buys) == 1 and rsi[i] < add:
             buys.append(close[i])
+            added = dates[i]
         elif rsi[i] > exit_:
             units = [close[i] / b - 1 for b in buys]
-            rows.append({"entry": dates[start], "exit": dates[i], "bars": i - start, "units": len(buys),
+            rows.append({"entry": dates[start], "added": added, "exit": dates[i], "bars": i - start, "units": len(buys),
                          "ret": float(np.mean(units)), "unit_sum": float(np.sum(units)),
                          "net": float(np.mean(units)) - 2 * cost_side})
             buys = []
-    schema = {"entry": pl.Date, "exit": pl.Date, "bars": pl.Int64, "units": pl.Int64,
+    schema = {"entry": pl.Date, "added": pl.Date, "exit": pl.Date, "bars": pl.Int64, "units": pl.Int64,
               "ret": pl.Float64, "unit_sum": pl.Float64, "net": pl.Float64}
     return pl.DataFrame(rows, schema=schema)
 
