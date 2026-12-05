@@ -155,6 +155,44 @@ def test_a_queued_review_stays_hidden_until_its_date(tmp_path):
     assert "I-039" in home and "<!-- REVIEWS -->" not in home
 
 
+def _m(rid, verdict="Avoid", book=None, code="c", reviewed="2026-12-05", related=None):
+    m = {"id": rid, "title": f"T{rid}", "verdict": verdict, "source": "s", "reviewed": reviewed, "code": code}
+    return {**m, **({"book": book} if book else {}), **({"related": related} if related else {})}
+
+
+def test_scoreboard_counts_each_verdict():
+    line = build_index.scoreboard([_m("I-1"), _m("I-2"), _m("I-3", "Marginal"), _m("I-4", "pending")])
+    assert line.startswith("**4 ideas tested:**")
+    assert '0 <span class="verdict tradeable">Tradeable</span>' in line and '1 <span class="verdict marginal">Marginal</span>' in line
+    assert '2 <span class="verdict avoid">Avoid</span>' in line and '1 <span class="verdict pending">verdict pending</span>' in line
+
+
+def test_read_next_prefers_related_then_book_then_code_then_newest():
+    metas = [_m("I-1", book="B", code="x"), _m("I-2", book="B"), _m("I-3", code="x"), _m("I-4", reviewed="2027-01-01"),
+             _m("I-5", code="y", related=["I-9", "I-3"])]
+    ids = lambda m: [o["id"] for o in build_index.read_next(m, metas)]
+    assert ids(metas[0]) == ["I-2", "I-3"]                 # same book, then same code
+    assert ids(metas[4]) == ["I-3", "I-4"]                 # related (I-9 isn't live: skipped), then newest
+    assert all(m["id"] not in ids(m) and len(ids(m)) == 2 for m in metas)
+
+
+def test_home_shows_the_scoreboard_of_live_reviews_only(tmp_path):
+    out = _queued_site(tmp_path)
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert f"{len(REVIEWS) + 1} ideas tested:" in home      # I-997 is live, I-998 is queued: not counted
+
+
+def test_every_live_review_has_two_read_next_links_to_live_reviews(tmp_path):
+    import re
+    out = _queued_site(tmp_path)
+    for page in [*REVIEWS, Path("I-997.md")]:
+        built = (out / "reviews" / page.stem / "index.html").read_text(encoding="utf-8")
+        assert 'id="read-next"' in built, page.stem
+        section = built.split('id="read-next"', 1)[1].split("</ul>", 1)[0]
+        links = re.findall(r'href="\.\./(I-\d+)/"', section)
+        assert len(links) == 2 and page.stem not in links and "I-998" not in links, (page.stem, links)
+
+
 def test_is_live_on_its_day_not_before():
     from datetime import date
     m = {"publish": "2027-01-12"}
