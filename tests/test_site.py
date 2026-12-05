@@ -157,15 +157,22 @@ def test_every_verdict_code_has_a_readers_word():
     assert words == ["Tradeable", "Marginal", "Avoid", "Too few trades", "Verdict pending"]
 
 
-# Each review's average trade in the author's years and in the years it was judged on: the study's own numbers.
+# Each review's average trade in the author's years and in the years it was judged on: the study's own numbers
+# (the key path down to the number).
 BOOK_AND_JUDGED = {
-    "I-039": ("replications/outside_month/numbers.json", ["windows", "book 1993-2003"], ["windows", "out of sample"]),
-    "I-029": ("replications/calendar_index/numbers.json", ["I-029", "windows", "QQQ book 1999-03 -> 2003-06"],
-              ["I-029", "windows", "QQQ after 2003-06 (judged)"]),
-    "I-033": ("replications/calendar_index/numbers.json", ["I-033", "windows", "book years to 2003, pooled"],
-              ["I-033", "windows", "from 2004, pooled (judged)"]),
-    "I-037": ("replications/calendar_index/numbers.json", ["I-037", "windows", "author 1990-2020 (short)"],
-              ["I-037", "windows", "1950-1989 + 2021 -> (judged, short)"]),
+    "I-039": ("replications/outside_month/numbers.json", ["windows", "book 1993-2003", "trade_mean"],
+              ["windows", "out of sample", "trade_mean"]),
+    "I-029": ("replications/calendar_index/numbers.json", ["I-029", "windows", "QQQ book 1999-03 -> 2003-06",
+                                                          "trade_mean"],
+              ["I-029", "windows", "QQQ after 2003-06 (judged)", "trade_mean"]),
+    "I-033": ("replications/calendar_index/numbers.json", ["I-033", "windows", "book years to 2003, pooled",
+                                                          "trade_mean"],
+              ["I-033", "windows", "from 2004, pooled (judged)", "trade_mean"]),
+    "I-037": ("replications/calendar_index/numbers.json", ["I-037", "windows", "author 1990-2020 (short)",
+                                                          "trade_mean"],
+              ["I-037", "windows", "1950-1989 + 2021 -> (judged, short)", "trade_mean"]),
+    "I-041": ("replications/rsi_powerzones/numbers.json", ["SPY", "periods", "to 2017", "30/25", "avg_net"],
+              ["SPY", "verdict", "trade_mean"]),
 }
 
 
@@ -179,7 +186,7 @@ def test_in_book_and_after_are_the_studys_own_numbers(page):
         return
     path, book, judged = BOOK_AND_JUDGED[page.stem]
     numbers = json.loads((ROOT / path).read_text(encoding="utf-8"))
-    window = lambda keys: reduce(lambda d, k: d[k], keys, numbers)["trade_mean"]
+    window = lambda keys: reduce(lambda d, k: d[k], keys, numbers)
     assert meta["in_book"] == pytest.approx(window(book), abs=5e-6)
     assert meta["after"] == pytest.approx(window(judged), abs=5e-6)
 
