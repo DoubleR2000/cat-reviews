@@ -1,7 +1,8 @@
 Notes:
 	I-041 RSI(4) PowerZones (Connors & Alvarez, Buy the Fear), the RealTest twin of run.py.
-	SPY and eight European/UK ETFs from the Chronos ETF store, copied 2026-12-05, prices as traded
-	(not dividend-adjusted). CSVs written by run.py --live, each already cut to its first date used.
+	The 55 ETFs of markets.csv (Connors' 47 US ETFs, SPY first, and eight European/UK ETFs) from the
+	Chronos ETF store, copied 2026-12-05. Total-return prices (dividends added back by run.py, the
+	last close as printed). CSVs written by run.py --live, each already cut to its clean start.
 	Each unit is its own strategy: u1 buys on the close when above the 200-day SMA and RSI(4) < entry;
 	u2 buys the second unit on a later close while u1 holds and RSI(4) < add; both sell on the close when
 	RSI(4) > 55. Fixed $1m a unit on a large account, so units never compete for capital; returns are
@@ -12,7 +13,11 @@ Import:
 	DataSource:	CSV
 	DataPath:	?scriptpath?/../../../data/rt/rsi_2026-12-05/rt/
 	CSVFields:	Date, Open, High, Low, Close, Volume
-	IncludeList:	SPY, L100, MIDD, DBXD, DX2G, EXW1, TDT, LYXIB, DBXI
+	IncludeList:	SPY, MDY, DIA, QQQ, IWM	// US broad
+	IncludeList:	XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY	// US sectors
+	IncludeList:	EWA, EWC, EWD, EWG, EWH, EWI, EWJ, EWK, EWL, EWM, EWN, EWO, EWP, EWQ, EWS, EWU, EWW, EWZ, EWT, EWY, EZA, FXI, EZU, EPP, EFA, EEM	// Countries and regions (US-listed)
+	IncludeList:	VNQ, LQD, GLD, SHY, IEF, TLT, AGG	// Bonds, gold, property
+	IncludeList:	L100, MIDD, DBXD, DX2G, EXW1, TDT, LYXIB, DBXI	// Europe and UK (local listings)
 	SymInfoFile:	?scriptpath?/../../../data/rt/rsi_2026-12-05/rt/symbols.csv
 	StartDate:	1993-01-01
 	EndDate:	Latest
