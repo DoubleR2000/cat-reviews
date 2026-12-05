@@ -2,7 +2,7 @@
 
 ## Who I am
 
-I'm Riccardo Ronco, CFTe, MSTA. I have worked in markets since 1999, mostly in London, reading price for people who
+I'm Riccardo Ronco, CFTe, MSTA. I have worked in markets since 1994, in Turin, Milan and then London, reading price for people who
 had money on the line.
 
 - **2016–2026, Caxton Associates.** Quantitative technical analyst. I built systematic macro models for the firm
@@ -12,6 +12,13 @@ had money on the line.
 - **2001–2010, FBR.** Head of technical analysis for US equities, for institutional clients.
 - **1999–2001, Banca Antonveneta.** Head of technical analysis and portfolio manager: a beta-hedged Italian
   equity book run on quantitative momentum.
+- **1998–1999, Banca Intesa.** Trader: Italian government bond repo, and bond futures (BTP, Bund, Gilt,
+  T-bond), with research into trading systems for futures.
+- **1996–1998, Crédit Agricole Indosuez, Milan.** Fixed income trader on Italian government bonds, relative value
+  and directional (BTP and Bund futures), and technical analyst on currencies and bonds.
+- **1994–1996, ADB – Analisi Dati Borsa, Turin.** Head of research and development: designed trading systems,
+  indicators and strategies from my own research, on currencies, bonds and equities, for private and
+  institutional clients.
 - **Since 2026, independent.** Systematic macro, on my own account.
 
 Along the way: Technical Analyst of the Year (2012), and the Technical Analyst award for best research and strategy
