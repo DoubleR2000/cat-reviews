@@ -84,6 +84,8 @@ removes 0.31 of the 0.33 pp IRR gap. The trade differences above account for the
 1. `StartDate: Earliest` started the test in 1990. The dates must be explicit.
 2. `Extern(@signals, Shares > 0)` sees an entry made at the same close only on the next bar. Every position started
    a day late: 16.8% IRR and a 40% drawdown, until the sizing strategy also counted the day's entry setup.
+   This is by design (Marsten, 2026-12-05): the supported pattern is `Extern(@signals, Shares > 0 or IsOrder)`,
+   now in the script; it gives the same 763,844 trades and stats as the workaround.
 3. `ExitStop: Highest(lower, BarsHeld + 1)` reaches the bar before entry. Where `lower` was undefined there, the stop
    stayed undefined for life: Machinery was held from 1926 to 2024, and about 2,500 re-entries were lost.
    `Highest(lower, BarsHeld)` is Python's stop exactly.

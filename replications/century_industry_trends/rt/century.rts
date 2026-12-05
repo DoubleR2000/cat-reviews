@@ -4,7 +4,7 @@ Notes:
 	The signals benchmark holds the entry and ratcheted-stop state; the timing strategy sizes every
 	industry daily at (1.5 percent / 48) / 14-day sample volatility while signals holds it.
 	Measured 2026-12-05, each a trap: Extern(@signals, Shares > 0) sees a same-close entry only
-	on the next bar, so timing also counts entryToday. The stop window is BarsHeld (entry bar to
+	on the next bar; "or IsOrder" also sees it (by design, Marsten 2026-12-05). The stop window is BarsHeld (entry bar to
 	last completed bar); BarsHeld + 1 reaches the bar before entry, and if lower was n/a there the
 	stop stays n/a for the whole trade. StartDate Earliest means 1990, so the dates are explicit.
 	Interest needs a non-zero CashIntPct; it is credited with the previous bar's rate, which
@@ -62,7 +62,7 @@ Benchmark:	signals
 Strategy:	timing
 	DynamicSizing:	True
 	QtyType:	Percent
-	Quantity:	IF(industry and (entryToday or Extern(@signals, Shares > 0)), 100 * rawW, 0)
+	Quantity:	IF(industry and Extern(@signals, Shares > 0 or IsOrder), 100 * rawW, 0)
 	EntryTime:	ThisClose
 	ExitTime:	ThisClose
 
