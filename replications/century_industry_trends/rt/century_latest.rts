@@ -1,0 +1,10 @@
+Notes:
+	The same test as century.rts, run to the last date of the French file (after the paper).
+
+Include:	?scriptpath?/century.rts
+
+Settings:
+	EndDate:	Latest
+	SaveTradesAs:	?scriptpath?/../../../data/rt/century_latest_out/trades.csv
+	SaveStatsAs:	?scriptpath?/../../../data/rt/century_latest_out/stats.csv
+	SaveScanAs:
