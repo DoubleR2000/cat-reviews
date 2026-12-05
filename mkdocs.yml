@@ -37,6 +37,9 @@ extra:
   # Amazon Associates UK tracking tag (e.g. "name-21"). Empty: plain links, no disclosure.
   # Set: every book link carries it and the required disclosure is printed beside it.
   amazon_tag: "catreviews-21"
+  # Buttondown newsletter name (buttondown.com/<name>): each new review is emailed from the RSS
+  # feed by Buttondown's RSS-to-email. Empty: no sign-up box.
+  buttondown: ""
 
 hooks:
   - hooks/publish.py

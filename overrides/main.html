@@ -30,6 +30,17 @@
     </form>
   </section>
   {% endif %}
+  {% if config.extra.buttondown %}
+  <section class="subscribe">
+    <h2 id="subscribe">Get each review by email</h2>
+    <p>One email a week, on Tuesdays, when a new review goes out. Nothing else; unsubscribe in one click.</p>
+    <form action="https://buttondown.com/api/emails/embed-subscribe/{{ config.extra.buttondown | urlencode }}"
+          method="post" target="_blank">
+      <label>Email<input type="email" name="email" maxlength="200" required></label>
+      <button type="submit" class="md-button md-button--primary">Subscribe</button>
+    </form>
+  </section>
+  {% endif %}
 {% endblock %}
 
 {% block scripts %}
