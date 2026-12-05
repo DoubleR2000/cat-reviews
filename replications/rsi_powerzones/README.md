@@ -5,29 +5,31 @@ verdict lines set first: [PLAN.md](PLAN.md).
 
 ## Data you need (not included)
 
-`data/rt/rsi_2026-12-05/<TICKER>_<ISIN>.csv`, daily, columns `date,open,high,low,close,volume`, prices as
-traded (not dividend-adjusted). Ours come from our ETF store, copied 2026-12-05, to 2026-12-01:
+For each of the 55 ETFs in [markets.csv](markets.csv) (ticker, ISIN, currency, group):
 
-| Ticker | ISIN | Market | First date used | Why that date |
-|---|---|---|---|---|
-| SPY | US78462F1030 | S&P 500 | 1993-01-29 | first bar |
-| L100 | LU1650492173 | FTSE 100 | 2007-05-15 | first bar |
-| MIDD | IE00B00FV128 | FTSE 250 | 2004-04-13 | first bar |
-| DBXD | LU0274211480 | DAX | 2007-01-25 | first bar |
-| DX2G | LU0322250985 | CAC 40 | 2013-01-01 | 2009–2012 thin (108–216 bars a year) |
-| EXW1 | DE0005933956 | Euro Stoxx 50 | 2008-01-02 | first bar |
-| TDT | NL0009272749 | AEX | 2009-12-14 | first bar; iShares IAEX (London) is thinner and has a 99× price in 2009 |
-| LYXIB | FR0010251744 | IBEX 35 | 2009-01-02 | 2008 holds 17 bars and an 8-month hole |
-| DBXI | LU0274212538 | FTSE MIB | 2011-01-01 | 2008–2010 thin (84–205 bars a year) |
+- `data/rt/rsi_2026-12-05/<TICKER>_<ISIN>.csv`, daily, columns `date,open,high,low,close,volume,RealClose`:
+  `close` split-adjusted, `RealClose` as traded.
+- `data/rt/rsi_2026-12-05/dividends/<ISIN>.csv`, columns `type,ex_date,pay_date,value,currency,...`, one row
+  per dividend (`type` = `div`), amounts as paid. A fund that pays none (GLD) has a header-only file.
 
-The rule: the longest-history non-leveraged ETF held for each market, from where its history has no gap over
-10 calendar days and no year under ~225 bars. SMI and OMX 30: no ETF held.
+Ours come from our ETF store, copied 2026-12-05, to 2026-12-01. The 47 US ETFs are Connors' lists in *The Alpha
+Formula* (tables 5.1 and 8.1); the eight European and UK listings are the longest-history ETF we hold for each
+index (SMI and OMX 30: none held).
+
+Each series starts where its history is clean (`prices.clean_start`): after the last gap over 10 calendar days
+and the last full year under 225 bars. That trims, for example, the CAC 40 ETF to 2013, IBEX 35 to 2009,
+FTSE MIB to 2011 and Belgium (EWK) to 2003. Dividends are added back in the run (`prices.total_return`); pence
+lines (MIDD) take GBP dividends × 100. The stored files are never changed.
 
 ## Steps (from this folder)
 
 1. `python run.py` prints every market and period; `python run.py --live` also writes `numbers.json`, the
-   Python trades (`data/rt/rsi_out/`) and RealTest's CSVs plus `symbols.csv` (TickSize 0.0001: without it
-   RealTest rounds fills on 3-decimal European prices to the cent).
+   Python trades and daily returns (`data/rt/rsi_out/`), and RealTest's total-return CSVs plus `symbols.csv`
+   (a fine TickSize: without it RealTest rounds fills to the cent).
 2. In RealTest: import and test `rt/rsi_powerzones.rts` (each unit is its own strategy).
-3. `python compare.py` checks Python and RealTest list the same trades, adds and exits (exit 0 = agree).
-4. Charts: `python ../../tools/review_charts.py --live I-041`.
+3. `python compare.py` checks Python and RealTest list the same trades, adds and exits (exit 0 = agree; exits
+   on a day RSI(4) closed at 55.000 are counted as ties and set aside).
+4. `python charts.py --live` draws the review's charts into `docs/img/I-041/` and writes the downloadable trade
+   list `docs/files/I-041/trades.csv`.
+
+Tests: `tests/test_rsi_powerzones.py` (rule, statistics, total return, fills, and the no-future-data check).
