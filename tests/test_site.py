@@ -80,14 +80,18 @@ def _page(out, rel):
 def test_every_chart_opens_full_size_on_a_tap(tmp_path):
     import re
     out = _build_with(tmp_path)
-    for rel in ["trades/I-039/index.html", "reviews/I-039/index.html"]:
-        html = _page(out, rel)
+    pages = sorted(out.glob("reviews/*/index.html")) + sorted(out.glob("trades/*/index.html"))
+    seen = 0
+    for page in pages:
+        rel = page.relative_to(out).as_posix()
+        html = page.read_text(encoding="utf-8")
         html = html[html.index("<article"):html.index("</article>")]  # the page's own images, not the logo
         imgs = re.findall(r"<img [^>]*>", html)
-        assert imgs, rel
+        seen += len(imgs)
         for img in imgs:
             src = re.search(r'src="([^"]+)"', img).group(1)
             assert f'<a class="zoom" href="{src}">{img}</a>' in html, (rel, src)
+    assert seen > 0  # the check looked at real charts
 
 
 def test_comment_form_on_every_review_and_nowhere_else(tmp_path):
