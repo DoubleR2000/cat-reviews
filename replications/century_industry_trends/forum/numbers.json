@@ -1,0 +1,202 @@
+{
+ "data": {
+  "first": 19260701,
+  "last": 20260930,
+  "days": 26338
+ },
+ "reproduction": {
+  "Python, 200% cap (paper rule)": {
+   "IRR": 0.1847,
+   "Volatility": 0.1233,
+   "Sharpe": 1.3789,
+   "MDD": 0.2979,
+   "Beta": 0.4557,
+   "total": 15656524.8784
+  },
+  "Python, no cap": {
+   "IRR": 0.1905,
+   "Volatility": 0.1269,
+   "Sharpe": 1.38,
+   "MDD": 0.2979,
+   "Beta": 0.4631,
+   "total": 25136899.5973
+  },
+  "Python, no cap, sized like RealTest": {
+   "IRR": 0.1874,
+   "Volatility": 0.1269,
+   "Sharpe": 1.3603,
+   "MDD": 0.2993,
+   "Beta": 0.4633,
+   "total": 19484442.0069
+  },
+  "RealTest, no cap": {
+   "IRR": 0.1872,
+   "Volatility": 0.127,
+   "Sharpe": 1.3587,
+   "MDD": 0.3023,
+   "Beta": 0.4637,
+   "total": 19230909.2426
+  },
+  "Market": {
+   "IRR": 0.1008,
+   "Volatility": 0.1712,
+   "Sharpe": 0.6236,
+   "MDD": 0.8407,
+   "Beta": 1.0,
+   "total": 11970.3287
+  }
+ },
+ "after the paper's data (2024-04-01 on)": {
+  "Python, 200% cap": {
+   "IRR": 0.0199,
+   "Volatility": 0.1043,
+   "Sharpe": 0.2411,
+   "MDD": 0.1183,
+   "Beta": 0.4051,
+   "total": 0.0504
+  },
+  "RealTest, no cap": {
+   "IRR": 0.02,
+   "Volatility": 0.1044,
+   "Sharpe": 0.2422,
+   "MDD": 0.1188,
+   "Beta": 0.4057,
+   "total": 0.0507
+  },
+  "Market": {
+   "IRR": 0.1768,
+   "Volatility": 0.1611,
+   "Sharpe": 1.0931,
+   "MDD": 0.1956,
+   "Beta": 1.0,
+   "total": 0.5017
+  }
+ },
+ "after first posting (2024-06-17 on)": {
+  "Python, 200% cap": {
+   "IRR": 0.0546,
+   "Volatility": 0.1031,
+   "Sharpe": 0.5694,
+   "MDD": 0.1183,
+   "Beta": 0.3892,
+   "total": 0.1293
+  },
+  "RealTest, no cap": {
+   "IRR": 0.0547,
+   "Volatility": 0.1032,
+   "Sharpe": 0.57,
+   "MDD": 0.1188,
+   "Beta": 0.3897,
+   "total": 0.1295
+  },
+  "Market": {
+   "IRR": 0.1803,
+   "Volatility": 0.1649,
+   "Sharpe": 1.0911,
+   "MDD": 0.1956,
+   "Beta": 1.0,
+   "total": 0.4607
+  }
+ },
+ "calendar years": {
+  "2024": {
+   "strategy": 0.06767990125195533,
+   "market": 0.2489290226918297
+  },
+  "2025": {
+   "strategy": 0.06447685037126538,
+   "market": 0.1859282531404851
+  },
+  "2026": {
+   "strategy": 0.032693631343497565,
+   "market": 0.11644567731970046
+  }
+ },
+ "windows": {
+  "days": 628,
+  "last total": 0.0504,
+  "last market": 0.5017,
+  "share of earlier windows with a lower total": 0.1245,
+  "share of earlier windows further behind the market": 0.0069,
+  "years those windows ended": [
+   1934,
+   1935,
+   1940,
+   2000,
+   2021,
+   2022
+  ]
+ },
+ "by decade": {
+  "1920s": {
+   "strategy IRR": 0.2783,
+   "market IRR": 0.1651,
+   "strategy Sharpe": 2.17,
+   "market Sharpe": 0.78
+  },
+  "1930s": {
+   "strategy IRR": 0.0593,
+   "market IRR": -0.0045,
+   "strategy Sharpe": 0.51,
+   "market Sharpe": 0.12
+  },
+  "1940s": {
+   "strategy IRR": 0.2383,
+   "market IRR": 0.0909,
+   "strategy Sharpe": 1.6,
+   "market Sharpe": 0.66
+  },
+  "1950s": {
+   "strategy IRR": 0.2876,
+   "market IRR": 0.1819,
+   "strategy Sharpe": 2.23,
+   "market Sharpe": 1.66
+  },
+  "1960s": {
+   "strategy IRR": 0.2587,
+   "market IRR": 0.0829,
+   "strategy Sharpe": 2.33,
+   "market Sharpe": 0.86
+  },
+  "1970s": {
+   "strategy IRR": 0.2015,
+   "market IRR": 0.0608,
+   "strategy Sharpe": 1.47,
+   "market Sharpe": 0.51
+  },
+  "1980s": {
+   "strategy IRR": 0.2858,
+   "market IRR": 0.1681,
+   "strategy Sharpe": 1.73,
+   "market Sharpe": 1.09
+  },
+  "1990s": {
+   "strategy IRR": 0.1808,
+   "market IRR": 0.1791,
+   "strategy Sharpe": 1.42,
+   "market Sharpe": 1.3
+  },
+  "2000s": {
+   "strategy IRR": 0.0883,
+   "market IRR": -0.0039,
+   "strategy Sharpe": 0.74,
+   "market Sharpe": 0.09
+  },
+  "2010s": {
+   "strategy IRR": 0.0965,
+   "market IRR": 0.1361,
+   "strategy Sharpe": 0.73,
+   "market Sharpe": 0.92
+  },
+  "2020s": {
+   "strategy IRR": 0.0685,
+   "market IRR": 0.1512,
+   "strategy Sharpe": 0.61,
+   "market Sharpe": 0.79
+  }
+ },
+ "gross exposure": {
+  "before": 1.1437635565167517,
+  "after": 0.8565097339205561
+ }
+}
