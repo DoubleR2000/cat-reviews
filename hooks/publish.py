@@ -7,16 +7,20 @@ morning, so it appears on its day with no push. A review without `publish` is li
 The Reviews menu is built here from the live pages, so a new review never edits mkdocs.yml.
 
 The home page's scoreboard and review table are filled here from the live reviews (the marker in
-docs/index.md), and every review ends with "Read next": two other live reviews (build_index.read_next).
+docs/index.md), with the next review's teaser from docs/coming.yml above them until its day
+(build_index.coming), and every review ends with "Read next": two other live reviews (build_index.read_next).
 """
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import build_index  # noqa: E402
 
 MARKER = "<!-- REVIEWS -->"
+COMING = "coming.yml"  # docs/coming.yml: the next reviews' teasers; excluded from the built site in mkdocs.yml
 REVIEWS = "Reviews"  # the menu section this hook fills with the live reviews
 _hidden: set[str] = set()
 
@@ -64,7 +68,10 @@ def on_page_markdown(markdown, page, config, files):
     markdown = markdown.replace(AFFILIATE, WITH_TAG if config["extra"].get("amazon_tag") else NO_LINKS)
     if MARKER in markdown:
         live = _live(config)
-        return markdown.replace(MARKER, build_index.scoreboard(live) + "\n\n" + build_index.table(live))
+        path = Path(config["docs_dir"]) / COMING
+        entries = (yaml.safe_load(path.read_text(encoding="utf-8")) or []) if path.exists() else []
+        teaser = build_index.coming(entries, today())
+        return markdown.replace(MARKER, teaser + "\n" + build_index.scoreboard(live) + "\n\n" + build_index.table(live))
     if page.meta.get("id") and page.file.src_uri.startswith("reviews/"):
         return markdown + build_index.read_next_section(page.meta, _live(config))
     return markdown

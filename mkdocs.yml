@@ -52,6 +52,9 @@ markdown_extensions:
   - admonition
   - toc: {permalink: true}
 
+exclude_docs: |
+  /coming.yml
+
 not_in_nav: |
   /thanks.md
 

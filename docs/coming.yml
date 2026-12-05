@@ -1,0 +1,11 @@
+# The next reviews' teasers. The home page shows the earliest one until its publish date (UTC), then drops it
+# by itself (hooks/publish.py, build_index.coming). Never give the verdict away here. Not copied to the site.
+- id: I-041
+  title: RSI(4) PowerZones
+  publish: 2026-12-08
+  teaser: >-
+    Larry Connors buys SPY after a four-day sell-off in an uptrend and reports 90% winners. We reproduced his
+    numbers, then ran the rule on the years after his book, on all 47 US ETFs he lists and 8 European ones, with
+    dividends, against simply holding the same ETF, and with the worst fills a trader could get. It fails one of
+    those tests badly. Every trade will be there to see.
+    [Get it by email](https://buttondown.com/catreviews).
