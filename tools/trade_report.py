@@ -1,0 +1,393 @@
+"""Every trade, exhibit by exhibit: one companion page per review, made the same way for every idea.
+
+    C:\\Python311\\python.exe tools\\trade_report.py [I-041 ...]          # prints each exhibit's numbers, writes nothing
+    C:\\Python311\\python.exe tools\\trade_report.py [I-041 ...] --live   # writes docs/trades/<id>.md + docs/img/<id>/trades_*.png
+
+Exhibit 1: where the money comes from (trades worst to best, running total).
+Exhibit 2: the average trade, day by day (holds of 3 days or more).
+Exhibit 3: when it works best (five equal groups by conditions at entry). A description, not a rule.
+Exhibit 4: is it fading? (average trade by year, rolling 3-year mean with its 95% band, the baseline).
+
+Each review has an adapter (ADAPTERS) that turns its study's trade file into one shape: market, entry, exit,
+net (after costs, in the trade's own direction), plus the market's daily closes and the review's baseline.
+"""
+import json
+import math
+import os
+import sys
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+
+import matplotlib
+import matplotlib.ticker
+import numpy as np
+import polars as pl
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+RT = ROOT / "data" / "rt"
+REPL = ROOT / "replications"
+DOCS = ROOT / "docs"
+BLUE, GREY, RED, GREEN, SHADE = "#1f5fa8", "#888888", "#d63031", "#2e9e44", "#f2e6c9"
+DAYS = 252
+
+
+# ---- the numbers behind each exhibit (pure functions; tested on hand-built trades) ----
+
+def concentration(net):
+    """Trades sorted worst to best; the share of the total made by the best 20% and lost by the worst 5%."""
+    x = np.sort(np.asarray(net, dtype=float))
+    total = float(x.sum())
+    top, worst = max(1, round(0.2 * len(x))), max(1, round(0.05 * len(x)))
+    return {"sorted": x, "total": total, "n": len(x), "top_n": top, "worst_n": worst,
+            "top20_share": float(x[-top:].sum() / total) if total else float("nan"),
+            "worst5_share": float(x[:worst].sum() / total) if total else float("nan")}
+
+
+def path(trades, closes, horizon):
+    """Mean return from the entry close, day 0..horizon; a trade is held at its exit value after it closes."""
+    rows = []
+    for r in trades.iter_rows(named=True):
+        c = closes[r["market"]]
+        ix = {d: i for i, d in enumerate(c["date"].to_list())}
+        px = c["close"].to_numpy()
+        i0, i1 = ix[r["entry"]], ix[r["exit"]]
+        rows.append(([px[min(i0 + d, i1)] / px[i0] - 1 for d in range(horizon + 1)], r["net"] > 0))
+    paths = np.array([p for p, _ in rows])
+    win = np.array([w for _, w in rows])
+    mean = lambda m: paths[m].mean(axis=0) if m.any() else np.full(horizon + 1, np.nan)
+    return pl.DataFrame({"day": list(range(horizon + 1)), "all": paths.mean(axis=0),
+                         "winners": mean(win), "losers": mean(~win)})
+
+
+def conditions(trades, closes):
+    """Each trade with its market's state at the entry close, from that close and earlier only:
+    vol_20d (annualised volatility of the last 20 daily returns), vs_200d (close / 200-day average - 1),
+    prior_5d (close / close 5 bars before - 1)."""
+    frames = []
+    for m, c in closes.items():
+        frames.append(c.sort("date").with_columns(
+            vol_20d=(pl.col("close") / pl.col("close").shift(1) - 1).rolling_std(20) * math.sqrt(DAYS),
+            vs_200d=pl.col("close") / pl.col("close").rolling_mean(200) - 1,
+            prior_5d=pl.col("close") / pl.col("close").shift(5) - 1,
+            market=pl.lit(m)).select("market", "date", "vol_20d", "vs_200d", "prior_5d"))
+    state = pl.concat(frames)
+    return trades.join(state, left_on=["market", "entry"], right_on=["market", "date"], how="left")
+
+
+def groups(value, net, k=5):
+    """Trades ranked by `value` and cut into k equal groups: value range, n, mean net and its t."""
+    value, net = np.asarray(value, dtype=float), np.asarray(net, dtype=float)
+    keep = ~np.isnan(value)
+    order = np.argsort(value[keep], kind="stable")
+    rows = []
+    for part in np.array_split(order, k):
+        v, x = value[keep][part], net[keep][part]
+        sd = x.std(ddof=1) if len(x) > 1 else float("nan")
+        rows.append({"lo": float(v.min()), "hi": float(v.max()), "n": len(x), "mean": float(x.mean()),
+                     "t": float(x.mean() / (sd / math.sqrt(len(x)))) if sd else float("nan")})
+    return pl.DataFrame(rows)
+
+
+def by_year(trades):
+    return (trades.group_by(year=pl.col("entry").dt.year()).agg(n=pl.len(), mean=pl.col("net").mean())
+            .sort("year"))
+
+
+def rolling(trades, years=3):
+    """For each year from the first full window: mean of the trades entered in the last `years` years, ±1.96 s.e."""
+    t = trades.with_columns(year=pl.col("entry").dt.year())
+    first, last = t["year"].min(), t["year"].max()
+    rows = []
+    for y in range(first + years - 1, last + 1):
+        x = t.filter(pl.col("year").is_between(y - years + 1, y))["net"].to_numpy()
+        if len(x) < 2:
+            continue
+        se = 1.96 * x.std(ddof=1) / math.sqrt(len(x))
+        rows.append({"year": y, "n": len(x), "mean": float(x.mean()), "lo": float(x.mean() - se),
+                     "hi": float(x.mean() + se)})
+    return pl.DataFrame(rows, schema={"year": pl.Int64, "n": pl.Int64, "mean": pl.Float64, "lo": pl.Float64,
+                                      "hi": pl.Float64})
+
+
+# ---- each review's trades, in one shape ----
+
+@dataclass
+class Study:
+    id: str
+    title: str
+    what: str                 # one line: which trades, which market, costs
+    trades: pl.DataFrame      # market, entry, exit, net
+    closes: dict              # market -> date, close (daily)
+    baseline: float           # the review's baseline per trade (same direction as net)
+    sample: tuple             # (first, last) date of the author's sample
+    side: int = 1             # +1 long, -1 short (the path is drawn in the trade's direction)
+    extra: dict = field(default_factory=dict)       # name -> per-trade values for exhibit 3
+    pooled: tuple | None = None                     # (label, trades, closes) for exhibit 3 instead of `trades`
+
+
+def _closes(path, since=None):
+    d = pl.read_csv(path, try_parse_dates=True, infer_schema_length=None).select("date", "close").sort("date")
+    return d if since is None else d.filter(pl.col("date") >= since)
+
+
+def _next_bar(trades, closes):
+    """Exit = the bar after the entry (close-to-next-close and overnight trades)."""
+    out = []
+    for m, g in trades.group_by("market"):
+        dates = closes[m[0]]["date"].to_list()
+        ix = {d: i for i, d in enumerate(dates)}
+        out.append(g.with_columns(exit=pl.Series([dates[ix[d] + 1] for d in g["entry"]])))
+    return pl.concat(out).sort("entry")
+
+
+def _i041():
+    out, bars = RT / "rsi_out", RT / "rsi_2026-12-05" / "rt"
+    n = json.loads((REPL / "rsi_powerzones" / "numbers.json").read_text(encoding="utf-8"))
+    read = lambda k: pl.read_csv(out / f"python_{k}_30_25.csv", try_parse_dates=True).with_columns(market=pl.lit(k))
+    closes = {k: _closes(bars / f"{k}.csv") for k in n}
+    spy = read("SPY").select("market", "entry", "exit", "net")
+    every = pl.concat([read(k).select("market", "entry", "exit", "net") for k in n])
+    sys.path.insert(0, str(REPL / "rsi_powerzones"))
+    from rules import wilder_rsi
+    rsi = pl.concat([c.with_columns(rsi=pl.Series(wilder_rsi(c["close"], 4)), market=pl.lit(k)).select("market", "date", "rsi")
+                     for k, c in closes.items()])
+    with_rsi = lambda t: t.join(rsi, left_on=["market", "entry"], right_on=["market", "date"], how="left")["rsi"]
+    return Study("I-041", "RSI(4) PowerZones",
+                 "SPY, 30/25, every trade since 1993, dividends in, after 0.05% a side. Exhibit 3 pools all 55 ETFs.",
+                 spy, closes, n["SPY"]["verdict"]["baseline_mean"], (date(1993, 1, 29), date(2017, 12, 31)),
+                 extra={"RSI(4) at entry": with_rsi(every)}, pooled=("all 55 ETFs", every, closes))
+
+
+def _calendar(idea, markets):
+    out, etf = RT / "calendar_index_out", RT / "index_2026-12-05"
+    closes = {m: _closes(etf / f"{m}.csv") for m in markets}
+    t = pl.concat([pl.read_csv(out / f"python_{idea}_{m}.csv", try_parse_dates=True)
+                   .select(market=pl.lit(m), entry="date", net="net") for m in markets])
+    return _next_bar(t, closes).select("market", "entry", "exit", "net"), closes
+
+
+def _windows(idea):
+    return json.loads((REPL / "calendar_index" / "numbers.json").read_text(encoding="utf-8"))[idea]["windows"]
+
+
+def _i029():
+    t, closes = _calendar("I-029", ["QQQ"])
+    return Study("I-029", "End-of-month panic", "QQQ, buy the close of a month's last day after a 1% fall, sell the "
+                 "next open, after 0.05% round trip.", t, closes, _windows("I-029")["QQQ after 2003-06 (judged)"]["baseline_mean"],
+                 (date(1999, 3, 10), date(2003, 6, 30)))
+
+
+def _i033():
+    t, closes = _calendar("I-033", ["SPY", "QQQ"])
+    return Study("I-033", "Four down closes", "SPY and QQQ, buy the 4th straight down close, sell the next close, "
+                 "after 0.05% round trip.", t, closes, _windows("I-033")["from 2004, pooled (judged)"]["baseline_mean"],
+                 (date(1993, 1, 1), date(2003, 12, 31)))
+
+
+def _i037():
+    spx = _closes(RT / "sp500_2026-12-05" / "SP500.csv", date(1950, 1, 1))
+    a = pl.read_csv(RT / "calendar_index_out" / "python_I-037_autumn.csv", try_parse_dates=True)
+    t = a.select(market=pl.lit("S&P 500"), entry="entry", exit="exit", net=-pl.col("ret") - 0.0005)
+    return Study("I-037", "Autumn seasonal", "S&P 500, short from the last close before 16 September to the last "
+                 "close on or before 9 October, every year since 1950, after 0.05% round trip.", t, {"S&P 500": spx},
+                 _windows("I-037")["1950-1989 + 2021 -> (judged, short)"]["baseline_mean"],
+                 (date(1990, 1, 1), date(2020, 12, 31)), side=-1)
+
+
+def _i039():
+    spx = _closes(RT / "sp500_2026-12-05" / "SP500.csv", date(1928, 1, 1))
+    month_end = spx.group_by(m=pl.col("date").dt.truncate("1mo")).agg(last=pl.col("date").max()).sort("m")
+    nxt = month_end.with_columns(next_last=pl.col("last").shift(-1))
+    o = pl.read_csv(RT / "outside_month_out" / "python_trades.csv", try_parse_dates=True)
+    t = (o.join(nxt, left_on="date", right_on="m", how="left")
+         .select(market=pl.lit("S&P 500"), entry="last", exit="next_last", net="net"))
+    n = json.loads((REPL / "outside_month" / "numbers.json").read_text(encoding="utf-8"))
+    return Study("I-039", "Outside month", "S&P 500, buy the close of an outside month, sell the next month's close, "
+                 "every case since 1962, after 0.1% round trip.", t, {"S&P 500": spx},
+                 n["windows"]["out of sample"]["all_months_mean"], (date(1993, 1, 1), date(2003, 12, 31)))
+
+
+ADAPTERS = {"I-041": _i041, "I-039": _i039, "I-037": _i037, "I-033": _i033, "I-029": _i029}
+
+
+def load(idea) -> Study:
+    if os.environ.get("RESEARCH_TESTS"):
+        raise RuntimeError("real data is never read inside the tests")
+    return ADAPTERS[idea]()
+
+
+# ---- the exhibits, drawn ----
+
+def _style(ax):
+    ax.spines[["top", "right"]].set_visible(False)
+
+
+def _pct(x):
+    return f"{x:+.2%}".replace("-", "−")
+
+
+def exhibit1(s, out):
+    c = concentration(s.trades["net"])
+    cum = np.cumsum(c["sorted"]) * 100
+    fig, ax = plt.subplots(figsize=(9, 4), dpi=110)
+    ax.bar(range(c["n"]), c["sorted"] * 100, color=[RED if v <= 0 else BLUE for v in c["sorted"]], width=1.0)
+    ax2 = ax.twinx()
+    ax2.plot(range(c["n"]), cum, color="black", lw=1.2)
+    ax2.set_ylabel("running total, % (black line)")
+    ax.axhline(0, color="black", lw=0.5)
+    ax.set_xlabel(f"{c['n']} trades, worst to best")
+    ax.set_ylabel("each trade, %")
+    best, rest = float(c["sorted"][-c["top_n"]:].sum()), float(c["sorted"][:-c["top_n"]].sum())
+    ax.set_title(f"Exhibit 1. The best {c['top_n']} trades make {_pct(best)}; the other {c['n'] - c['top_n']} "
+                 f"add up to {_pct(rest)}", fontsize=10.5)
+    _style(ax)
+    ax2.spines[["top"]].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(out)
+    plt.close(fig)
+    win = float((c["sorted"] > 0).mean())
+    worst = float(c["sorted"][:c["worst_n"]].sum())
+    return (f"{c['n']} trades, {win:.0%} winners, adding up to {_pct(c['total'])} (returns added, not compounded). "
+            f"The best {c['top_n']} (a fifth) make {_pct(best)} between them, so the other {c['n'] - c['top_n']} add "
+            f"up to {_pct(rest)}. The worst {c['worst_n']} (a twentieth) cost {_pct(worst)}.")
+
+
+def exhibit2(s, out):
+    holds = []
+    for m, g in s.trades.group_by("market"):
+        ix = {d: i for i, d in enumerate(s.closes[m[0]]["date"].to_list())}
+        holds += [ix[x] - ix[e] for e, x in zip(g["entry"], g["exit"])]
+    horizon = int(min(np.percentile(holds, 90), 30))
+    if np.median(holds) < 3:
+        return None
+    p = path(s.trades, s.closes, horizon).with_columns([pl.col(c) * s.side for c in ("all", "winners", "losers")])
+    fig, ax = plt.subplots(figsize=(9, 4), dpi=110)
+    ax.plot(p["day"], p["all"] * 100, color="black", lw=1.6, label="all trades")
+    ax.plot(p["day"], p["winners"] * 100, color=GREEN, lw=1.2, label="trades that ended up")
+    ax.plot(p["day"], p["losers"] * 100, color=RED, lw=1.2, label="trades that ended down")
+    ax.axhline(0, color="black", lw=0.5)
+    ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
+    ax.set_xlabel("trading days after the entry close (a closed trade stays at its exit value)")
+    ax.set_ylabel("return from entry, before costs, %")
+    ax.set_title("Exhibit 2. The average trade, day by day", fontsize=10.5)
+    ax.legend(frameon=False, fontsize=8.5)
+    _style(ax)
+    fig.tight_layout()
+    fig.savefig(out)
+    plt.close(fig)
+    d1 = p.filter(pl.col("day") == 1)
+    return (f"Median hold {int(np.median(holds))} days. After one day the average trade is at "
+            f"{_pct(d1['all'][0])}: the trades that end up are at {_pct(d1['winners'][0])}, the ones that end down at "
+            f"{_pct(d1['losers'][0])}. Drawn to day {horizon} (90% of trades are closed by then), before costs.")
+
+
+def exhibit3(s, out):
+    label, trades, closes = s.pooled or ("these trades", s.trades, s.closes)
+    c = conditions(trades, closes)
+    panels = {"market volatility, last 20 days (annualised)": c["vol_20d"],
+              "distance above the 200-day average": c["vs_200d"], "move over the 5 days before": c["prior_5d"]}
+    panels.update(s.extra)
+    fig, axes = plt.subplots(1, len(panels), figsize=(3.2 * len(panels), 3.8), dpi=110, sharey=True)
+    lines = []
+    for ax, (name, v) in zip(np.atleast_1d(axes), panels.items()):
+        g = groups(v.to_numpy(), c["net"].to_numpy())
+        ax.bar(range(5), g["mean"] * 100, color=[BLUE if t >= 2 else "#9bbbe0" for t in g["t"].fill_nan(0)])
+        for i, r in enumerate(g.iter_rows(named=True)):
+            ax.text(i, r["mean"] * 100, f"n {r['n']}\nt {r['t']:.1f}", ha="center",
+                    va="bottom" if r["mean"] >= 0 else "top", fontsize=6.5)
+        fmt = (lambda x: f"{x:.0f}") if "RSI" in name else (lambda x: f"{x:.1%}".replace("-", "−"))
+        ax.set_xticks(range(5), [f"{fmt(a)}\nto {fmt(b)}" for a, b in zip(g["lo"], g["hi"])], fontsize=6.5)
+        ax.axhline(0, color="black", lw=0.5)
+        ax.margins(y=0.25)
+        ax.set_title(name, fontsize=8.5)
+        _style(ax)
+        lines.append(f"{name}: lowest fifth {_pct(g['mean'][0])}, highest fifth {_pct(g['mean'][-1])}")
+    np.atleast_1d(axes)[0].set_ylabel("average trade after costs, %")
+    fig.suptitle(f"Exhibit 3. When it works best: {label} in five equal groups (dark: t ≥ 2). "
+                 "A description, not a rule", fontsize=10)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.savefig(out)
+    plt.close(fig)
+    return f"{c.height} trades ({label}). " + "; ".join(lines) + "."
+
+
+def exhibit4(s, out):
+    y, r = by_year(s.trades), rolling(s.trades)
+    fig, ax = plt.subplots(figsize=(9, 4), dpi=110)
+    ax.axvspan(s.sample[0].year - 0.5, s.sample[1].year + 0.5, color=SHADE, label="the author's sample")
+    ax.bar(y["year"], y["mean"] * 100, color=[BLUE if v > 0 else RED for v in y["mean"]], width=0.8, alpha=0.55,
+           label="average trade, each year")
+    ax.fill_between(r["year"], r["lo"] * 100, r["hi"] * 100, color=GREY, alpha=0.25, label="95% band")
+    ax.plot(r["year"], r["mean"] * 100, color="black", lw=1.4, label="last 3 years' trades")
+    ax.axhline(s.baseline * 100, color=GREY, ls="--", lw=1.2, label=f"baseline ({_pct(s.baseline)})")
+    ax.axhline(0, color="black", lw=0.5)
+    ax.set_ylabel("average trade after costs, %")
+    ax.set_title("Exhibit 4. Is it fading? The average trade by year, and over the last three years", fontsize=10.5)
+    ax.legend(frameon=False, fontsize=8, ncol=3, loc="best")
+    _style(ax)
+    fig.tight_layout()
+    fig.savefig(out)
+    plt.close(fig)
+    inside = s.trades.filter(pl.col("entry").is_between(*s.sample))["net"]
+    after = s.trades.filter(pl.col("entry") > s.sample[1])["net"]
+    last = r.tail(1).row(0, named=True) if r.height else None
+    text = (f"In the author's sample ({s.sample[0].year}–{s.sample[1].year}) the average trade was "
+            f"{_pct(inside.mean())} ({inside.len()} trades)")
+    if after.len():
+        text += f"; after it, {_pct(after.mean())} ({after.len()} trades)"
+    if last:
+        text += (f". Over the last three years ({last['year'] - 2}–{last['year']}): {_pct(last['mean'])}, "
+                 f"95% band {_pct(last['lo'])} to {_pct(last['hi'])}")
+    return text + f". The baseline is {_pct(s.baseline)} a trade."
+
+
+def page(s, notes):
+    """The companion page's markdown: the exhibits, each with one plain line of what it shows."""
+    head = (f"# {s.id} {s.title}: every trade\n\n"
+            f"Back to the review: [{s.id} {s.title}](../reviews/{s.id}.md)\n\n"
+            f"{s.what} The same four exhibits are made for every review, by "
+            "[one tool](https://github.com/DoubleR2000/cat-reviews/blob/main/tools/trade_report.py). They describe "
+            "the trades; they don't change the verdict, and a rule read off them would be a new idea to test on its "
+            "own.\n")
+    blocks = [head]
+    for n, (img, text) in enumerate(notes, 1):
+        blocks.append(f"## Exhibit {n}\n\n![Exhibit {n}](../img/{s.id}/{img})\n\n{text}\n")
+    return "\n".join(blocks)
+
+
+def report(idea, live):
+    s = load(idea)
+    img = DOCS / "img" / s.id
+    if live:
+        img.mkdir(parents=True, exist_ok=True)
+    tmp = img if live else Path(os.environ.get("TEMP", ".")) / f"trade_report_{s.id}"
+    tmp.mkdir(parents=True, exist_ok=True)
+    notes = []
+    for name, draw in (("trades_money.png", exhibit1), ("trades_path.png", exhibit2),
+                       ("trades_when.png", exhibit3), ("trades_fading.png", exhibit4)):
+        text = draw(s, tmp / name)
+        if text is not None:
+            notes.append((name, text))
+        print(f"{s.id} {name}: {text}")
+    md = page(s, notes)
+    if live:
+        (DOCS / "trades").mkdir(exist_ok=True)
+        (DOCS / "trades" / f"{s.id}.md").write_text(md, encoding="utf-8", newline="\n")
+        print("wrote", f"docs/trades/{s.id}.md and {len(notes)} images")
+    else:
+        print(f"Would write docs/trades/{s.id}.md and {len(notes)} images (drafts in {tmp}). Add --live.")
+
+
+def main(argv):
+    sys.stdout.reconfigure(encoding="utf-8")
+    ideas = [a for a in argv if a.startswith("I-")] or list(ADAPTERS)
+    for idea in ideas:
+        report(idea, "--live" in argv)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
