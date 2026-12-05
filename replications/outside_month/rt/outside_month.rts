@@ -1,6 +1,6 @@
 Notes:
 	Altucher, Trade Like a Hedge Fund (2004), T12 "The Outside Month" -- ideas register I-039.
-	S&P 500 index (Chronos_Indices golden/SP500.csv copied 2026-12-05; real highs and lows from 1962-01-02),
+	S&P 500 index (our daily file, copied 2026-12-05; real highs and lows from 1962-01-02),
 	monthly bars. Buy at the close of a month whose high is above the prior month's high and whose low is
 	below its low; sell at the next month's close. 0.05% a side (0.10% round trip), as the Python run.
 	Written by research/replications/outside_month; the CSV comes from run.py --live.

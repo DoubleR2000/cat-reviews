@@ -1,7 +1,7 @@
 Notes:
 	Three index trades from the ideas register, each its own strategy (I-029, I-033, I-037).
-	SPY / QQQ: Chronos_ETF data/realtest copied 2026-12-05 (to 2026-11-20, split-adjusted, no dividends).
-	SPX: Chronos_Indices golden/SP500.csv copied 2026-12-05, from 1950. CSVs written by run.py --live.
+	SPY / QQQ: our daily ETF file, copied 2026-12-05 (to 2026-11-20, split-adjusted, no dividends).
+	SPX: our daily S&P 500 file, copied 2026-12-05, from 1950. CSVs written by run.py --live.
 	Fixed $1m a trade on a large account, so positions never compete for capital; returns are
 	read from PriceIn / PriceOut. 0.025% a side (0.05% round trip), as the Python run.
 	I-037 dates read the NEXT bar's date (Day[-1], Month[-1]: a negative offset is allowed for dates,

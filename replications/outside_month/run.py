@@ -3,7 +3,7 @@
     C:\\Python311\\python.exe run.py          # prints the result, writes nothing
     C:\\Python311\\python.exe run.py --live   # also writes numbers.json, the Python trades and RealTest's CSV
 
-Reads only the dated copy of Chronos_Indices golden/SP500.csv (real highs and lows from 1962-01-02).
+Reads only the dated copy of our daily S&P 500 file (real highs and lows from 1962-01-02).
 """
 import json
 import os
