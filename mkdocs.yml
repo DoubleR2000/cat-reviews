@@ -31,7 +31,7 @@ extra:
   comment_endpoint: ""
   # Amazon Associates UK tracking tag (e.g. "name-21"). Empty: plain links, no disclosure.
   # Set: every book link carries it and the required disclosure is printed beside it.
-  amazon_tag: ""
+  amazon_tag: "catreviews-21"
 
 hooks:
   - hooks/publish.py
