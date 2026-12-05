@@ -214,3 +214,10 @@ def test_subscribe_box_on_every_page_posts_to_the_newsletter(tmp_path):
     pages += [f"reviews/{p.stem}/index.html" for p in REVIEWS]
     for rel in pages:
         assert 'action="https://buttondown.com/api/emails/embed-subscribe/catreviews"' in _page(out, rel), rel
+
+
+def test_menu_links_to_the_free_subscription(tmp_path):
+    out = _build_with(tmp_path)
+    for rel in ["index.html", f"reviews/{REVIEWS[0].stem}/index.html"]:
+        page = _page(out, rel)
+        assert 'href="https://buttondown.com/catreviews"' in page and "Subscribe (free)" in page, rel

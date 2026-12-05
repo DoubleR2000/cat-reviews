@@ -58,4 +58,5 @@ nav:
   - The CAT: cat.md
   - How we test: method.md
   - About: about.md
+  - Subscribe (free): https://buttondown.com/catreviews
   - Reviews: []   # filled by hooks/publish.py from the live reviews
