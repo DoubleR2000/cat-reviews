@@ -43,8 +43,6 @@ The bottom half is where every idea is judged, and everything there is public:
 That last box matters more than it looks. A test with twelve trades can look decisive either way. Calling it
 Marginal or Avoid would be a guess dressed up as a result.
 
-## Credit where it's due
-
 ## What it isn't
 
 A Tradeable verdict isn't a recommendation to trade. It says the idea held up on the data and the years tested, under

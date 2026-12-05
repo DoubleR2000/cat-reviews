@@ -19,8 +19,8 @@ judged: almost every published rule looks good on the data it was found on.
 ## 3. The author's work, checked as published
 
 A review tests the idea exactly as its author put it: the same market, the same rules, the same kind of data.
-We don't tune it to look better; the question is whether the published claim holds. Where the author names other
-markets, we test those too, and report them without judging them: they show where the idea travels.
+We don't move it to other markets or tune it to look better; the question is whether the published claim holds.
+How an idea travels to other markets is a separate test, for later.
 
 ## 4. After costs, against a baseline
 
@@ -42,6 +42,7 @@ turned up a trap worth writing down.
 | <span class="verdict avoid">Avoid</span> | No better than the baseline, or worse: trading it will hurt you. |
 | <span class="verdict few">Too few trades</span> | Not enough cases to say anything. |
 
+
 ## 7. The Tradeable bar rises with every idea tested
 
 Test enough ideas and some will look good by luck alone: at t ≥ 2 about one dead idea in forty clears the bar.
@@ -58,13 +59,6 @@ Bonferroni threshold at 5% over all of them, never below 2.
 By the fiftieth idea the bar is close to the t > 3 that Harvey, Liu and Zhu (2016) proposed for new factors.
 Reviews from now on state the bar they were judged against. The code is
 [tools/bar.py](https://github.com/DoubleR2000/cat-reviews/blob/main/tools/bar.py).
-
-## 8. More than a verdict
-
-A badge is not a reason to trade. Every review also sets the idea against simply holding the same market (Sharpe,
-drawdown, time invested), shows what happens with realistic and with the worst possible fills, lists every trade
-for download, and has a section on where the idea breaks and why. Ideas for improving it are listed as new ideas
-to test, never tuned on the same trades.
 
 ## What we don't publish
 

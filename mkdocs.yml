@@ -15,11 +15,14 @@ theme:
   features:
     - navigation.sections
     - content.code.copy
+  # Dark only (the approved front page); colours in docs/css/verdicts.css.
   palette:
-    - scheme: default
-      toggle: {icon: material/brightness-7, name: Dark mode}
-    - scheme: slate
-      toggle: {icon: material/brightness-4, name: Light mode}
+    scheme: slate
+    primary: custom
+    accent: custom
+  font:
+    text: Inter
+    code: JetBrains Mono
 
 extra_css:
   - css/verdicts.css
