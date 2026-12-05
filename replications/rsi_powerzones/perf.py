@@ -40,8 +40,37 @@ def drawdown(ret):
     return wealth / np.maximum.accumulate(wealth) - 1
 
 
+def longest_drawdown_days(dates, dd):
+    """Calendar days of the longest stretch below a previous high (to the last date if never recovered)."""
+    longest, start = 0, None
+    for d, x in zip(dates, dd):
+        if x < 0 and start is None:
+            start = d
+        elif x >= 0 and start is not None:
+            longest, start = max(longest, (d - start).days), None
+    if start is not None:
+        longest = max(longest, (dates[-1] - start).days)
+    return longest
+
+
+def trade_stats(net, slip_base=0.0):
+    """Per-trade statistics on net returns; break_even_slip = extra cost a side that takes the mean to `slip_base`."""
+    x = np.asarray(net)
+    wins, losses = x[x > 0], x[x <= 0]
+    streak = run = 0
+    for v in x:
+        run = run + 1 if v <= 0 else 0
+        streak = max(streak, run)
+    return {"profit_factor": float(wins.sum() / -losses.sum()) if losses.sum() < 0 else float("inf"),
+            "avg_win": float(wins.mean()) if len(wins) else float("nan"),
+            "avg_loss": float(losses.mean()) if len(losses) else float("nan"),
+            "worst_trade": float(x.min()), "best_trade": float(x.max()), "max_losing_streak": streak,
+            "break_even_slip": float((x.mean() - slip_base) / 2)}
+
+
 def stats(daily_returns):
-    """CAGR, volatility, Sharpe and Sortino (rf = 0), max drawdown, Calmar, time invested."""
+    """CAGR, volatility, Sharpe and Sortino (rf = 0), max drawdown, Calmar, time invested, best and worst
+    calendar year, longest drawdown in days, Ulcer index (root mean square drawdown)."""
     r = daily_returns["ret"].to_numpy()
     dates = daily_returns["date"]
     years = (dates[-1] - dates[0]).days / 365.25
@@ -49,8 +78,12 @@ def stats(daily_returns):
     cagr = growth ** (1 / years) - 1 if years > 0 else float("nan")
     vol = float(r.std(ddof=1) * np.sqrt(DAYS))
     downside = float(np.sqrt(np.mean(np.minimum(r, 0) ** 2)) * np.sqrt(DAYS))
-    mdd = float(drawdown(r).min())
-    return {"cagr": cagr, "vol": vol, "sharpe": float(r.mean() * DAYS / vol) if vol else float("nan"),
+    dd = drawdown(r)
+    mdd = float(dd.min())
+    yearly = (daily_returns.group_by(year=pl.col("date").dt.year()).agg(y=(1 + pl.col("ret")).product() - 1)["y"])
+    return {"best_year": float(yearly.max()), "worst_year": float(yearly.min()),
+            "longest_dd_days": longest_drawdown_days(dates, dd), "ulcer": float(np.sqrt(np.mean(dd ** 2))),
+            "cagr": cagr, "vol": vol, "sharpe": float(r.mean() * DAYS / vol) if vol else float("nan"),
             "sortino": float(r.mean() * DAYS / downside) if downside else float("nan"), "max_dd": mdd,
             "calmar": cagr / abs(mdd) if mdd else float("nan"), "invested": float(daily_returns["invested"].mean()),
             "growth": growth, "years": years}

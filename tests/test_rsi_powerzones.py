@@ -208,3 +208,29 @@ def test_worst_fills_buy_at_the_bar_high_and_sell_at_the_exit_low():
                      schema={"entry": pl.Date, "added": pl.Date, "exit": pl.Date})
     w = rules.worst_fills(d, t, 0.001)
     assert w["net"][0] == pytest.approx(np.mean([12.5 / 10.5 - 1, 12.5 / 11.5 - 1]) - 0.002)
+
+
+def test_longest_drawdown_counts_calendar_days_and_an_unrecovered_tail():
+    perf = _load("perf")
+    dates = [date(2020, 1, i) for i in range(1, 8)]
+    dd = np.array([0, -0.1, -0.05, 0, -0.02, -0.03, -0.01])   # 2nd -> 4th = 2 days; 5th -> 7th unrecovered = 2 days
+    assert perf.longest_drawdown_days(dates, dd) == 2
+    assert perf.longest_drawdown_days(dates, np.array([0, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1])) == 5
+
+
+def test_trade_stats_profit_factor_streak_and_break_even_slip():
+    perf = _load("perf")
+    s = perf.trade_stats([0.02, -0.01, -0.01, 0.03, -0.005])
+    assert s["profit_factor"] == pytest.approx(0.05 / 0.025)
+    assert s["max_losing_streak"] == 2
+    assert s["worst_trade"] == -0.01
+    assert s["break_even_slip"] == pytest.approx(0.025 / 5 / 2)
+
+
+def test_stats_best_and_worst_calendar_year_and_ulcer():
+    perf = _load("perf")
+    r = pl.DataFrame({"date": [date(2020, 12, 30), date(2020, 12, 31), date(2021, 1, 4), date(2021, 1, 5)],
+                      "ret": [0.0, 0.10, -0.20, 0.0], "invested": [1.0] * 4})
+    s = perf.stats(r)
+    assert s["best_year"] == pytest.approx(0.10) and s["worst_year"] == pytest.approx(-0.20)
+    assert s["ulcer"] == pytest.approx(np.sqrt(2 * 0.2 ** 2 / 4))

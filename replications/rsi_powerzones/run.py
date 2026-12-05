@@ -57,7 +57,7 @@ def summary(t):
     return {"trades": t.height, "win_rate": float((t["ret"] > 0).mean()), "avg_ret": float(t["ret"].mean()),
             "avg_unit_sum": float(t["unit_sum"].mean()), "avg_net": float(t["net"].mean()),
             "net_win_rate": float((t["net"] > 0).mean()), "avg_bars": float(t["bars"].mean()),
-            "two_units": float((t["units"] == 2).mean())}
+            "two_units": float((t["units"] == 2).mean()), **perf.trade_stats(t["net"])}
 
 
 def portfolio(tr, t30, cost, lo, hi):
@@ -94,6 +94,8 @@ def market(row, draws):
         r["verdict_price_only"] = judge(raw, between(p30, SPLIT, END), SPLIT)
         worst = between(t30, SPLIT, END).with_columns(net=worst_fills(tr, between(t30, SPLIT, END), cost)["net"])
         r["verdict_worst_fills"] = judge(tr, worst, SPLIT)
+        v = r["verdict"]
+        r["verdict"]["break_even_slip"] = v["edge"] / 2   # extra cost a side that takes the edge over the baseline to 0
     curves = pl.DataFrame({"date": tr["date"], "strategy": perf.strategy_returns(tr, t30, cost)["ret"],
                            "buy_and_hold": perf.buy_and_hold_returns(tr)["ret"]})
     return r, {"30_25": t30, "25_20": t25}, tr, curves
