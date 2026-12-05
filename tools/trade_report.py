@@ -292,10 +292,9 @@ def exhibit3(s, out):
     panels = {"market volatility, last 20 days (annualised)": c["vol_20d"],
               "distance above the 200-day average": c["vs_200d"], "move over the 5 days before": c["prior_5d"]}
     panels.update(s.extra)
-    rows = math.ceil(len(panels) / 2)  # two panels a row, so it reads at phone width
-    fig, axes = plt.subplots(rows, 2, figsize=(9, 3.9 * rows + 0.7), dpi=110, sharey=True, squeeze=False, layout="constrained")
-    for ax in axes.flat[len(panels):]:
-        ax.set_visible(False)
+    # One panel a row, narrow: on a phone the chart shows near its own width, so the labels stay readable.
+    fig, axes = plt.subplots(len(panels), 1, figsize=(5.6, 3.3 * len(panels) + 0.9), dpi=110, sharey=True,
+                             squeeze=False, layout="constrained")
     lines = []
     for ax, (name, v) in zip(axes.flat, panels.items()):
         g = groups(v.to_numpy(), c["net"].to_numpy(), baseline=s.baseline)
@@ -314,8 +313,8 @@ def exhibit3(s, out):
         lines.append(f"{name[0].upper() + name[1:]}: lowest fifth {_pct(g['mean'][0])}, highest fifth {_pct(g['mean'][-1])}")
     for row in axes:
         row[0].set_ylabel("average trade after costs, %", fontsize=10)
-    fig.suptitle(f"Exhibit 3. When it works best: {label} in five equal groups\n"
-                 "dark: t ≥ 2 above the baseline (dashed). A description, not a rule", fontsize=12)
+    fig.suptitle(f"Exhibit 3. When it works best\n{label}, in five equal groups\n"
+                 "dark: t ≥ 2 above the baseline (dashed)", fontsize=12)
     fig.savefig(out)
     plt.close(fig)
     text = (f"{c.height} trades ({label}), average after costs, against a baseline of {_pct(s.baseline)}. "
