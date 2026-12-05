@@ -54,8 +54,51 @@ the same dates as the paper (values −11.8% vs −12.0%, and +4.4% vs +5.4%).
 - Still open: why the cap binds; whether Sortino (ours 1.95 vs 1.66) and beta t (ours 19.6, Newey-West, vs 135)
   differ only by definition. The paper's definitions aren't given.
 
+## Second implementation: RealTest on the same data (2026-12-05)
+
+**Verdict: AGREES.** RealTest 2.0.32 ran the same rules on the same French data, independently of our code. To compare
+like for like, both runs were made **without** the 200% cap (RealTest can't sum positions across industries on the
+same bar). Script `rt/century.rts`; data from `rt_export.py --live`; comparison from `compare.py`.
+
+| Layer | Result |
+|---|---|
+| 14-day volatility | equal to 1.4e-4 on 1,176,670 industry-days |
+| Bands | equal on all but 1,699 of ~1.18 million industry-days: 1,086 in a series' first 100 bars (EMA seeding), the rest after days with no data (Python restarts its EMA after a gap; RealTest carries on) |
+| Entries | 14,798 of Python's 14,807 on the same industry and day; 3 one day apart; RealTest only 22, Python only 7, all before 1960 |
+| Stop exits | 14,746 of Python's 14,750 on the same industry and day; RealTest only 32 |
+
+| Stat (no cap) | Python | Python sized like RealTest | RealTest |
+|---|---|---|---|
+| IRR | 19.05% | 18.74% | 18.72% |
+| Volatility | 12.69% | 12.69% | 12.70% |
+| Sharpe | 1.380 | 1.360 | 1.359 |
+| Max drawdown | 29.8% | 29.9% | 30.2% |
+| Beta | 0.463 | 0.463 | 0.464 |
+
+**The one real difference is sizing, and it is RealTest's convention.** RealTest sizes a `Percent` quantity on the
+previous close's equity, not on today's (measured: slope 0.98, correlation 0.96, of the log exposure gap against
+the day's return). Python sizes on today's close, as the paper describes. Copying RealTest's convention in Python
+removes 0.31 of the 0.33 pp IRR gap. The trade differences above account for the rest.
+
+**Four RealTest traps found on the way.** Each one silently changed the result.
+1. `StartDate: Earliest` started the test in 1990. The dates must be explicit.
+2. `Extern(@signals, Shares > 0)` sees an entry made at the same close only on the next bar. Every position started
+   a day late: 16.8% IRR and a 40% drawdown, until the sizing strategy also counted the day's entry setup.
+3. `ExitStop: Highest(lower, BarsHeld + 1)` reaches the bar before entry. Where `lower` was undefined there, the stop
+   stayed undefined for life: Machinery was held from 1926 to 2024, and about 2,500 re-entries were lost.
+   `Highest(lower, BarsHeld)` is Python's stop exactly.
+4. Interest. `RiskFreeRateSym` alone pays nothing (a non-zero `CashIntPct` is needed). RealTest credits each day with
+   the *previous* bar's annual rate × calendar days / 365.25, and skips a 0% rate, keeping the last one. `rt_export.py`
+   writes each row as the next day's French rate per calendar day, with 0 floored to 1e-6. After that, interest
+   matches French's 0.0001 a day exactly.
+
+**What this settles:** the reproduction above is not an artefact of our Python. Two independent implementations
+agree to within 0.02 pp a year once the sizing convention is the same.
+
 ## Checks behind the code
 
-`pytest tests`: 16 pass, on synthetic prices only (the loader refuses inside the tests). Each of 6 sabotages turns a
+`pytest tests`: 22 pass (the 16 below plus the cap switch and the RealTest export: index, OHLC, interest
+accrual, zero rate, refuses in tests). The cap switch and both interest tests were seen red before their code.
+Before that, 16 passed, on synthetic prices only (the loader refuses inside the tests). Each of 6 sabotages turns a
 named test red: entry on today's band, a stop not ratcheted, an exit that never fires, no 200% cap, a weight earning
 the same day's return, a loader reading data in tests.

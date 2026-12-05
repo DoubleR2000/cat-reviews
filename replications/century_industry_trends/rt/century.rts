@@ -1,0 +1,81 @@
+Notes:
+	Zarattini and Antonacci, A Century of Profitable Industry Trends (SSRN 4857230), eq. 3-12.
+	48 Fama-French industries as total-return indexes (open = high = low = close), 1926-07 to 2024-03.
+	The signals benchmark holds the entry and ratcheted-stop state; the timing strategy sizes every
+	industry daily at (1.5 percent / 48) / 14-day sample volatility while signals holds it.
+	Measured 2026-12-05, each a trap: Extern(@signals, Shares > 0) sees a same-close entry only
+	on the next bar, so timing also counts entryToday. The stop window is BarsHeld (entry bar to
+	last completed bar); BarsHeld + 1 reaches the bar before entry, and if lower was n/a there the
+	stop stays n/a for the whole trade. StartDate Earliest means 1990, so the dates are explicit.
+	Interest needs a non-zero CashIntPct; it is credited with the previous bar's rate, which
+	rt_export.py allows for. Percent sizing uses the previous close's equity, not today's.
+	No leverage cap in this version (like-for-like with Python run with the cap off). No costs.
+	Written by research/replications/century_industry_trends; the data comes from rt_export.py.
+
+Import:
+	DataSource:	CSV
+	DataPath:	C:/operation_freedom/research/data/rt/century_2026-10-27/
+	CSVFields:	Date, Open, High, Low, Close, Volume
+	IncludeList:	C:/operation_freedom/research/data/rt/century_2026-10-27/symbols.txt
+	StartDate:	1926-07-01
+	EndDate:	Latest
+	SaveAs:	century_ff48.rtd
+
+Settings:
+	DataFile:	century_ff48.rtd
+	StartDate:	1926-07-01
+	EndDate:	2024-03-28
+	AccountSize:	1000000000
+	DaysPerYear:	252
+	DateDisplay:	yyyy-MM-dd
+	RiskFreeRateSym:	TBILL
+	CashIntPct:	0.0000001
+	MarginIntPct:	0.0000001
+	KeepTrades:	Strategy,Benchmark
+	SaveTradesAs:	C:/operation_freedom/research/data/rt/century_out/trades.csv
+	SaveStatsAs:	C:/operation_freedom/research/data/rt/century_out/stats.csv
+	SaveStatsInclude:	Strategies, Combined
+	SaveScanAs:	C:/operation_freedom/research/data/rt/century_out/scan.csv
+	SaveLogAs:	C:/operation_freedom/research/data/rt/century_out/run_?time?.log
+
+Parameters:
+	NumAssets:	48
+	TargetVol:	0.015
+
+Data:
+	industry:	Symbol <> $TBILL
+	absChg:	Abs(C - C[1])
+	upper:	Min(Highest(C, 20), EMA(C, 20) + 1.4 * 2 * MA(absChg, 20))
+	lower:	Max(Lowest(C, 40), EMA(C, 40) - 1.4 * 2 * MA(absChg, 40))
+	ret:	C / C[1] - 1
+	vol14:	StdDev(ret, 14) * Sqr(14 / 13)
+	rawW:	IF(industry, (TargetVol / NumAssets) / vol14, 0)
+	entryToday:	industry and C >= upper[1] and lower > 0
+
+Benchmark:	signals
+	Side:	Long
+	Quantity:	1
+	QtyType:	Shares
+	EntrySetup:	entryToday
+	EntryTime:	ThisClose
+	ExitStop:	Highest(lower, BarsHeld)
+
+Strategy:	timing
+	DynamicSizing:	True
+	QtyType:	Percent
+	Quantity:	IF(industry and (entryToday or Extern(@signals, Shares > 0)), 100 * rawW, 0)
+	EntryTime:	ThisClose
+	ExitTime:	ThisClose
+
+Graphs:
+	Growth:	{#10}	S.Equity / S.StartEquity
+	CashFrac:	{#10}	S.FreeCash / S.Equity
+	Exposure:	{#8}	S.Exposure
+	Interest:	{#10}	S.Interest / S.StartEquity
+	RfRate:	{#8}	S.RiskFreeRate
+
+Scan:
+	Upper:	{#8}	upper
+	Lower:	{#8}	lower
+	Vol14:	{#10}	vol14
+	Px:	{#8}	C
