@@ -29,6 +29,9 @@ didn't test, after costs, and runs in two engines (Python and RealTest) that mus
 The code is [on GitHub](https://github.com/DoubleR2000/cat-reviews); the data isn't, because our vendors don't
 allow it. [How we test](method.md).
 
+**Follow it:** new reviews come out on Tuesdays. Add the
+[RSS feed](https://doubler2000.github.io/cat-reviews/feed.xml) to any feed reader to see each one on its day.
+
 """
 
 
@@ -58,6 +61,29 @@ def table(metas):
     lines += [f'| <span class="verdict {VERDICTS[m["verdict"]]}">{LABEL.get(m["verdict"], m["verdict"])}</span> '
               f'| [{m["id"]} {m["title"]}](reviews/{m["id"]}.md) | {m["source"]} | {when(m)} |' for m in rows]
     return "\n".join(lines) + "\n"
+
+
+FEED = "feed.xml"
+
+
+def feed(metas, site_url: str) -> str:
+    """RSS 2.0 of the live reviews, newest first: a reader's app shows each new review on its day."""
+    from email.utils import format_datetime
+    from xml.sax.saxutils import escape
+    base = site_url.rstrip("/") + "/"
+    when = lambda m: publish_date(m) or date.fromisoformat(str(m["reviewed"]))
+    items = []
+    for m in sorted(metas, key=lambda m: (when(m), m["id"]), reverse=True):
+        link = f'{base}reviews/{m["id"]}/'
+        stamp = format_datetime(datetime.combine(when(m), datetime.min.time(), timezone.utc))
+        label = LABEL.get(m["verdict"], m["verdict"])
+        items.append(f"<item><title>{escape(m['id'] + ' ' + m['title'] + ' (' + label + ')')}</title>"
+                     f"<link>{link}</link><guid isPermaLink=\"true\">{link}</guid><pubDate>{stamp}</pubDate>"
+                     f"<description>{escape(label + '. ' + str(m['source']))}</description></item>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
+            f"<title>CAT reviews</title><link>{base}</link>"
+            "<description>Trading ideas from books and papers, tested in the open. One review a week.</description>"
+            "<language>en-gb</language>" + "".join(items) + "</channel></rss>\n")
 
 
 def home(metas):

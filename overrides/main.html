@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 
+{% block extrahead %}
+  <link rel="alternate" type="application/rss+xml" title="CAT reviews" href="{{ config.site_url }}feed.xml">
+{% endblock %}
+
 {% block content %}
   {{ super() }}
   {% if page.meta and page.meta.source %}
