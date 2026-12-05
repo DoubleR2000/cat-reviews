@@ -9,6 +9,7 @@ site_dir: _site
 
 theme:
   name: material
+  custom_dir: overrides
   features:
     - navigation.sections
     - content.code.copy
@@ -21,6 +22,11 @@ theme:
 extra_css:
   - css/verdicts.css
 
+# Visitor counts (GoatCounter: no cookies). The account name from goatcounter.com;
+# leave empty and no counting script is added.
+extra:
+  goatcounter: "catreviews"
+
 markdown_extensions:
   - tables
   - attr_list
@@ -30,6 +36,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - How we test: method.md
+  - About: about.md
   - Reviews:
       - I-018 A century of industry trends: reviews/I-018.md
       - I-029 End-of-month panic: reviews/I-029.md
