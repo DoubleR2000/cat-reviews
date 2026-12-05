@@ -9,6 +9,9 @@ The Reviews menu is built here from the live pages, so a new review never edits 
 The home page's scoreboard and review table are filled here from the live reviews (the marker in
 docs/index.md), with the next review's teaser from docs/coming.yml above them until its day
 (build_index.coming), and every review ends with "Read next": two other live reviews (build_index.read_next).
+
+A review's companion page, docs/trades/<id>.md (made by tools/trade_report.py), is built only while its
+review is live, is linked from the end of the review, and stays out of the menu (not_in_nav in mkdocs.yml).
 """
 import sys
 from datetime import datetime, timezone
@@ -22,6 +25,8 @@ import build_index  # noqa: E402
 MARKER = "<!-- REVIEWS -->"
 COMING = "coming.yml"  # docs/coming.yml: the next reviews' teasers; excluded from the built site in mkdocs.yml
 REVIEWS = "Reviews"  # the menu section this hook fills with the live reviews
+TRADES = "trades"  # docs/trades/<id>.md: a review's every-trade page
+TRADES_LINK = "Every trade, exhibit by exhibit"
 _hidden: set[str] = set()
 
 
@@ -35,6 +40,7 @@ def on_config(config):
     metas = {p.name: build_index.read(p)[0] for p in pages}
     _hidden.clear()
     _hidden.update(f"reviews/{n}" for n, m in metas.items() if not build_index.is_live(m, today()))
+    _hidden.update(f"{TRADES}/{n}" for n in metas if f"reviews/{n}" in _hidden)
     live = [{f'{m["id"]} {m["title"]}': f"reviews/{n}"} for n, m in metas.items() if f"reviews/{n}" not in _hidden]
     config["nav"] = [{REVIEWS: live} if isinstance(i, dict) and REVIEWS in i else i for i in config["nav"]]
     return config
@@ -73,5 +79,8 @@ def on_page_markdown(markdown, page, config, files):
         teaser = build_index.coming(entries, today())
         return markdown.replace(MARKER, teaser + "\n" + build_index.scoreboard(live) + "\n\n" + build_index.table(live))
     if page.meta.get("id") and page.file.src_uri.startswith("reviews/"):
+        md = Path(page.file.src_uri).name  # file.name has no ".md"
+        if (Path(config["docs_dir"]) / TRADES / md).exists():
+            markdown += f"\n\n**[{TRADES_LINK}](../{TRADES}/{md})**: the review's trades, one by one.\n"
         return markdown + build_index.read_next_section(page.meta, _live(config))
     return markdown
