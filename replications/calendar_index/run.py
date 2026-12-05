@@ -3,8 +3,8 @@
     C:\\Python311\\python.exe run.py          # prints the results, writes nothing
     C:\\Python311\\python.exe run.py --live   # also writes numbers.json, the Python trades and RealTest's CSVs
 
-Reads only dated copies: SPY/QQQ from Chronos_ETF data/realtest (to 2026-11-20), S&P 500 from
-Chronos_Indices golden/SP500.csv (both copied 2026-12-05).
+Reads only dated copies: SPY/QQQ from our daily ETF file (to 2026-11-20), S&P 500 from
+our daily index file (both copied 2026-12-05).
 """
 import json
 import os
