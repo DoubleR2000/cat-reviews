@@ -51,7 +51,8 @@ weekday is on or after the 16th"). It missed the 1968 Wednesday closures and the
 (`Day[-1]`, `Month[-1]`: a negative offset is allowed for dates, never for prices) matches Python exactly.
 
 ## Data
-SPY / QQQ: Chronos_ETF `data/realtest`, copied 2026-12-05 (ends 2026-11-20; split-adjusted, no dividends,
-the same for every baseline). S&P 500: Chronos_Indices `golden/SP500.csv`, copied 2026-12-05, from 1950.
+SPY / QQQ: our daily ETF store, copied 2026-12-05 (ends 2026-11-20; split-adjusted, no dividends, the same
+for every baseline). S&P 500: our daily index file (compiled from TradingView, Investing.com and Barchart),
+copied 2026-12-05, from 1950. Not included in the repo; see README.md.
 
 Reproduce: `run.py --live`, RealTest `-import` and `-test` on the .rts, then `compare.py`.

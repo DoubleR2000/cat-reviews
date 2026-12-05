@@ -1,0 +1,38 @@
+site_name: CAT reviews
+site_description: Trading ideas from books, tested in the open. Tradeable, Marginal or Avoid.
+site_author: Riccardo Ronco
+site_url: https://doubler2000.github.io/cat-reviews/
+repo_url: https://github.com/DoubleR2000/cat-reviews
+edit_uri: ""
+docs_dir: docs
+site_dir: _site
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - scheme: slate
+      toggle: {icon: material/brightness-4, name: Light mode}
+
+extra_css:
+  - css/verdicts.css
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - admonition
+  - toc: {permalink: true}
+
+nav:
+  - Home: index.md
+  - How we test: method.md
+  - Reviews:
+      - I-018 A century of industry trends: reviews/I-018.md
+      - I-029 End-of-month panic: reviews/I-029.md
+      - I-033 Four down closes: reviews/I-033.md
+      - I-037 Autumn seasonal: reviews/I-037.md
+      - I-039 Outside month: reviews/I-039.md

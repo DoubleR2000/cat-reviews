@@ -1,7 +1,7 @@
 # Reproduction: "A Century of Profitable Industry Trends" (Zarattini & Antonacci)
 
 **Verdict: PARTLY REPRODUCED — the edge is real on the same data; one statistic and one structural figure don't match.**
-Run 2026-12-05. Paper: SSRN 4857230, version 2025-10-02 (KOS `archive/concretum-group/_papers/`).
+Run 2026-12-05. Paper: SSRN 4857230, version 2025-10-02.
 Data: Kenneth French daily files built from CRSP 202609 (`data/french/2026-10-27/`, sha256 in `provenance.json`),
 1926-07-01 → 2024-03-28, 25,710 days, 48 value-weighted industries. No costs, as in the paper.
 Command: `C:\Python311\python.exe -X utf8 replications\century_industry_trends\run.py`
