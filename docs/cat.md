@@ -3,7 +3,7 @@
 **CAT** stands for **Chronos Alpha Tester**. It's the machine behind every review on this site, and it has one
 job: take a trading idea someone has published, and say plainly whether it's worth your money.
 
-![The CAT: from a book on the shelf to a verdict](img/cat.svg)
+![The CAT: from a book on the shelf to a verdict](img/cat-machine.svg)
 
 ## Why a cat
 
