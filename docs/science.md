@@ -18,7 +18,7 @@ you can check that we do what we say.
 | **A test** | An experiment set up so that the claim **could fail**. |
 | **Knowledge** | A claim that has survived repeated, independent tests. Still provisional. |
 
-Most trading books stop at the first or second line. A review's job is to get to the fourth.
+A review's job is to get an idea from the first two lines to the fourth.
 
 ## The cycle
 
@@ -49,13 +49,14 @@ didn't measure what you meant to measure.
 
 ## Every idea needs a why
 
-A rule with no reason behind it is most likely an accident of the data: search enough price history and some
-pattern always looks good. So every review states **why the idea might work**, one reason or several, in plain
+A rule with no reason behind it may be nothing more than an accident of the data: search enough price history
+and some pattern will always look good. So every review states **why the idea might work**, one reason or several, in plain
 words: who is on the other side of the trade, and why they would keep paying for it.
 
 The why does a second job. Each reason makes predictions of its own, and those can be tested too. If an edge
-comes from forced sellers, it should be larger when markets are under stress. If it isn't, the reason is wrong,
-even if the backtest looks right.
+comes from paying liquidity providers, it should be larger when markets are under stress, when fewer of them are
+willing to step in; if it isn't, that reason is wrong, even if the backtest looks right. Nagel (2012) found the
+prediction holds for short-term reversal in US stocks: its expected return rises with the VIX.
 
 ## A worked example: four down closes
 
@@ -63,16 +64,19 @@ even if the backtest looks right.
 
 - **The claim.** *Trade Like a Hedge Fund* (Altucher, 2004): buy the index at the close of the fourth straight
   down close, sell at the next close. The book showed +0.66% a trade on SPY, 1993–2003.
-- **The why.** The usual reason short-term falls reverse: after a run of selling, some sellers were forced or in a
-  hurry, the price overshoots, and whoever buys from them is paid for providing that liquidity (the short-term
-  reversal effect: Lehmann, 1990; Jegadeesh, 1990).
+- **The why.** The usual reason short-term falls reverse: some sellers sell for reasons that have nothing to do
+  with value, the price is pushed too far, and whoever buys from them is paid for providing that liquidity.
+  Campbell, Grossman and Wang (1993) set out this explanation for daily index returns; Lehmann (1990) found the
+  same kind of reversal in single stocks week to week.
 - **The prediction, set before the run.** From 2004, on SPY and QQQ pooled, after costs, the trade must beat an
   ordinary day by at least +0.20 points with t ≥ 2 to be Tradeable. Above zero is Marginal; zero or below is Avoid.
-- **The experiment.** 243 trades after the book was written, 0.05% round trip, against every day's close to close.
+- **The experiment.** 243 trades from 2004 on, after the book's test years, 0.05% round trip, against every
+  day's close to close.
 - **The evidence.** An edge of +0.03 points, t = 0.26. Above zero, indistinguishable from noise: **Marginal**.
-- **Back round the loop.** In the book's own years our figure was near zero, nothing like +0.66%. Counting "four
-  *or more*" down closes reproduced the book (+0.61% on SPY). That changed our reading of the rule, not the
-  verdict: read that way, the edge from 2004 is +0.17 points, t = 1.74. Still short of the bar.
+- **Back round the loop.** In the book's own years, on SPY, exactly the fourth down close gave +0.43% a trade
+  before costs, not the book's +0.66%. Counting "four *or more*" down closes came close: +0.61%. That changed our
+  reading of the rule, not the verdict: read that way, the edge from 2004 is +0.17 points, t = 1.74. Still short
+  of the bar.
 
 What we did **not** do: change the rule after seeing the result, keep the better-looking variant, or drop QQQ
 because it pulled the number down. The second reading is reported beside the verdict, never in place of it.
@@ -156,8 +160,13 @@ a quirk of the data, a parameter picked with hindsight, a period that won't come
 
 ## Further reading
 
-- **Karl Popper**, *The Logic of Scientific Discovery*: falsifiability.
-- **Thomas Kuhn**, *The Structure of Scientific Revolutions*: how fields settle on, and abandon, their beliefs.
+- **Karl Popper**, *The Logic of Scientific Discovery* (1959; German original 1934): falsifiability.
+- **Thomas Kuhn**, *The Structure of Scientific Revolutions* (1962): how fields settle on, and abandon, their beliefs.
 - **Bayesian inference**: how much a new piece of evidence should change what you believe.
+
+Papers cited above: J. Y. Campbell, S. J. Grossman and J. Wang, "Trading Volume and Serial Correlation in Stock
+Returns", *Quarterly Journal of Economics* 108(4), 1993 · B. N. Lehmann, "Fads, Martingales, and Market
+Efficiency", *Quarterly Journal of Economics* 105(1), 1990 · S. Nagel, "Evaporating Liquidity", *Review of
+Financial Studies* 25(7), 2012 · J. Altucher, *Trade Like a Hedge Fund* (Wiley, 2004), Technique 17.
 
 The aim isn't to prove ourselves right. It's to throw out, one by one, the ideas that are wrong.
