@@ -40,7 +40,7 @@ saves you from trading it.
 
 I publish all of it, failures included, because a review you can't check is just another opinion.
 
-The only way to make progress is to apply the scientific method as much as possible, and the idea that we can
+The only way to make progress is to apply [the scientific method](science.md) as much as possible, and the idea that we can
 repeat the same "experiment" and get the same result is the foundation of that. Without a common starting point we
 cannot have a conversation, and it is only fair to share with fellow traders the genuine tools I use to get to
 certain conclusions. This way I am really open to debate, fair criticism and suggestions, and we can all learn and

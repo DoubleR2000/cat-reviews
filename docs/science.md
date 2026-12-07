@@ -83,11 +83,11 @@ because it pulled the number down. The second reading is reported beside the ver
    fail unless "right" is defined in advance. That's why the verdict lines come first.
 2. **Objectivity.** Wanting an idea to work is the easiest way to make a backtest lie. A rule tuned until it looks
    good tests nothing but the tuning.
-3. **Reproducibility.** Anyone with the same data and our code should get the same trades. That's why the code is
-   public and the data sources are named on each page.
-4. **One change at a time.** Change five things at once and you can't tell which one mattered. A review tests the
-   idea as published; other markets or variants are a separate test.
-5. **Humility.** A verdict is a snapshot of the years tested. Markets change, and new evidence can overturn it.
+3. **Reproducibility.** Anyone with the same data and the same code should get the same trades
+   ([code yes, data no](about.md#code-yes-data-no)).
+4. **One change at a time.** Change five things at once and you can't tell which one mattered
+   ([the author's work, checked as published](method.md#3-the-authors-work-checked-as-published)).
+5. **Humility.** A conclusion is provisional: new evidence can overturn it ([what a verdict isn't](cat.md#what-it-isnt)).
 
 ## How we reason
 

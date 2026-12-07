@@ -102,7 +102,7 @@ def test_comment_form_on_every_review_and_nowhere_else(tmp_path):
         assert f'action="{RELAY}"' in built, page.stem
         assert f'name="review" value="{page.stem}"' in built, page.stem
         assert 'name="botcheck"' in built, page.stem
-    for other in ["index.html", "about/index.html", "cat/index.html", "method/index.html"]:
+    for other in ["index.html", "about/index.html", "cat/index.html", "method/index.html", "science/index.html"]:
         assert RELAY not in _page(out, other), other
 
 

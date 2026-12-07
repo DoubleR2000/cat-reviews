@@ -8,7 +8,9 @@ job: take a trading idea someone has published, and say plainly whether it's wor
 ## Why a cat
 
 Cats are curious, and they don't believe anything they're told. They inspect every new thing, and they'll walk
-away from most of it. That's the attitude: every idea gets a fair look, and most don't survive it.
+away from most of it. That's the attitude: every idea gets a fair look, and most don't survive it. We strive to
+follow [the scientific method](science.md): an idea is believed only as far as it survives a test that could have
+proved it wrong.
 
 ## Two halves, two rules
 

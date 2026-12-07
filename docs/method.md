@@ -21,8 +21,8 @@ judged: almost every published rule looks good on the data it was found on.
 
 A review tests the idea exactly as its author put it: the same market, the same rules, the same kind of data.
 We don't move it to other markets or tune it to look better; the question is whether the published claim holds.
-Each review also states **why** the idea might work, one reason or more, in plain words: who is on the other side
-of the trade, and why they would keep paying for it ([why that matters](science.md#every-idea-needs-a-why)).
+Each review also states **why** the idea might work, one reason or more
+([why that matters](science.md#every-idea-needs-a-why)).
 How an idea travels to other markets is a separate test, for later.
 
 ## 4. After costs, against a baseline
