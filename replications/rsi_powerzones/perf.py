@@ -89,5 +89,19 @@ def stats(daily_returns):
             "growth": growth, "years": years}
 
 
+def entry_overlap(trades_by_market, anchor, since):
+    """How far the other markets' trades are separate events, from `since` on.
+
+    trades_by_market: {ticker: frame with an `entry` date column}. Returns the other markets' trade count, the
+    number of distinct (Monday-start) weeks they enter in, and the share of them entered in a week the `anchor`
+    market also entered. Markets that fall together trade together, so many trades can be few events.
+    """
+    weeks = lambda t: t.filter(pl.col("entry") >= since)["entry"].dt.truncate("1w")
+    anchor_weeks = weeks(trades_by_market[anchor]).to_list()
+    others = pl.concat([weeks(t) for k, t in trades_by_market.items() if k != anchor])
+    return {"trades": others.len(), "weeks": others.n_unique(),
+            "in_anchor_weeks": float(others.is_in(anchor_weeks).mean())}
+
+
 def between(daily_returns, lo, hi):
     return daily_returns.filter(pl.col("date").is_between(lo, hi, closed="left"))

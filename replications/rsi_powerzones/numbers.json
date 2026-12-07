@@ -417,6 +417,11 @@
       "welch_t": -7.477483075701532,
       "trades": 80,
       "verdict": "Avoid"
+    },
+    "others_overlap_2018_on": {
+      "trades": 3392,
+      "weeks": 376,
+      "in_anchor_weeks": 0.4268867924528302
     }
   },
   "MDY": {

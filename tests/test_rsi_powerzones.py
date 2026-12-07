@@ -227,6 +227,16 @@ def test_trade_stats_profit_factor_streak_and_break_even_slip():
     assert s["break_even_slip"] == pytest.approx(0.025 / 5 / 2)
 
 
+def test_entry_overlap_counts_the_other_markets_trades_their_weeks_and_those_shared_with_the_anchor():
+    perf = _load("perf")
+    entries = lambda *days: pl.DataFrame({"entry": list(days)}, schema={"entry": pl.Date})
+    trades = {"SPY": entries(date(2020, 1, 7), date(2020, 3, 3)),               # weeks of 6 Jan and 2 Mar
+              "QQQ": entries(date(2020, 1, 9), date(2020, 2, 4), date(2017, 5, 1)),  # 2017 is before `since`
+              "EWJ": entries(date(2020, 1, 6), date(2020, 3, 6))}
+    o = perf.entry_overlap(trades, anchor="SPY", since=date(2018, 1, 1))
+    assert o == {"trades": 4, "weeks": 3, "in_anchor_weeks": 0.75}
+
+
 def test_stats_best_and_worst_calendar_year_and_ulcer():
     perf = _load("perf")
     r = pl.DataFrame({"date": [date(2020, 12, 30), date(2020, 12, 31), date(2021, 1, 4), date(2021, 1, 5)],

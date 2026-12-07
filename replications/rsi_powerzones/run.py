@@ -131,6 +131,10 @@ def main(argv):
         k = row["ticker"]
         results[k], all_trades[k], bars[k], curves[k] = market(row, draws)
         show(results[k])
+    # Kept under SPY, the anchor: numbers.json's top-level keys are read as markets (charts.py, trade_report.py).
+    overlap = perf.entry_overlap({k: t["30_25"] for k, t in all_trades.items()}, "SPY", SPLIT)
+    results["SPY"]["others_overlap_2018_on"] = overlap
+    print(f"\nThe other markets' trades, 2018 on, against SPY's entry weeks: {overlap}")
     if "--live" not in argv:
         print(f"\nWould write numbers.json, trades and daily returns to {OUT}, RealTest CSVs to {DATA / 'rt'}. "
               "Add --live.")
