@@ -65,6 +65,7 @@ not_in_nav: |
 nav:
   - Home: index.md
   - The CAT: cat.md
+  - The scientific method: science.md
   - How we test: method.md
   - About: about.md
   - Subscribe (free): https://buttondown.com/catreviews

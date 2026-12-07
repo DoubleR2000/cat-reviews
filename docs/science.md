@@ -1,0 +1,163 @@
+# The scientific method
+
+Every review on this site is an attempt to apply one rule:
+
+> **Believe a trading idea only as far as it survives a test that could have proved it wrong.**
+
+Not because it sounds logical, not because a famous author wrote it, and not because the backtest in the book
+looks good. This page sets out the method behind that rule, and shows where each step happens on this site, so
+you can check that we do what we say.
+
+## Five words that get mixed up
+
+| Word | What it means |
+|---|---|
+| **Opinion** | I think it works. |
+| **Hypothesis** | I propose it works, for a stated reason, in a form precise enough to test. |
+| **Evidence** | Measurements that bear on the claim, good or bad. |
+| **A test** | An experiment set up so that the claim **could fail**. |
+| **Knowledge** | A claim that has survived repeated, independent tests. Still provisional. |
+
+Most trading books stop at the first or second line. A review's job is to get to the fourth.
+
+## The cycle
+
+<div class="cycle">
+  <div class="step">Question</div><div class="arrow">↓</div>
+  <div class="step">Hypothesis</div><div class="arrow">↓</div>
+  <div class="step">Prediction</div><div class="arrow">↓</div>
+  <div class="step">Experiment</div><div class="arrow">↓</div>
+  <div class="step">Evidence</div><div class="arrow">↓</div>
+  <div class="step end">Conclusion</div><div class="arrow">↻</div>
+  <div class="again">Refine the question and repeat.</div>
+</div>
+
+It's a loop, not a line. A result often sends you back a step: the hypothesis was too vague, or the experiment
+didn't measure what you meant to measure.
+
+## The seven stages, and where they happen here
+
+| Stage | The question it asks | On this site |
+|---|---|---|
+| 1. Observation | What is happening? | A published idea: a book, a paper, a practitioner's write-up. |
+| 2. Background | What do we already know? | The idea library: the same trick under another name is caught, and an idea that failed once doesn't come back. |
+| 3. Hypothesis | What exactly is claimed, and why would it work? | The rule written as a formula, in the author's market and on the author's kind of data, with **the why**: one or more reasons it might work. |
+| 4. Prediction | What should we see if it's true? | The **verdict lines**, written down before the run ([how we test](method.md#1-the-verdict-lines-come-before-the-run)). |
+| 5. Experiment | How can it be tested fairly? | Out of the author's years, after costs, against an ordinary day of the same market. |
+| 6. Analysis | What does the evidence actually say? | The edge over the baseline and its t-statistic, against a bar that rises with every idea tested. |
+| 7. Replication | Does it survive someone else's check? | Two independent engines must agree trade by trade, and the code is public. |
+
+## Every idea needs a why
+
+A rule with no reason behind it is most likely an accident of the data: search enough price history and some
+pattern always looks good. So every review states **why the idea might work**, one reason or several, in plain
+words: who is on the other side of the trade, and why they would keep paying for it.
+
+The why does a second job. Each reason makes predictions of its own, and those can be tested too. If an edge
+comes from forced sellers, it should be larger when markets are under stress. If it isn't, the reason is wrong,
+even if the backtest looks right.
+
+## A worked example: four down closes
+
+[I-033](reviews/I-033.md) shows each stage on a real case.
+
+- **The claim.** *Trade Like a Hedge Fund* (Altucher, 2004): buy the index at the close of the fourth straight
+  down close, sell at the next close. The book showed +0.66% a trade on SPY, 1993–2003.
+- **The why.** The usual reason short-term falls reverse: after a run of selling, some sellers were forced or in a
+  hurry, the price overshoots, and whoever buys from them is paid for providing that liquidity (the short-term
+  reversal effect: Lehmann, 1990; Jegadeesh, 1990).
+- **The prediction, set before the run.** From 2004, on SPY and QQQ pooled, after costs, the trade must beat an
+  ordinary day by at least +0.20 points with t ≥ 2 to be Tradeable. Above zero is Marginal; zero or below is Avoid.
+- **The experiment.** 243 trades after the book was written, 0.05% round trip, against every day's close to close.
+- **The evidence.** An edge of +0.03 points, t = 0.26. Above zero, indistinguishable from noise: **Marginal**.
+- **Back round the loop.** In the book's own years our figure was near zero, nothing like +0.66%. Counting "four
+  *or more*" down closes reproduced the book (+0.61% on SPY). That changed our reading of the rule, not the
+  verdict: read that way, the edge from 2004 is +0.17 points, t = 1.74. Still short of the bar.
+
+What we did **not** do: change the rule after seeing the result, keep the better-looking variant, or drop QQQ
+because it pulled the number down. The second reading is reported beside the verdict, never in place of it.
+
+## Five habits that make it science
+
+1. **Falsifiability** (Karl Popper). A claim has to be able to fail. "It works when conditions are right" can't
+   fail unless "right" is defined in advance. That's why the verdict lines come first.
+2. **Objectivity.** Wanting an idea to work is the easiest way to make a backtest lie. A rule tuned until it looks
+   good tests nothing but the tuning.
+3. **Reproducibility.** Anyone with the same data and our code should get the same trades. That's why the code is
+   public and the data sources are named on each page.
+4. **One change at a time.** Change five things at once and you can't tell which one mattered. A review tests the
+   idea as published; other markets or variants are a separate test.
+5. **Humility.** A verdict is a snapshot of the years tested. Markets change, and new evidence can overturn it.
+
+## How we reason
+
+- **Induction:** from cases to a rule. "It worked in the 1990s, the 2000s and the 2010s, so it may persist."
+  It's how ideas are found, and it proves nothing on its own.
+- **Deduction:** from a rule to a prediction. "If it persists, it should beat an ordinary day after 2004."
+  It's how ideas are tested.
+- **Abduction:** the best explanation of what we see. "If it persists, maybe because investors react slowly to
+  news." A good explanation suggests the next test.
+
+## Science, and its imitations
+
+| Scientific | Not scientific |
+|---|---|
+| Tests the claim | Defends the belief |
+| Looks for evidence against | Looks only for evidence for |
+| Measures the uncertainty | Ignores it |
+| Can be checked by anyone | Relies on authority |
+| Changes the conclusion when the evidence changes | Moves the goalposts |
+| Shows the method | Hides it |
+| Keeps correlation and causation apart | Treats a correlation as a cause |
+
+A significant result isn't proof of a cause. Two series can move together because a third drives both.
+
+## A checklist for your own ideas
+
+Tick the steps as you go. Nothing is saved; it's for you.
+
+<div class="checklist" id="cat-checklist">
+  <div class="checklist-head"><span>Research progress</span><span class="checklist-count">0/7</span></div>
+  <div class="checklist-bar"><div class="checklist-fill"></div></div>
+  <label><input type="checkbox"> State the idea, and why it might work: one reason or more.</label>
+  <label><input type="checkbox"> Write the exact rules before testing.</label>
+  <label><input type="checkbox"> Write down what result would make you drop it.</label>
+  <label><input type="checkbox"> Fix the data, the market and the years.</label>
+  <label><input type="checkbox"> Rule out look-ahead, survivorship and selection bias.</label>
+  <label><input type="checkbox"> Judge significance, robustness and size after costs.</label>
+  <label><input type="checkbox"> Check it on years you didn't use, and write it all down.</label>
+  <button type="button" class="checklist-reset">Reset checklist</button>
+</div>
+
+<script>
+(function () {
+  var box = document.getElementById("cat-checklist");
+  if (!box) return;
+  var ticks = box.querySelectorAll("input[type=checkbox]");
+  var count = box.querySelector(".checklist-count");
+  var fill = box.querySelector(".checklist-fill");
+  function update() {
+    var done = 0;
+    ticks.forEach(function (t) { if (t.checked) done++; });
+    count.textContent = done + "/" + ticks.length;
+    fill.style.width = (100 * done / ticks.length) + "%";
+  }
+  ticks.forEach(function (t) { t.addEventListener("change", update); });
+  box.querySelector(".checklist-reset").addEventListener("click", function () {
+    ticks.forEach(function (t) { t.checked = false; });
+    update();
+  });
+})();
+</script>
+
+One more rule, the most useful of all: **try to disprove an idea before you try to make money from it.** If a
+backtest shows a Sharpe of 1.5, the next question isn't how to get it to 2. It's what else could explain the 1.5:
+a quirk of the data, a parameter picked with hindsight, a period that won't come back.
+
+## Further reading
+
+- **Karl Popper**, *The Logic of Scientific Discovery*: falsifiability.
+- **Thomas Kuhn**, *The Structure of Scientific Revolutions*: how fields settle on, and abandon, their beliefs.
+- **Bayesian inference**: how much a new piece of evidence should change what you believe.
+
+The aim isn't to prove ourselves right. It's to throw out, one by one, the ideas that are wrong.

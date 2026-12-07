@@ -64,6 +64,23 @@ svg.slope .zero { stroke: #33425e; stroke-dasharray: 3 4; }
   .panels { grid-template-columns: 1fr; }
 }
 
+/* The scientific method page (science.md): the cycle and the checklist. */
+.cycle { display: flex; flex-direction: column; align-items: center; background: var(--cat-panel);
+  border: 1px solid var(--cat-line); border-radius: 10px; padding: 1rem; margin: 1rem 0; }
+.cycle .step { font-weight: 600; font-size: .95rem; }
+.cycle .step.end { color: var(--cat-ok); }
+.cycle .arrow { color: var(--cat-dim); line-height: 1.6; }
+.cycle .again { font-size: .7rem; color: var(--cat-soft); }
+.checklist { background: var(--cat-panel); border: 1px solid var(--cat-line); border-radius: 10px;
+  padding: 1rem; margin: 1rem 0; display: grid; gap: .5rem; }
+.checklist-head { display: flex; justify-content: space-between; font-weight: 600; }
+.checklist-count { color: var(--cat-ok); }
+.checklist-bar { height: 6px; background: var(--cat-line); border-radius: 3px; overflow: hidden; }
+.checklist-fill { height: 100%; width: 0; background: var(--cat-ok); transition: width .2s; }
+.checklist label { display: flex; gap: .6rem; align-items: center; cursor: pointer; }
+.checklist-reset { font: inherit; font-size: .7rem; padding: .3rem; cursor: pointer; color: var(--cat-soft);
+  background: none; border: 1px solid var(--cat-line); border-radius: 6px; }
+
 /* Private comment form at the foot of each review */
 .private-comment form { display: grid; gap: .8rem; max-width: 40rem; }
 .private-comment label { display: grid; gap: .3rem; font-size: .75rem; }
