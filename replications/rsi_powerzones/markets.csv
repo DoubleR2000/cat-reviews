@@ -1,0 +1,56 @@
+ticker,isin,currency,group,market
+SPY,US78462F1030,USD,US broad,S&P 500
+MDY,US78467Y1073,USD,US broad,S&P MidCap 400
+DIA,US78467X1090,USD,US broad,Dow Jones
+QQQ,US46090E1038,USD,US broad,Nasdaq-100
+IWM,US4642876555,USD,US broad,Russell 2000
+XLB,US81369Y1001,USD,US sectors,Materials
+XLE,US81369Y5069,USD,US sectors,Energy
+XLF,US81369Y6059,USD,US sectors,Financials
+XLI,US81369Y7040,USD,US sectors,Industrials
+XLK,US81369Y8030,USD,US sectors,Technology
+XLP,US81369Y3080,USD,US sectors,Consumer Staples
+XLU,US81369Y8865,USD,US sectors,Utilities
+XLV,US81369Y2090,USD,US sectors,Health Care
+XLY,US81369Y4070,USD,US sectors,Consumer Discretionary
+EWA,US4642861037,USD,Countries and regions (US-listed),Australia
+EWC,US4642865095,USD,Countries and regions (US-listed),Canada
+EWD,US4642867562,USD,Countries and regions (US-listed),Sweden
+EWG,US4642868065,USD,Countries and regions (US-listed),Germany
+EWH,US4642868719,USD,Countries and regions (US-listed),Hong Kong
+EWI,US46434G8309,USD,Countries and regions (US-listed),Italy
+EWJ,US46434G8226,USD,Countries and regions (US-listed),Japan
+EWK,US4642863017,USD,Countries and regions (US-listed),Belgium
+EWL,US4642867497,USD,Countries and regions (US-listed),Switzerland
+EWM,US46434G8143,USD,Countries and regions (US-listed),Malaysia
+EWN,US4642868149,USD,Countries and regions (US-listed),Netherlands
+EWO,US4642862027,USD,Countries and regions (US-listed),Austria
+EWP,US4642867646,USD,Countries and regions (US-listed),Spain
+EWQ,US4642867075,USD,Countries and regions (US-listed),France
+EWS,US46434G7806,USD,Countries and regions (US-listed),Singapore
+EWU,US46435G3341,USD,Countries and regions (US-listed),UK
+EWW,US4642868222,USD,Countries and regions (US-listed),Mexico
+EWZ,US4642864007,USD,Countries and regions (US-listed),Brazil
+EWT,US46434G7723,USD,Countries and regions (US-listed),Taiwan
+EWY,US4642867729,USD,Countries and regions (US-listed),South Korea
+EZA,US4642867802,USD,Countries and regions (US-listed),South Africa
+FXI,US4642871846,USD,Countries and regions (US-listed),China
+EZU,US4642866085,USD,Countries and regions (US-listed),Eurozone
+EPP,US4642866655,USD,Countries and regions (US-listed),Pacific ex-Japan
+EFA,US4642874659,USD,Countries and regions (US-listed),EAFE
+EEM,US4642872349,USD,Countries and regions (US-listed),Emerging markets
+VNQ,US9229085538,USD,"Bonds, gold, property",US real estate
+LQD,US4642872422,USD,"Bonds, gold, property",US investment-grade corporates
+GLD,US78463V1070,USD,"Bonds, gold, property",Gold
+SHY,US4642874576,USD,"Bonds, gold, property",1-3 year Treasuries
+IEF,US4642874402,USD,"Bonds, gold, property",7-10 year Treasuries
+TLT,US4642874329,USD,"Bonds, gold, property",20+ year Treasuries
+AGG,US4642872265,USD,"Bonds, gold, property",US aggregate bonds
+L100,LU1650492173,GBX,Europe and UK (local listings),FTSE 100
+MIDD,IE00B00FV128,GBX,Europe and UK (local listings),FTSE 250
+DBXD,LU0274211480,EUR,Europe and UK (local listings),DAX
+DX2G,LU0322250985,EUR,Europe and UK (local listings),CAC 40
+EXW1,DE0005933956,EUR,Europe and UK (local listings),Euro Stoxx 50
+TDT,NL0009272749,EUR,Europe and UK (local listings),AEX
+LYXIB,FR0010251744,EUR,Europe and UK (local listings),IBEX 35
+DBXI,LU0274212538,EUR,Europe and UK (local listings),FTSE MIB

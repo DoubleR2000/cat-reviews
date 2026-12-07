@@ -4,6 +4,10 @@ site_author: Riccardo Ronco
 site_url: https://doubler2000.github.io/cat-reviews/
 repo_url: https://github.com/DoubleR2000/cat-reviews
 edit_uri: ""
+# Shown in every page's footer.
+copyright: >-
+  Research and education only, not investment advice or a recommendation to buy or sell any security.
+  Results are backtested on historical data, not real trading, and are no guide to future returns.
 docs_dir: docs
 site_dir: _site
 
@@ -53,6 +57,7 @@ markdown_extensions:
   - tables
   - attr_list
   - admonition
+  - pymdownx.details      # fold-out blocks (??? note) for long tables
   - toc: {permalink: true}
 
 exclude_docs: |

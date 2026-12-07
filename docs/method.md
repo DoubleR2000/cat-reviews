@@ -40,7 +40,7 @@ turned up a trap worth writing down.
 
 | Verdict | Meaning |
 |---|---|
-| <span class="verdict tradeable">Tradeable</span> | A real edge out of sample, large and significant: worth implementing. |
+| <span class="verdict tradeable">Tradeable</span> | A real edge out of sample, large and significant. Whether it is worth trading is on the page: against buy and hold, with realistic fills, and where it breaks. |
 | <span class="verdict marginal">Marginal</span> | Above the baseline but short of Tradeable: harmless, not worth the effort. |
 | <span class="verdict avoid">Avoid</span> | No better than the baseline, or worse: trading it will hurt you. |
 | <span class="verdict few">Too few trades</span> | Not enough cases to say anything. |
