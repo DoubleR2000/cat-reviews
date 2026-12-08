@@ -1,5 +1,6 @@
 """The website: every review page carries what a verdict needs, and the home page lists every review."""
 import importlib.util
+import json
 import re
 from pathlib import Path
 
@@ -428,3 +429,26 @@ def test_home_shows_the_teaser_until_its_day(tmp_path):
     assert "A teaser for soon." in home and "I-996 Soon" in home
     assert "Already out." not in home
     assert not (out / "coming.yml").exists()
+
+
+def test_tools_page_quotes_the_simulations_own_numbers():
+    """Every simulated number on the Learn tools page is the one learn/sims.py wrote (no typed numbers)."""
+    n = json.loads((ROOT / "learn" / "numbers.json").read_text(encoding="utf-8"))
+    page = (ROOT / "docs" / "learn" / "quant" / "tools.md").read_text(encoding="utf-8")
+    pct = lambda x: f"{x * 100:.1f}%"
+    pp = lambda x: f"{x * 100:.2f} pp"
+    expected = [pct(n["t_value"]["share_t2"]), f"t = {n['t_value']['largest_t']:.2f}",
+                pct(n["out_of_sample"]["share_t2_in"]), pct(n["out_of_sample"]["share_t2_out"]),
+                pct(n["baseline"]["yearly_drift"]), pct(n["baseline"]["share_t2_vs_zero"]),
+                pct(n["baseline"]["share_t2_vs_baseline"]),
+                pct(n["rising_bar"]["share_best_t2"]), pct(n["rising_bar"]["share_best_bar"]),
+                f"t ≥ {n['rising_bar']['bar']:.2f}", f"t ≥ {n['power']['bar']:.2f}",
+                pct(n["power"]["share_clears"]), pct(n["power"]["formula"]), pp(n["power"]["detectable_edge"]),
+                f"**{n['power']['cases_needed']}**", f"**{n['overlap']['share_naive'] * 100:.0f}%**",
+                pct(n["overlap"]["known"]), pct(n["overlap"]["share_nw"]),
+                pp(n["worst_fills"]["true_edge"]), pp(n["worst_fills"]["edge_close"]),
+                pp(-n["worst_fills"]["edge_worst"]), f"{n['worst_fills']['mean_range'] * 100:.2f}%",
+                f"**{n['concentration']['share_best_1'] * 100:.0f}%**", pp(n["concentration"]["edge_all"]),
+                pp(n["concentration"]["edge_without_best"]), f"{n['concentration']['t_all']:.2f}",
+                f"{n['concentration']['t_without_best']:.2f}"]
+    assert [x for x in expected if x not in page] == []

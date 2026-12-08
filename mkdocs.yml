@@ -72,6 +72,10 @@ nav:
   - The CAT: cat.md
   - The scientific method: science.md
   - How we test: method.md
+  - Learn:
+      - learn/index.md
+      - "Quant notes":
+          - "1 · The tools behind every verdict": learn/quant/tools.md
   - About: about.md
   - Subscribe (free): https://buttondown.com/catreviews
   - Reviews: []   # filled by hooks/publish.py from the live reviews
