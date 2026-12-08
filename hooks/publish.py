@@ -1,8 +1,8 @@
 """MkDocs hook: a review whose `publish` date is still to come is left out of the site.
 
 A finished review waits in docs/reviews/ with `publish: YYYY-MM-DD` in its front matter. Until that
-date (UTC) it is not built, not in the menu, not on the home page. The workflow rebuilds the site every
-morning, so it appears on its day with no push. A review without `publish` is live.
+date (UTC) it is not built, not in the menu, not on the home page. A review pushed before its date appears
+on the next build from its date on (the publisher starts one that morning). A review without `publish` is live.
 
 The Reviews menu is built here from the live pages, so a new review never edits mkdocs.yml.
 

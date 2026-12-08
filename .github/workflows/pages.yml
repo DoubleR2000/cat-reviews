@@ -4,8 +4,6 @@ name: website
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "0 6 * * *"   # every morning: a queued review goes live on its publish date
   workflow_dispatch:
 
 permissions:
