@@ -18,7 +18,7 @@ import polars as pl
 
 import perf
 import prices
-from rules import forward_table, judge, next_open, trades, worst_fills
+from rules import concentration, forward_table, judge, next_open, trades, worst_fills
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / "data" / "rt" / "rsi_2026-12-05"
@@ -96,6 +96,7 @@ def market(row, draws):
         r["verdict_worst_fills"] = judge(tr, worst, SPLIT)
         v = r["verdict"]
         r["verdict"]["break_even_slip"] = v["edge"] / 2   # extra cost a side that takes the edge over the baseline to 0
+        r["verdict"]["concentration"] = concentration(tr, between(t30, SPLIT, END), SPLIT)
     curves = pl.DataFrame({"date": tr["date"], "strategy": perf.strategy_returns(tr, t30, cost)["ret"],
                            "buy_and_hold": perf.buy_and_hold_returns(tr)["ret"]})
     return r, {"30_25": t30, "25_20": t25}, tr, curves
@@ -122,6 +123,11 @@ def show(r):
             v = r[key]
             print(f"  {key}: n {v['trades']} trade {pct(v['trade_mean'])} base {pct(v['baseline_mean'])} edge "
                   f"{pct(v['edge'])} t {v['welch_t']:+.2f} -> {v['verdict']}")
+    if "verdict" in r:
+        c = r["verdict"]["concentration"]
+        w = c["without_best_5"]
+        print(f"  profit from the best 3/5/10 trades: " + " / ".join(f"{s:.0%}" for s in c["best_share"].values())
+              + f"; without the best 5: edge {pct(w['edge'])} t {w['welch_t']:+.2f} -> {w['verdict']}")
 
 
 def main(argv):

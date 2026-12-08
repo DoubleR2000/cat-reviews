@@ -107,6 +107,25 @@ def test_judge_baseline_is_uptrend_days_from_the_split_over_the_median_hold():
     assert v["edge"] == pytest.approx(0.02 - base.mean())
 
 
+def test_concentration_shares_of_the_best_trades_and_the_judged_line_without_them():
+    closes = [100 + i for i in range(300)] + [399 - 5 * i for i in range(1, 61)]
+    d = series(closes, start=date(2017, 6, 1))
+    nets = [0.01, 0.05, -0.02, 0.03, 0.02, 0.04, 0.0, 0.01]
+    t = pl.DataFrame({"bars": [2] * len(nets), "net": nets})
+    c = rules.concentration(d, t, date(2018, 1, 1))
+    logs = sorted(np.log1p(nets), reverse=True)
+    assert c["best_share"]["3"] == pytest.approx(sum(logs[:3]) / sum(logs))          # 0.05, 0.04, 0.03
+    assert c["best_share"]["10"] == pytest.approx(1.0)                               # fewer than 10 trades: all
+    kept = pl.DataFrame({"bars": [2, 2, 2], "net": [0.01, 0.0, -0.02]})               # the 3 left after the best 5
+    assert c["without_best_5"] == rules.judge(d, kept, date(2018, 1, 1))
+
+
+def test_concentration_refuses_trades_that_made_no_profit():
+    d = series([100 + i for i in range(300)], start=date(2017, 6, 1))
+    with pytest.raises(ValueError):
+        rules.concentration(d, pl.DataFrame({"bars": [2, 2], "net": [0.01, -0.02]}), date(2018, 1, 1))
+
+
 def test_no_lookahead_trades_before_a_cut_do_not_change_when_later_bars_are_removed():
     rng = np.random.default_rng(7)
     d = series(list(100 * np.exp(np.cumsum(rng.normal(0.0004, 0.012, 1500)))))

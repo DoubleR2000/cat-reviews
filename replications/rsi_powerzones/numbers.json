@@ -398,7 +398,23 @@
       "welch_t": 3.518769796594038,
       "trades": 80,
       "verdict": "Tradeable",
-      "break_even_slip": 0.0034554814486214497
+      "break_even_slip": 0.0034554814486214497,
+      "concentration": {
+        "best_share": {
+          "3": 0.15111093074184695,
+          "5": 0.23118241683478236,
+          "10": 0.42063350198262645
+        },
+        "without_best_5": {
+          "hold_bars": 4,
+          "baseline_mean": 0.0017704092127876785,
+          "trade_mean": 0.007130595839498553,
+          "edge": 0.0053601866267108745,
+          "welch_t": 2.74011534756293,
+          "trades": 75,
+          "verdict": "Tradeable"
+        }
+      }
     },
     "verdict_price_only": {
       "hold_bars": 4,

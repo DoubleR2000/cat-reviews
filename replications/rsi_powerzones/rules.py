@@ -126,6 +126,21 @@ def judge(daily, t, since):
             "edge": edge, "welch_t": tstat, "trades": t.height, "verdict": verdict(edge, tstat, t.height)}
 
 
+BEST_TRADES, DROPPED = (3, 5, 10), 5
+
+
+def concentration(daily, t, since):
+    """Where the profit comes from (REVIEW_STANDARD step 17, reported, not judged): the share of the trades' summed
+    log returns made by the best 3, 5 and 10 trades, and `judge` on the trades left once the best 5 are removed.
+    Raises ValueError when the trades made no profit, since a share of a loss means nothing."""
+    ranked = t.sort("net", descending=True)
+    logs = np.log1p(ranked["net"].to_numpy())
+    if logs.sum() <= 0:
+        raise ValueError(f"no profit to share out: summed log return {logs.sum():+.4f} on {t.height} trades")
+    return {"best_share": {str(k): float(logs[:k].sum() / logs.sum()) for k in BEST_TRADES},
+            f"without_best_{DROPPED}": judge(daily, ranked.slice(DROPPED), since)}
+
+
 def next_open(daily, trades_, cost_side):
     """The same trades filled at the next bar's open, on both sides: one net return per trade (units averaged).
 
