@@ -62,6 +62,12 @@ By the fiftieth idea the bar is close to the t > 3 that Harvey, Liu and Zhu (201
 Reviews from now on state the bar they were judged against. The code is
 [tools/bar.py](https://github.com/DoubleR2000/cat-reviews/blob/main/tools/bar.py).
 
+**Could the test have said yes?** A higher bar has a cost: a real but small edge may never reach it with the cases
+history gives us. So before the run each review states the smallest edge its data can detect, and the page prints
+it beside the verdict. A real edge clears the bar eight times in ten when it sits 0.84 standard errors above it, so
+the smallest detectable edge is (bar + 0.84) × the edge's standard error. When the source's claimed edge is smaller
+than that, a Marginal or Avoid means the data can't tell, not that there is no edge. Reported, not judged.
+
 ## What we don't publish
 
 Price data: our vendors' terms don't allow it. Each study's README names the series it needs. Book text: rules
