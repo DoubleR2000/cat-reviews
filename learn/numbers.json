@@ -1,0 +1,65 @@
+{
+ "t_value": {
+  "runs": 10000,
+  "trades": 80,
+  "share_t2": 0.0223,
+  "known": 0.022750131948179098,
+  "largest_t": 3.733766963042613
+ },
+ "out_of_sample": {
+  "runs": 4000,
+  "rules": 5,
+  "share_t2_in": 0.118,
+  "share_t2_out": 0.02425,
+  "median_t_in": 1.1241830035598657,
+  "median_t_out": -0.011884140891998723
+ },
+ "baseline": {
+  "runs": 2000,
+  "yearly_drift": 0.126,
+  "share_t2_vs_zero": 0.673,
+  "share_t2_vs_baseline": 0.014
+ },
+ "rising_bar": {
+  "runs": 4000,
+  "ideas": 50,
+  "bar": 3.090232306167813,
+  "share_best_t2": 0.67775,
+  "share_best_bar": 0.05,
+  "median_best_t": 2.2023045234965917
+ },
+ "power": {
+  "runs": 10000,
+  "edge": 0.005,
+  "sd": 0.03,
+  "trades": 80,
+  "bar": 2.638257273476751,
+  "share_clears": 0.1338,
+  "formula": 0.12557816344466066,
+  "detectable_edge": 0.011671867342805299,
+  "cases_needed": 436
+ },
+ "overlap": {
+  "runs": 1000,
+  "hold": 20,
+  "share_naive": 0.65,
+  "share_nw": 0.105,
+  "known": 0.045500263896358195
+ },
+ "worst_fills": {
+  "trades": 1000,
+  "true_edge": 0.007,
+  "edge_close": 0.006179206837492286,
+  "edge_worst": -0.009694532729387164,
+  "mean_range": 0.01658943160813325
+ },
+ "concentration": {
+  "trades": 80,
+  "lucky": 0.25,
+  "share_best_1": 0.5046635304220316,
+  "t_all": 1.5855535164497692,
+  "t_without_best": 1.3018603204081027,
+  "edge_all": 0.006066170405111306,
+  "edge_without_best": 0.0029784004102392965
+ }
+}
