@@ -94,7 +94,7 @@ def rising_bar(runs=4000, ideas=50, **kw):
 
 
 def power(runs=10_000, edge=0.005, sd=0.03, trades=80, k=K_NOW):
-    """A real edge of 0.5 pp a trade. How often does it clear today's bar with 80 trades?"""
+    """A real edge of 0.5% a trade. How often does it clear today's bar with 80 trades?"""
     rng = np.random.default_rng(SEED)
     b = bar.tradeable_t(k)
     ts = one_sample_t(rng.normal(edge, sd, (runs, trades)))

@@ -8,7 +8,7 @@ from pathlib import Path
 import polars as pl
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "rt" / "calendar_index_out"
-TOLERANCE = 0.0001                 # 0.01 pp per trade
+TOLERANCE = 0.0001                 # 0.01% per trade
 # RealTest strategy -> (Python files, symbol per file or None, Python entry-date column, exit-date column)
 PAIRS = {
     "I029_month_end_panic": ({"QQQ": "python_I-029_QQQ.csv", "SPY": "python_I-029_SPY.csv"}, "date", None),

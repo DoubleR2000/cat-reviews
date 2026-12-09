@@ -462,3 +462,9 @@ def test_every_review_link_to_a_learn_section_lands_on_a_heading():
     used = {a for f in (ROOT / "docs" / "reviews").glob("I-*.md")
             for a in re.findall(r"learn/quant/tools\.md#([\w-]+)", f.read_text(encoding="utf-8"))}
     assert used and used - anchors == set()
+
+
+def test_no_page_says_pp():
+    """Returns and edges are in % on every page, never "pp" beside "%" (his ruling, 2026-12-09)."""
+    pages = [f for f in (ROOT / "docs").rglob("*.md")]
+    assert [f.name for f in pages if re.search(r"\bpp\b", f.read_text(encoding="utf-8"))] == []

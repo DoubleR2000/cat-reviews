@@ -8,7 +8,7 @@ from pathlib import Path
 import polars as pl
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "rt" / "outside_month_out"
-TOLERANCE = 0.0001                 # 0.01 pp per trade
+TOLERANCE = 0.0001                 # 0.01% per trade
 
 
 def main():

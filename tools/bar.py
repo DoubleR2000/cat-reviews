@@ -49,8 +49,8 @@ def _positive(**values: float) -> None:
 
 def _power_line(k: int, sd: float, edge: float, cases: int) -> str:
     detects = detectable_edge(sd / math.sqrt(cases), k)
-    return (f"with {cases} cases this test detects edges >= {detects * 100:.2f} pp; "
-            f"the claimed {edge * 100:.2f} pp needs {cases_needed(sd, edge, k)} cases")
+    return (f"with {cases} cases this test detects edges >= {detects * 100:.2f}%; "
+            f"the claimed {edge * 100:.2f}% needs {cases_needed(sd, edge, k)} cases")
 
 
 if __name__ == "__main__":

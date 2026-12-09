@@ -16,7 +16,7 @@ from run import MARKETS
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "rt" / "rsi_out"
 BARS = Path(__file__).resolve().parents[2] / "data" / "rt" / "rsi_2026-12-05" / "rt"
-TOLERANCE = 0.0001                 # 0.01 pp per trade (RealTest prints prices to 4 decimals)
+TOLERANCE = 0.0001                 # 0.01% per trade (RealTest prints prices to 4 decimals)
 TIE = 0.001                        # RSI(4) this close to the exit line on Python's exit day: the engines' rounding decides
 RULES = {"30_25": "30", "25_20": "25"}
 
