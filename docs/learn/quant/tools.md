@@ -201,7 +201,4 @@ Two big ways a backtest lies are not on this page, because they come from the da
 statistics: using information that wasn't known on the day (look-ahead), and testing only the stocks that survived
 (survivorship). They get a page of their own *(coming)*.
 
-*Updated 2026-12-09, after a review of this page: one-sided and two-sided counts named (sections 1 and 6); the
-Newey–West box and the power formula marked as what they are; what the rising bar counts (section 4); worst fills
-called a stress test; the profit share named as a share of log return; what the two-engine check covers. No number
-changed.*
+*Updated 2026-12-09.*
