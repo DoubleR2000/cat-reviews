@@ -10,7 +10,7 @@ Short notes for anyone who wants to check our work, or do the same on their own.
 
 The ideas behind the numbers in every review, without the jargon.
 
-1. [The tools behind every verdict](quant/tools.md): eight tools, each shown on data where we set the answer
+1. [Eight ways a backtest lies to you](quant/tools.md): the tools behind every verdict, tried on fake markets where we know the truth
 2. The honest Sharpe ratio *(coming)*
 
 ## RealTest notes

@@ -75,7 +75,7 @@ nav:
   - Learn:
       - learn/index.md
       - "Quant notes":
-          - "1 · The tools behind every verdict": learn/quant/tools.md
+          - "1 · Eight ways a backtest lies to you": learn/quant/tools.md
   - About: about.md
   - Subscribe (free): https://buttondown.com/catreviews
   - Reviews: []   # filled by hooks/publish.py from the live reviews
