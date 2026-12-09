@@ -1,8 +1,5 @@
 # Quant notes 1 · Eight ways a backtest lies to you
 
-!!! warning "Mock page"
-    A draft for review. Not linked from any review yet.
-
 Meet Dice. Dice is our worst analyst. Dice has never had an idea, never read a chart, and picks every trade at
 random. We have used Dice to build tens of thousands of strategies, and a good number of them look better than
 most strategies you will see sold online.

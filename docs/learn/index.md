@@ -1,8 +1,5 @@
 # Learn
 
-!!! warning "Mock page"
-    A draft for review. Not in the menu of the live site yet.
-
 Short notes for anyone who wants to check our work, or do the same on their own. Each one says **why** before
 **how**, and every number in it can be re-run.
 
