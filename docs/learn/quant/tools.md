@@ -128,8 +128,9 @@ ten years of data, and we say so.
     It adds back how much each trade moves with its neighbours, out to *L* = hold − 1 days, the near ones weighted
     most.
 
-When trades overlap, we correct for it or keep one trade at a time. I-041's 5- and 10-day windows overlap, and its
-page says so where it compares them.
+When trades overlap, we correct for it, keep one trade at a time, or compare with random draws of the same
+overlapping kind. I-041 does the last: its 5- and 10-day windows overlap, so it judges them against 10,000 sets of
+random days.
 
 **Try it.** `overlap(hold=1)`: no overlap. The plain t is honest again.
 
@@ -143,7 +144,7 @@ high, sold at the exit day's low. Now each trade **loses 0.97%**. These bars mov
 average day, more than twice the edge.
 
 Nobody gets the worst fill every time. But an edge that survives it can't be eaten by slippage, and one that doesn't
-tells you how carefully you must place orders. I-018 and I-041 both run this test.
+tells you how carefully you must place orders. I-041 runs this test on all 55 of its markets.
 
 **Try it.** A quieter market, `worst_fills(sd=0.005, gap=0.001, wick=0.001)`. The bars now move 0.58% a day,
 and the same edge survives even the worst fills, just: +0.11%. What matters is the edge set against the range.

@@ -453,3 +453,12 @@ def test_tools_page_quotes_the_simulations_own_numbers():
                 f"{co['t_all']:.2f}", f"{co['t_without_best']:.2f}"]
     assert [x for x in expected if x not in page] == []
     assert " pp" not in page
+
+
+def test_every_review_link_to_a_learn_section_lands_on_a_heading():
+    from markdown.extensions.toc import slugify
+    tools = (ROOT / "docs" / "learn" / "quant" / "tools.md").read_text(encoding="utf-8")
+    anchors = {slugify(line.lstrip("# ").strip(), "-") for line in tools.splitlines() if line.startswith("## ")}
+    used = {a for f in (ROOT / "docs" / "reviews").glob("I-*.md")
+            for a in re.findall(r"learn/quant/tools\.md#([\w-]+)", f.read_text(encoding="utf-8"))}
+    assert used and used - anchors == set()
