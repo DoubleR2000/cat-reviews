@@ -1,0 +1,3 @@
+# A stamped PLAN.md must keep the exact bytes its OpenTimestamps proof covers: never convert its line endings.
+PLAN.md -text
+*.ots binary

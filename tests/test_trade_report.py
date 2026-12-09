@@ -78,3 +78,13 @@ def test_real_data_is_never_read_inside_the_tests(monkeypatch):
     monkeypatch.setenv("RESEARCH_TESTS", "1")
     with pytest.raises(RuntimeError):
         tr.load("I-041")
+
+
+def test_exhibit4_without_an_author_sample_reports_all_trades(tmp_path):
+    trades = pl.DataFrame({"market": ["A"] * 4, "entry": [date(2000, 12, 22), date(2001, 12, 21),
+                                                           date(2002, 12, 23), date(2003, 12, 22)],
+                           "exit": [date(2001, 1, 3)] * 4, "net": [0.02, 0.04, -0.01, 0.03]})
+    s = tr.Study("I-000", "t", "t", trades, {}, 0.005, None)
+    text = tr.exhibit4(s, tmp_path / "f.png")
+    assert text.startswith("The author never saw these markets: the average trade was +2.00% (4 trades)")
+    assert "author's sample" not in text

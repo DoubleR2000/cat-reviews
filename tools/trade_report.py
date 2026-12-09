@@ -124,7 +124,7 @@ class Study:
     trades: pl.DataFrame      # market, entry, exit, net
     closes: dict              # market -> date, close (daily)
     baseline: float           # the review's baseline per trade (same direction as net)
-    sample: tuple             # (first, last) date of the author's sample
+    sample: tuple | None      # (first, last) date of the author's sample; None when the author never saw these markets
     side: int = 1             # +1 long, -1 short (the path is drawn in the trade's direction)
     extra: dict = field(default_factory=dict)       # name -> per-trade values for exhibit 3
     pooled: tuple | None = None                     # (label, trades, closes) for exhibit 3 instead of `trades`
@@ -212,7 +212,19 @@ def _i039():
                  n["windows"]["out of sample"]["all_months_mean"], (date(1993, 1, 1), date(2003, 12, 31)))
 
 
-ADAPTERS = {"I-041": _i041, "I-039": _i039, "I-037": _i037, "I-033": _i033, "I-029": _i029}
+def _i063():
+    sys.path.insert(0, str(REPL / "santa_rally"))
+    from run import COST_INDEX, MSCI
+    w = pl.read_csv(RT / "santa_out" / "windows.csv", try_parse_dates=True).filter(pl.col("line") == "equities")
+    closes = {m: pl.read_csv(RT / "santa_out" / "rt" / f"{m.replace(' ', '_')}.csv", try_parse_dates=True)
+              .select(date="Date", close="Close") for m in MSCI.values()}
+    t = w.select("market", "entry", "exit", net=pl.col("ret") - COST_INDEX)
+    return Study("I-063", "Santa Claus rally", "13 MSCI country indices I hadn't looked at, local currency, from "
+                 "the close of the 6th-last trading day of the year to the close of the 2nd January day, 1997-2025, "
+                 "after 0.10% round trip.", t, closes, w["base"].mean(), None)
+
+
+ADAPTERS = {"I-063": _i063, "I-041": _i041, "I-039": _i039, "I-037": _i037, "I-033": _i033, "I-029": _i029}
 
 
 def load(idea) -> Study:
@@ -329,7 +341,8 @@ def exhibit3(s, out):
 def exhibit4(s, out):
     y, r = by_year(s.trades), rolling(s.trades)
     fig, ax = plt.subplots(figsize=(9, 4), dpi=110)
-    ax.axvspan(s.sample[0].year - 0.5, s.sample[1].year + 0.5, color=SHADE, label="the author's sample")
+    if s.sample:
+        ax.axvspan(s.sample[0].year - 0.5, s.sample[1].year + 0.5, color=SHADE, label="the author's sample")
     ax.bar(y["year"], y["mean"] * 100, color=[BLUE if v > 0 else RED for v in y["mean"]], width=0.8, alpha=0.55,
            label="average trade, each year")
     ax.fill_between(r["year"], r["lo"] * 100, r["hi"] * 100, color=GREY, alpha=0.25, label="95% band")
@@ -343,11 +356,14 @@ def exhibit4(s, out):
     fig.tight_layout()
     fig.savefig(out)
     plt.close(fig)
+    last = r.tail(1).row(0, named=True) if r.height else None
+    if not s.sample:
+        text = f"The author never saw these markets: the average trade was {_pct(s.trades['net'].mean())} ({s.trades.height} trades)"
+        return _last_years(text, last) + f". The baseline is {_pct(s.baseline)} a trade."
     inside = s.trades.filter(pl.col("entry").is_between(*s.sample))["net"]
     before = s.trades.filter(pl.col("entry") < s.sample[0])["net"]
     after = s.trades.filter(pl.col("entry") > s.sample[1])["net"]
     outside = pl.concat([before, after])
-    last = r.tail(1).row(0, named=True) if r.height else None
     text = (f"In the author's sample ({s.sample[0].year}–{s.sample[1].year}) the average trade was "
             f"{_pct(inside.mean())} ({inside.len()} trades)")
     for word, x in (("before it", before), ("after it", after)):
@@ -355,10 +371,14 @@ def exhibit4(s, out):
             text += f"; {word}, {_pct(x.mean())} ({x.len()} trades)"
     if before.len() and after.len():
         text += f"; outside it, {_pct(outside.mean())} ({outside.len()} trades)"
+    return _last_years(text, last) + f". The baseline is {_pct(s.baseline)} a trade."
+
+
+def _last_years(text, last):
     if last:
         text += (f". Over the last three years ({last['year'] - 2}–{last['year']}): {_pct(last['mean'])}, "
                  f"95% band {_pct(last['lo'])} to {_pct(last['hi'])}")
-    return text + f". The baseline is {_pct(s.baseline)} a trade."
+    return text
 
 
 def page(s, notes):
