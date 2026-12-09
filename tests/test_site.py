@@ -432,23 +432,24 @@ def test_home_shows_the_teaser_until_its_day(tmp_path):
 
 
 def test_tools_page_quotes_the_simulations_own_numbers():
-    """Every simulated number on the Learn tools page is the one learn/sims.py wrote (no typed numbers)."""
+    """Every simulated number on the Learn tools page is the one learn/sims.py wrote (no typed numbers):
+    chances as counts ("1 in 45"), returns in % only, never "pp"."""
     n = json.loads((ROOT / "learn" / "numbers.json").read_text(encoding="utf-8"))
     page = (ROOT / "docs" / "learn" / "quant" / "tools.md").read_text(encoding="utf-8")
-    pct = lambda x: f"{x * 100:.1f}%"
-    pp = lambda x: f"{x * 100:.2f} pp"
-    expected = [pct(n["t_value"]["share_t2"]), f"t = {n['t_value']['largest_t']:.2f}",
-                pct(n["out_of_sample"]["share_t2_in"]), pct(n["out_of_sample"]["share_t2_out"]),
-                pct(n["baseline"]["yearly_drift"]), pct(n["baseline"]["share_t2_vs_zero"]),
-                pct(n["baseline"]["share_t2_vs_baseline"]),
-                pct(n["rising_bar"]["share_best_t2"]), pct(n["rising_bar"]["share_best_bar"]),
-                f"t ≥ {n['rising_bar']['bar']:.2f}", f"t ≥ {n['power']['bar']:.2f}",
-                pct(n["power"]["share_clears"]), pct(n["power"]["formula"]), pp(n["power"]["detectable_edge"]),
-                f"**{n['power']['cases_needed']}**", f"**{n['overlap']['share_naive'] * 100:.0f}%**",
-                pct(n["overlap"]["known"]), pct(n["overlap"]["share_nw"]),
-                pp(n["worst_fills"]["true_edge"]), pp(n["worst_fills"]["edge_close"]),
-                pp(-n["worst_fills"]["edge_worst"]), f"{n['worst_fills']['mean_range'] * 100:.2f}%",
-                f"**{n['concentration']['share_best_1'] * 100:.0f}%**", pp(n["concentration"]["edge_all"]),
-                pp(n["concentration"]["edge_without_best"]), f"{n['concentration']['t_all']:.2f}",
-                f"{n['concentration']['t_without_best']:.2f}"]
+    one_in = lambda share: f"1 in {round(1 / share)}"
+    pct = lambda x: f"{x * 100:.2f}%"
+    tv, oos, base, rb, pw, ov, wf, co = (n[k] for k in ("t_value", "out_of_sample", "baseline", "rising_bar", "power",
+                                                         "overlap", "worst_fills", "concentration"))
+    expected = [f"{round(tv['share_t2'] * tv['runs'])} of them", one_in(tv["share_t2"]), one_in(tv["known"]),
+                f"t = {tv['largest_t']:.2f}",
+                one_in(oos["share_t2_in"]), one_in(oos["share_t2_out"]), f"{oos['median_t_out']:.2f}".replace("-", "−"),
+                f"{base['yearly_drift'] * 100:.1f}%", one_in(base["share_t2_vs_baseline"]),
+                f"{round(rb['share_best_t2'] * rb['runs']):,} of the {rb['runs']:,}", f"t ≥ {rb['bar']:.2f}",
+                f"{round(rb['share_best_bar'] * rb['runs'])} batches of", one_in(rb["share_best_bar"]),
+                f"t ≥ {pw['bar']:.2f}", one_in(pw["share_clears"]), one_in(pw["formula"]), pct(pw["detectable_edge"]), f"**{pw['cases_needed']}**",
+                pct(pw["edge"]), one_in(ov["known"]),
+                pct(wf["true_edge"]), pct(wf["edge_close"]), f"loses {pct(-wf['edge_worst'])}", pct(wf["mean_range"]),
+                f"**{co['share_best_1'] * 100:.0f}%**", pct(co["edge_all"]), pct(co["edge_without_best"]),
+                f"{co['t_all']:.2f}", f"{co['t_without_best']:.2f}"]
     assert [x for x in expected if x not in page] == []
+    assert " pp" not in page

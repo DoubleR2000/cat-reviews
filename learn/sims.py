@@ -39,10 +39,15 @@ def welch_t(a, b):
     return (a.mean() - b.mean()) / np.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b))
 
 
-def t_value(runs=10_000, trades=80, days=250, sd=0.03):
-    """Strategies with no edge at all: trades and baseline drawn from the same returns. How often is t >= 2?"""
+def dead_strategy_ts(runs=10_000, trades=80, days=250, sd=0.03):
+    """The t of each of `runs` strategies with no edge: trades and baseline drawn from the same returns."""
     rng = np.random.default_rng(SEED)
-    ts = np.array([welch_t(rng.normal(0, sd, trades), rng.normal(0, sd, days)) for _ in range(runs)])
+    return np.array([welch_t(rng.normal(0, sd, trades), rng.normal(0, sd, days)) for _ in range(runs)])
+
+
+def t_value(runs=10_000, trades=80, **kw):
+    """How often does a strategy with no edge reach t >= 2?"""
+    ts = dead_strategy_ts(runs, trades, **kw)
     return {"runs": runs, "trades": trades, "share_t2": float((ts >= 2).mean()),
             "known": 1 - NormalDist().cdf(2), "largest_t": float(ts.max())}
 
@@ -74,10 +79,15 @@ def baseline(runs=2000, years=30, hold=5, trades=500, drift=0.0005, sd=0.01):
             "share_t2_vs_baseline": float((vs_base >= 2).mean())}
 
 
-def rising_bar(runs=4000, ideas=50, trades=250, sd=0.03):
-    """Fifty dead ideas tested; the best t of the fifty, against t >= 2 and against the bar for the 50th idea."""
+def best_of_dead_ideas(runs=4000, ideas=50, trades=250, sd=0.03):
+    """The best t in each of `runs` batches of `ideas` dead ideas."""
     rng = np.random.default_rng(SEED)
-    best = np.array([one_sample_t(rng.normal(0, sd, (ideas, trades))).max() for _ in range(runs)])
+    return np.array([one_sample_t(rng.normal(0, sd, (ideas, trades))).max() for _ in range(runs)])
+
+
+def rising_bar(runs=4000, ideas=50, **kw):
+    """Fifty dead ideas tested; the best t of the fifty, against t >= 2 and against the bar for the 50th idea."""
+    best = best_of_dead_ideas(runs, ideas, **kw)
     b = bar.tradeable_t(ideas)
     return {"runs": runs, "ideas": ideas, "bar": b, "share_best_t2": float((best >= 2).mean()),
             "share_best_bar": float((best >= b).mean()), "median_best_t": float(np.median(best))}

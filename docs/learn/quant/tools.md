@@ -1,158 +1,180 @@
-# Quant notes 1 · The tools behind every verdict
+# Quant notes 1 · Eight ways a backtest lies to you
 
 !!! warning "Mock page"
     A draft for review. Not linked from any review yet.
 
-Every review ends in one word: Tradeable, Marginal, Avoid or Too few trades. Behind the word sit eight tools.
-This page shows each one at work on data where **we set the true answer**, so you can see it get that answer
-right and see what happens without it.
+Meet Dice. Dice is our worst analyst. Dice has never had an idea, never read a chart, and picks every trade at
+random. We have used Dice to build tens of thousands of strategies, and a good number of them look better than
+most strategies you will see sold online.
 
-All the data here is made up on purpose. That is the point: on real prices nobody knows the true edge, so nobody can
-check a tool on them. On simulated prices we do know it. Every number below comes from one short Python file,
-seeded, so anyone who runs it gets the same numbers
-([learn/sims.py](https://github.com/DoubleR2000/cat-reviews/blob/main/learn/sims.py)).
+That is the trouble with backtests. Noise looks like an edge far more often than anyone expects, and every
+mistake in a test tends to make the result look *better*, never worse. Nobody hunts for a bug in a backtest that is
+making them money.
 
-## 1. The t value: is the edge bigger than the noise?
+So this page plays a game that real prices can't play. We build fake markets **where we set the truth**: no edge
+at all, or an edge of exactly the size we chose. Then we let Dice loose, run the same tools we use in every review,
+and see who finds the truth. Everything is made up on purpose, and every number comes from one short, seeded
+Python file, [learn/sims.py](https://github.com/DoubleR2000/cat-reviews/blob/main/learn/sims.py). Run it, and you
+get the same numbers we print. Change one line, and you get your own.
 
-**The question.** A rule's trades averaged +0.5% and the market's +0.2%. Is the gap real, or did the dice fall that
-way? The t value answers by dividing the gap by how much such a gap jumps around from sample to sample.
+## 1. Luck can look like a discovery
 
-!!! quote "The formula"
-    **t = (mean of trades − mean of baseline) ÷ √( s²ₜ / nₜ + s²ᵦ / nᵦ )**
+You test a rule. It beats the market, and its t value is 2.1. The textbooks call that significant.
 
-    *s²* is each group's variance and *n* its count (Welch's t, which does not assume the two spread alike).
-    Big t: the gap is large next to its own wobble.
+Dice built **10,000 strategies with no edge at all**: trades and market drawn from the very same returns.
+**223 of them reached t ≥ 2**, about 1 in 45, just where theory says (1 in 44). The luckiest reached **t = 3.73**,
+the kind of number that gets a paper published.
 
-**Known answer: no edge.** We made 10,000 strategies whose 80 trades and 250 baseline days come from the same
-returns. None has an edge. Still, **2.2%** of them reached t ≥ 2 (theory: 2.3%), and the luckiest reached t = 3.73.
+![The t values of 10,000 strategies with no edge](../../img/learn/dead_strategies.png)
 
-**What it means.** t ≥ 2 on its own lets about one dead idea in forty through. That is fine for one test, and not
-fine when many are tested (section 4).
+!!! quote "What t measures"
+    **t = (average trade − average of the baseline) ÷ √( s²ₜ / nₜ + s²ᵦ / nᵦ )**
 
-*In every review*, beside every verdict.
+    The gap you found, divided by how much such a gap moves around by chance. *s²* is each side's variance, *n*
+    its count (Welch's version, which lets the two sides spread differently).
 
-## 2. Out of sample: judge the rule on years it never saw
+So t ≥ 2 lets about one dead idea in 44 through. For one test, that's fair. Test 44 ideas, though, and you should
+*expect* a winner made of pure noise. Keep that in mind: section 4 comes back to it.
 
-**The question.** If you pick the best of several rules on some years, will it keep working on others?
+**Try it.** Give Dice ten times the data: `t_value(trades=800)`. It's still about 1 in 44. More data makes real
+edges easier to see. It doesn't make luck any rarer.
 
-**Known answer: no edge in any rule.** Each run tests five dead rules on a first stretch of data and keeps the best.
-In that first stretch the chosen rule reaches t ≥ 2 in **11.8%** of runs, five times the honest rate, with a median
-t of 1.12. On the second stretch the same rules clear it **2.4%** of the time, which is just luck again, with a
-median t of −0.01.
+## 2. The rule you picked is the rule that got lucky
 
-**What it means.** Choosing is itself a test. The years used to choose can't also be used to judge. So every
-verdict is judged on years the author didn't use: before their sample, after it, or in markets they didn't show.
+You try five versions of a rule (a different lookback, a filter) and keep the best one. Everyone does this.
 
-*In every review*: "Judged out of the author's sample".
+Dice did the same with five worthless rules, 4,000 times. On the years used to choose, the winner reached t ≥ 2
+in **about 1 in 8** runs, five times the honest rate. That is because choosing *is* testing, and you just ran five
+tests. Then the winner traded years it had never seen. It reached t ≥ 2 in **1 in 41** runs, which is luck again,
+and its typical t was **−0.01**. The edge didn't fade. It was never there.
 
-## 3. The baseline: better than what?
+That's why we never judge an idea on the years its author used to find it. Every verdict comes from years or
+markets the author didn't look at.
 
-**The question.** A rule that buys a rising market makes money. Does the rule add anything?
+**Try it.** `out_of_sample(rules=50)`. Fifty versions to choose from, and the winner looks significant about two
+times in three, before it has traded a single day it didn't choose.
 
-**Known answer: no skill.** A market that drifts up 12.6% a year; 500 five-day trades entered on random days.
-Judged against zero, **67.3%** of runs reach t ≥ 2: random entries look like a strategy. Judged against every
-five-day window of the same market, only **1.4%** do.
+## 3. In a rising market, everything works
 
-!!! quote "The formula"
-    **edge = mean of the rule's trades − mean of every same-length window of the same years**
+A rule that buys stocks makes money. Of course it does: stocks went up.
 
-    Same market, same years, same holding time. The only difference is the rule's choice of days.
+We built a market that rises **12.6%** a year, and Dice picked 500 five-day trades at random. Judged against
+zero, Dice looks gifted: **2 runs in 3** come out "significant". Judged against simply holding that same market
+for any five days of the same years, **1 in 71** does, which is about what luck alone gives.
 
-**What it means.** A rule earns its verdict only for what it adds over simply being in the market for as long.
+!!! quote "The baseline"
+    **edge = average trade − average of every window of the same length, same market, same years**
 
-*In every review*: the baseline is named in the verdict lines.
+    The only thing left to differ is the rule's choice of days.
 
-## 4. The rising bar: the more you test, the higher t must be
+Every review names its baseline before the run. Beating zero proves nothing.
 
-**The question.** Section 1 let one dead idea in forty pass. What happens after fifty?
+**Try it.** `baseline(drift=0)`: a flat market. Now Dice's "gift" against zero vanishes too.
 
-**Known answer: fifty dead ideas.** In **67.8%** of runs the best of the fifty reaches t ≥ 2, with a median best t
-of 2.20. At the bar we set for the fiftieth idea, t ≥ 3.09, the best gets through only **5.0%** of the time, which
-is the 5% the bar is built for.
+## 4. Test enough ideas, and one will look brilliant
 
-!!! quote "The formula"
-    **bar(k) = the t that pure luck exceeds with probability 5% ÷ k, never below 2**
+Back to section 1's 1 in 44. A site like this one tests idea after idea. What happens by the fiftieth?
 
-    *k* counts the ideas the CAT has tested, this one included (Bonferroni's rule). k = 10 gives 2.58, k = 50
-    gives 3.09.
+Dice tested fifty dead ideas at a time, in 4,000 batches. In **2,711 of the 4,000 batches**, about two in three,
+the best of the fifty reached t ≥ 2. A site that published every t ≥ 2 would announce a discovery from noise
+most of the time. At **t ≥ 3.09**, the bar we use for the fiftieth idea, Dice gets through in **200 batches of
+4,000**, exactly the 1 in 20 the bar is built to allow.
 
-**What it means.** A single great t means less on a site that has tested many ideas, so ours rises with every
-review ([How we test, section 7](../../method.md)).
+![The best t among 50 dead ideas, in 4,000 batches](../../img/learn/best_of_fifty.png)
 
-*From I-041 on*: each review states the bar it was judged against.
+!!! quote "The rising bar"
+    **bar = the t that luck beats only 5% ÷ k of the time, and never below 2**
 
-## 5. Power: could the test have said yes?
+    *k* counts the ideas tested so far, this one included (Bonferroni's rule): 2.58 at the tenth, 3.09 at the
+    fiftieth.
 
-**The question.** The bar protects against luck. Does it also shut out real edges?
+So our bar rises with every review ([How we test, section 7](../../method.md)). It makes Tradeable harder to earn
+each time. That is deliberate.
 
-**Known answer: a real edge.** Trades with a true edge of 0.5 pp each and a spread of 3%, 80 of them, judged against
-today's bar of t ≥ 2.64. The real edge clears it in only **13.4%** of runs (the formula gives 12.6%). With 80 trades
-this test reliably sees edges of **1.17 pp** or more; a 0.5 pp edge needs **436** trades.
+## 5. A high bar has a price: it misses small edges
 
-!!! quote "The formula"
-    **smallest edge seen 8 times in 10 = (bar + 0.84) × spread ÷ √trades**
+Section 4 protects you from Dice. It also makes real edges harder to see.
 
-    0.84 is how far above the bar the average t must sit for 80% of tests to clear it.
+This time we planted a **real** edge: 0.50% a trade, 80 trades, each with a spread of 3%. Today's bar is
+t ≥ 2.64. Out of 10,000 tries, the real edge cleared it only **about 1 in 7** times (the formula says 1 in 8). A real
+edge, missed six times in seven. With 80 trades, a test like this reliably sees edges of **1.17%** or more. To see
+the 0.50% edge, it needs **436** trades.
 
-**What it means.** When the claimed edge is smaller than what the test can see, a Marginal or Avoid means "the data
-can't tell", not "no edge". Each review now says which.
+!!! quote "The smallest edge a test can see"
+    **edge seen 8 times in 10 = (bar + 0.84) × spread ÷ √trades**
 
-*From 2026-12-08 on*: a power line in every plan.
+    0.84 is how far the typical t must sit above the bar for 8 tests in 10 to clear it.
 
-## 6. Overlapping trades: count the evidence, not the rows
+So "Avoid" can mean *nothing is there*, or *too little data to tell*. From now on, every review works out which,
+before the run. Our own first attempt got one wrong: we estimated that I-037's test couldn't see the author's
+edge, then measured it properly and found it could, so I-037's Avoid does mean nothing is there. Estimate less;
+measure more.
 
-**The question.** A 20-day hold entered every day gives a trade a day. Is that 2,500 pieces of evidence?
+**Try it.** `power(trades=436)`, and the real edge clears the bar about 8 times in 10.
 
-**Known answer: no edge.** Pure noise; 20-day holds entered every day for ten years. The plain t (section 1) calls
-**65%** of these runs significant, against the honest 4.6% (here: either sign). Neighbouring trades share 19 of
-their 20 days, so they are nearly the same trade counted twenty times. The Newey–West correction brings it down to
-**10.5%**: most of the way, not all of it, with ten years of data.
+## 6. Twenty trades that are really one
 
-!!! quote "The formula"
-    **Newey–West variance = ordinary variance + Σ (1 − j ÷ (L + 1)) × 2 × covariance at lag j,  j = 1 … L**
+A 20-day hold entered every day for ten years gives 2,500 trades. That feels like a mountain of evidence.
 
-    It adds back how much each trade moves with its neighbours, out to *L* = hold − 1 days.
+It isn't. Monday's trade and Tuesday's share 19 of their 20 days. On pure noise, the plain t of section 1 called
+**2 runs in 3** significant, where the honest rate is 1 in 22. The Newey–West correction, which counts how much
+neighbouring trades move together, brings it to **about 1 in 10**. That's far better, though still not perfect on
+ten years of data, and we say so.
 
-**What it means.** When trades overlap, we check the t with the correction too, or keep one trade at a time.
+!!! quote "Newey–West, in words"
+    **corrected variance = plain variance + 2 × Σ (1 − j ÷ (L + 1)) × covariance with the trade j days away,
+    j = 1 … L**
 
-*In I-041*: its 5- and 10-day windows overlap, and the page says so where it compares them.
+    It adds back how much each trade moves with its neighbours, out to *L* = hold − 1 days, the near ones weighted
+    most.
 
-## 7. Worst fills: can slippage eat the edge?
+When trades overlap, we correct for it or keep one trade at a time. I-041's 5- and 10-day windows overlap, and its
+page says so where it compares them.
 
-**The question.** Backtests fill at the close. Real orders fill worse. How much worse can it get?
+**Try it.** `overlap(hold=1)`: no overlap. The plain t is honest again.
 
-**Known answer: a planted edge of 0.70 pp a trade.** Measured at the closes, the trades show **0.62 pp** (the rest is
-noise). Filled instead at the entry bar's high and the exit bar's low, the worst prices the bars allow, the same
-trades lose **0.97 pp** each. The bars here move 1.66% from low to high on an average day, more than the edge.
+## 7. The backtest fills at the close. You won't.
 
-**What it means.** No one gets the worst fill every time, so an edge that survives it can't be lost to slippage.
-One that doesn't survive needs care with orders, and the review says how much slippage it can bear.
+A backtest buys at the close, every time, to the cent. Your broker won't.
 
-*In I-018 and I-041*.
+We planted an edge of **0.70%** a trade in fake daily bars. Measured close to close, the trades show **0.62%**
+(the rest is noise). Then we filled the same trades at the worst prices each bar allowed: bought at the entry day's
+high, sold at the exit day's low. Now each trade **loses 0.97%**. These bars move **1.66%** from low to high on an
+average day, more than twice the edge.
 
-## 8. Where the profit comes from: one lucky trade or many?
+Nobody gets the worst fill every time. But an edge that survives it can't be eaten by slippage, and one that doesn't
+tells you how carefully you must place orders. I-018 and I-041 both run this test.
 
-**The question.** A good average can rest on one trade. Does it?
+**Try it.** A quieter market, `worst_fills(sd=0.005, gap=0.001, wick=0.001)`. The bars now move 0.58% a day,
+and the same edge survives even the worst fills, just: +0.11%. What matters is the edge set against the range.
 
-**Known answer: 79 ordinary trades and one +25% trade.** The lucky trade makes **50%** of the profit. Without it the
-edge falls from **0.61 pp** to **0.30 pp** a trade, and t from 1.59 to 1.30.
+## 8. One trade did all the work
 
-!!! quote "The formula"
-    **share of the best k = sum of the k largest log returns ÷ sum of all log returns**
+An average doesn't tell you who earned it.
 
-    Log returns, so a +25% trade and a −20% trade weigh the same in opposite directions.
+We built 79 ordinary trades and **one lucky +25% trade**. That one trade made **50%** of all the profit. Take it
+out, and the edge halves, from **0.61%** to **0.30%** a trade, and t drops from 1.59 to 1.30. Half the
+"strategy" was one good afternoon.
 
-**What it means.** Each review reports the share of the best 3, 5 and 10 trades, and the verdict with the best 5
-removed. A verdict that rests on a few trades breaks easily.
+!!! quote "Where the profit comes from"
+    **share of the best k trades = sum of their log returns ÷ sum of all log returns**
 
-*In I-041*: the best 3 of 80 trades made 15% of the profit, and it stays Tradeable without its best 5.
+    Log returns, so a +25% trade and the −20% that would undo it carry the same weight.
 
-## And the ninth: two engines
+Every review now reports how much its best 3, 5 and 10 trades made, and its verdict with the best 5 removed.
+I-041's best 3 of 80 made 15% of its profit, and it stays Tradeable without its best 5.
 
-Every review runs in Python and in RealTest, and both must list the same trades. That one isn't statistics. It
-catches mistakes in the code, which no t value can. The RealTest notes show how *(coming)*.
+**Try it.** `concentration(lucky=0.10)`. How big must one trade be before it is half the story?
 
-## What these tools can't do
+## The ninth lie isn't statistical
 
-They measure the past. A rule that passed all eight can still stop working when the market changes or when enough
-people trade it. That is why a Tradeable idea is re-checked on new data every year.
+The most common way a backtest lies is a bug, and no t value can catch it. So every review runs twice, in Python
+and in RealTest, and both must list the same trades, every one. When they disagree, one is wrong, and finding out
+which has never yet been a waste of time. The RealTest notes will show how *(coming)*.
+
+## What this page can't tell you
+
+Dice's markets are tidy: returns drawn from the bell curve, the same from one year to the next. Real markets have
+crashes, regimes and fat tails, so the real numbers are usually worse than these, not better. And all eight tools
+judge the past. A rule that passes every one can still stop working when markets change, or when enough people
+trade it. That is why every Tradeable idea is re-checked on new data each year, on its own page, in public.
