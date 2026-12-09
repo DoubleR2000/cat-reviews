@@ -20,7 +20,9 @@ You test a rule. It beats the market, and its t value is 2.1. The textbooks call
 
 Dice built **10,000 strategies with no edge at all**: trades and market drawn from the very same returns.
 **223 of them reached t ≥ 2**, about 1 in 45, just where theory says (1 in 44). The luckiest reached **t = 3.73**,
-the kind of number that gets a paper published.
+the kind of number that gets a paper published. (We count one side only, t ≥ 2, because a rule claims to make
+money, not to lose it. Counting either side, t ≥ 2 or t ≤ −2, doubles it to 1 in 22. Sections 1 to 5 count one
+side; section 6 says when it counts both.)
 
 ![The t values of 10,000 strategies with no edge](../../img/learn/dead_strategies.png)
 
@@ -88,6 +90,11 @@ most of the time. At **t ≥ 3.09**, the bar we use for the fiftieth idea, Dice 
 So our bar rises with every review ([How we test, section 7](../../method.md)). It makes Tradeable harder to earn
 each time. That is deliberate.
 
+The arithmetic is the easy part; the count is the hard part. The bar is only as honest as the *k* behind it. Ours
+counts every idea the site has tested, related or not, which is stricter than counting only related ones. What no one
+can count are the versions an author tried and threw away before publishing (ten lookbacks × five filters × four
+exits is already 200). That is the other reason we judge on years the author didn't use (section 2).
+
 ## 5. A high bar has a price: it misses small edges
 
 Section 4 protects you from Dice. It also makes real edges harder to see.
@@ -102,6 +109,9 @@ the 0.50% edge, it needs **436** trades.
 
     0.84 is how far the typical t must sit above the bar for 8 tests in 10 to clear it.
 
+    An approximation: it treats the trades as independent and the baseline as known exactly. Overlapping trades
+    (section 6), a small baseline, or fat tails all make the real smallest edge larger than this.
+
 So "Avoid" can mean *nothing is there*, or *too little data to tell*. From now on, every review works out which,
 before the run. Our own first attempt got one wrong: we estimated that I-037's test couldn't see the author's
 edge, then measured it properly and found it could, so I-037's Avoid does mean nothing is there. Estimate less;
@@ -114,16 +124,18 @@ measure more.
 A 20-day hold entered every day for ten years gives 2,500 trades. That feels like a mountain of evidence.
 
 It isn't. Monday's trade and Tuesday's share 19 of their 20 days. On pure noise, the plain t of section 1 called
-**2 runs in 3** significant, where the honest rate is 1 in 22. The Newey–West correction, which counts how much
+**2 runs in 3** significant, where the honest rate is 1 in 22. (Here we count either side, t ≥ 2 or t ≤ −2:
+overlap inflates both, and 1 in 22 is the two-sided rate.) The Newey–West correction, which counts how much
 neighbouring trades move together, brings it to **about 1 in 10**. That's far better, though still not perfect on
 ten years of data, and we say so.
 
-!!! quote "Newey–West, in words"
-    **corrected variance = plain variance + 2 × Σ (1 − j ÷ (L + 1)) × covariance with the trade j days away,
-    j = 1 … L**
+!!! quote "Newey–West: the idea, not the full estimator"
+    **variance of the average trade ≈ [ variance + 2 × Σ (1 − j ÷ (L + 1)) × covariance with the trade j days
+    away ] ÷ n,  j = 1 … L**
 
-    It adds back how much each trade moves with its neighbours, out to *L* = hold − 1 days, the near ones weighted
-    most.
+    It adds back how much each trade moves with its neighbours, out to *L* days, the near ones weighted most, and
+    divides by the *n* trades as the plain version does. *L* = hold − 1 is the natural start for overlapping
+    trades, but dependence can reach further: *L* is fixed before the run, and the result checked at other values.
 
 When trades overlap, we correct for it, keep one trade at a time, or compare with random draws of the same
 overlapping kind. I-041 does the last: its 5- and 10-day windows overlap, so it judges them against 10,000 sets of
@@ -140,8 +152,11 @@ We planted an edge of **0.70%** a trade in fake daily bars. Measured close to cl
 high, sold at the exit day's low. Now each trade **loses 0.97%**. These bars move **1.66%** from low to high on an
 average day, more than twice the edge.
 
-Nobody gets the worst fill every time. But an edge that survives it can't be eaten by slippage, and one that doesn't
-tells you how carefully you must place orders. I-041 runs this test on all 55 of its markets.
+This is a stress test, not a forecast. Nobody gets the worst fill every time, and it says nothing about how likely
+such fills are. Real execution sits between three cases: normal (spread, commission, a little slippage), adverse
+(late fills, worse prices, your own order moving the market) and this extreme one. An edge that survives the extreme
+can't be eaten by slippage; one that doesn't tells you how carefully you must place orders, and how large. I-041 runs
+this test on all 55 of its markets.
 
 **Try it.** A quieter market, `worst_fills(sd=0.005, gap=0.001, wick=0.001)`. The bars now move 0.58% a day,
 and the same edge survives even the worst fills, just: +0.11%. What matters is the edge set against the range.
@@ -157,18 +172,23 @@ out, and the edge halves, from **0.61%** to **0.30%** a trade, and t drops from 
 !!! quote "Where the profit comes from"
     **share of the best k trades = sum of their log returns ÷ sum of all log returns**
 
-    Log returns, so a +25% trade and the −20% that would undo it carry the same weight.
+    Log returns, so a +25% trade and the −20% that would undo it carry the same weight. Strictly this is a share
+    of the summed log return, not of money made. When that sum is near zero the share swings wildly, and when it
+    is zero or negative there is no profit to share: our code refuses to compute it then.
 
-Every review now reports how much its best 3, 5 and 10 trades made, and its verdict with the best 5 removed.
-I-041's best 3 of 80 made 15% of its profit, and it stays Tradeable without its best 5.
+Every review now reports how much its best 3, 5 and 10 trades made, and its verdict with the best 5 removed. That
+is a fragility check, not a test: the best trades are picked after seeing the results, so it is reported, never
+judged. I-041's best 3 of 80 made 15% of its summed log return, and it stays Tradeable without its best 5.
 
 **Try it.** `concentration(lucky=0.10)`. How big must one trade be before it is half the story?
 
 ## The ninth lie isn't statistical
 
 The most common way a backtest lies is a bug, and no t value can catch it. So every review runs twice, in Python
-and in RealTest, and both must list the same trades, every one. When they disagree, one is wrong, and finding out
-which has never yet been a waste of time. The RealTest notes will show how *(coming)*.
+and in RealTest, and both must list the same trades, every one: the same entry and exit dates, and the same return
+for each trade. When they disagree, one is wrong, and finding out which has never yet been a waste of time. That
+checks the trades. It does not by itself check the accounting around them (position sizes, cash, daily equity), and
+a portfolio review has to reconcile those too. The RealTest notes will show how *(coming)*.
 
 ## What this page can't tell you
 
@@ -176,3 +196,12 @@ Dice's markets are tidy: returns drawn from the bell curve, the same from one ye
 crashes, regimes and fat tails, so the real numbers are usually worse than these, not better. And all eight tools
 judge the past. A rule that passes every one can still stop working when markets change, or when enough people
 trade it. That is why every Tradeable idea is re-checked on new data each year, on its own page, in public.
+
+Two big ways a backtest lies are not on this page, because they come from the data and the design, not the
+statistics: using information that wasn't known on the day (look-ahead), and testing only the stocks that survived
+(survivorship). They get a page of their own *(coming)*.
+
+*Updated 2026-12-09, after a review of this page: one-sided and two-sided counts named (sections 1 and 6); the
+Newey–West box and the power formula marked as what they are; what the rising bar counts (section 4); worst fills
+called a stress test; the profit share named as a share of log return; what the two-engine check covers. No number
+changed.*
