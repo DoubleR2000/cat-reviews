@@ -1,0 +1,563 @@
+{
+ "line1": {
+  "line": "Line 1  US, the year's losers - winners (bottom 3 - top 3 of 9 SPDRs)",
+  "verdict": "Marginal",
+  "years": 27,
+  "first": 1999,
+  "last": 2025,
+  "spread": 0.005182802464454656,
+  "t": 1.0699823917430875,
+  "share_positive": 0.5185185185185185
+ },
+ "line2": {
+  "line": "Line 2  Europe, the year's losers - winners (bottom 5 - top 5 STOXX supersectors)",
+  "verdict": "Avoid",
+  "years": 34,
+  "first": 1992,
+  "last": 2025,
+  "spread": -0.0036744987338804586,
+  "t": -1.3159274489353407,
+  "share_positive": 0.4117647058823529
+ },
+ "line3": {
+  "line": "Line 3  cyclical - defensive, US and Europe pooled",
+  "verdict": "Marginal",
+  "years": 27,
+  "first": 1999,
+  "last": 2025,
+  "spread": 0.00545629597395613,
+  "t": 1.7706260490589623,
+  "share_positive": 0.7407407407407407
+ },
+ "reported": {
+  "l3_us": {
+   "label": "US cyclical - defensive",
+   "years": 27,
+   "mean": 0.006303928934248466,
+   "t": 1.587330863725561
+  },
+  "l3_eu": {
+   "label": "Europe cyclical - defensive",
+   "years": 27,
+   "mean": 0.0046086630136637895,
+   "t": 1.3220796022575678
+  },
+  "l2_1999": {
+   "label": "Line 2 from 1999",
+   "years": 27,
+   "mean": -0.0032512291903662015,
+   "t": -1.0078354376405927
+  },
+  "l1_all": {
+   "label": "US losers - winners, 9 to 11 SPDRs",
+   "years": 27,
+   "mean": 0.0068687929637103505,
+   "t": 1.3409735263443499
+  },
+  "turn_US": {
+   "dec": {
+    "label": "US dec part",
+    "years": 27,
+    "mean": 0.0015620965776833916,
+    "t": 0.8795099130320394
+   },
+   "jan": {
+    "label": "US jan part",
+    "years": 27,
+    "mean": 0.002926935598003169,
+    "t": 0.7936622358019454
+   }
+  },
+  "turn_Europe": {
+   "dec": {
+    "label": "Europe dec part",
+    "years": 34,
+    "mean": -0.00278648177962412,
+    "t": -1.6405612882298743
+   },
+   "jan": {
+    "label": "Europe jan part",
+    "years": 34,
+    "mean": -0.00036435557804264166,
+    "t": -0.22464624496367808
+   }
+  },
+  "us_sectors": [
+   {
+    "market": "XLU",
+    "name": "XLU",
+    "years": 27,
+    "first": 1999,
+    "edge": -0.001320749290116868,
+    "t": -0.249547010650811,
+    "up": 0.5925925925925926
+   },
+   {
+    "market": "XLI",
+    "name": "XLI",
+    "years": 27,
+    "first": 1999,
+    "edge": 0.003136740716004882,
+    "t": 0.6388285660713097,
+    "up": 0.5925925925925926
+   },
+   {
+    "market": "XLB",
+    "name": "XLB",
+    "years": 27,
+    "first": 1999,
+    "edge": 0.008192860898789485,
+    "t": 1.6416398523525022,
+    "up": 0.7037037037037037
+   },
+   {
+    "market": "XLC",
+    "name": "XLC",
+    "years": 8,
+    "first": 2018,
+    "edge": 0.003308527127505897,
+    "t": 0.49095188542964385,
+    "up": 0.625
+   },
+   {
+    "market": "XLP",
+    "name": "XLP",
+    "years": 27,
+    "first": 1999,
+    "edge": -0.00557374474851504,
+    "t": -1.4037754500942028,
+    "up": 0.4074074074074074
+   },
+   {
+    "market": "XLK",
+    "name": "XLK",
+    "years": 27,
+    "first": 1999,
+    "edge": 0.004847960620181662,
+    "t": 0.7316696923580076,
+    "up": 0.5925925925925926
+   },
+   {
+    "market": "XLE",
+    "name": "XLE",
+    "years": 27,
+    "first": 1999,
+    "edge": 0.010898410450001235,
+    "t": 1.3305975875098637,
+    "up": 0.7407407407407407
+   },
+   {
+    "market": "XLF",
+    "name": "XLF",
+    "years": 27,
+    "first": 1999,
+    "edge": 0.005987055114354033,
+    "t": 1.0153535240536804,
+    "up": 0.7777777777777778
+   },
+   {
+    "market": "XLV",
+    "name": "XLV",
+    "years": 27,
+    "first": 1999,
+    "edge": 0.005028395637617767,
+    "t": 1.2841509703878657,
+    "up": 0.7037037037037037
+   },
+   {
+    "market": "XLRE",
+    "name": "XLRE",
+    "years": 11,
+    "first": 2015,
+    "edge": 0.0074899560302495805,
+    "t": 1.6217064085570123,
+    "up": 0.7272727272727273
+   },
+   {
+    "market": "XLY",
+    "name": "XLY",
+    "years": 27,
+    "first": 1999,
+    "edge": 0.006244863320222054,
+    "t": 0.8419464429328168,
+    "up": 0.6666666666666666
+   }
+  ],
+  "eu_sectors": [
+   {
+    "market": "SX3R",
+    "name": "Food & beverage",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.007353655908308397,
+    "t": 2.0959239150783247,
+    "up": 0.7352941176470589
+   },
+   {
+    "market": "SX4R",
+    "name": "Chemicals",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.011096539519899345,
+    "t": 1.9987204582818654,
+    "up": 0.6470588235294118
+   },
+   {
+    "market": "SX6R",
+    "name": "Utilities",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.012315334426371423,
+    "t": 2.6193706171198508,
+    "up": 0.7352941176470589
+   },
+   {
+    "market": "SX7R",
+    "name": "Banks",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.012085517663190468,
+    "t": 2.7592685738143325,
+    "up": 0.6764705882352942
+   },
+   {
+    "market": "SX86R",
+    "name": "Real estate",
+    "years": 25,
+    "first": 2001,
+    "edge": 0.013732725189727023,
+    "t": 2.8847106358723127,
+    "up": 0.8
+   },
+   {
+    "market": "SX8R",
+    "name": "Technology",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.013778413921663367,
+    "t": 2.15251529890741,
+    "up": 0.7647058823529411
+   },
+   {
+    "market": "SXAR",
+    "name": "Autos & parts",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.012816581149604548,
+    "t": 1.969613505560851,
+    "up": 0.7058823529411765
+   },
+   {
+    "market": "SXDR",
+    "name": "Health care",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.01017797407070677,
+    "t": 2.963514903091116,
+    "up": 0.7647058823529411
+   },
+   {
+    "market": "SXER",
+    "name": "Energy",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.017030732878676343,
+    "t": 3.303468790548472,
+    "up": 0.8235294117647058
+   },
+   {
+    "market": "SXFR",
+    "name": "Financial services",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.014713301632930286,
+    "t": 3.5550079957286247,
+    "up": 0.8529411764705882
+   },
+   {
+    "market": "SXIR",
+    "name": "Insurance",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.010955023986358272,
+    "t": 2.42267193704827,
+    "up": 0.7352941176470589
+   },
+   {
+    "market": "SXKR",
+    "name": "Telecoms",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.011539017400586014,
+    "t": 2.014219145593765,
+    "up": 0.7352941176470589
+   },
+   {
+    "market": "SXMR",
+    "name": "Media",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.009831446969847247,
+    "t": 2.3048644021570537,
+    "up": 0.7058823529411765
+   },
+   {
+    "market": "SXNR",
+    "name": "Industrial goods",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.014436085121512255,
+    "t": 2.9872210039846743,
+    "up": 0.7647058823529411
+   },
+   {
+    "market": "SXOR",
+    "name": "Construction & materials",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.0147794885634258,
+    "t": 3.4719036028273362,
+    "up": 0.8235294117647058
+   },
+   {
+    "market": "SXPR",
+    "name": "Basic resources",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.024071528708732737,
+    "t": 3.482484046115472,
+    "up": 0.7352941176470589
+   },
+   {
+    "market": "SXQR",
+    "name": "Personal & household",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.006585339236470139,
+    "t": 1.4854443240583737,
+    "up": 0.6470588235294118
+   },
+   {
+    "market": "SXRR",
+    "name": "Retail",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.010375572099558155,
+    "t": 2.5795602582172394,
+    "up": 0.7647058823529411
+   },
+   {
+    "market": "SXTR",
+    "name": "Travel & leisure",
+    "years": 34,
+    "first": 1992,
+    "edge": 0.009718106469311106,
+    "t": 2.4691921341733942,
+    "up": 0.7352941176470589
+   }
+  ],
+  "us_pooled": {
+   "label": "US nine SPDRs, equal weight",
+   "years": 27,
+   "mean": 0.004160199190948801,
+   "t": 0.9098724330293616
+  },
+  "eu_pooled": {
+   "label": "Europe supersectors, equal weight",
+   "years": 34,
+   "mean": 0.012558499216282586,
+   "t": 3.1214579696797733
+  },
+  "sxxr": {
+   "label": "STOXX Europe 600 net return",
+   "years": 34,
+   "mean": 0.01150677977669351,
+   "t": 2.92074433454419
+  },
+  "eu_pooled_1992": {
+   "label": "Europe equal weight 1992-1998",
+   "years": 7,
+   "mean": 0.027576004200311817,
+   "t": 2.9522206434380682
+  },
+  "eu_pooled_1999": {
+   "label": "Europe equal weight 1999-2025",
+   "years": 27,
+   "mean": 0.008665071998200933,
+   "t": 2.0527099126004718
+  },
+  "eu_pooled_2010": {
+   "label": "Europe equal weight 2010-2025",
+   "years": 16,
+   "mean": 0.0040812229154917196,
+   "t": 0.854830726770817
+  },
+  "l2_common": {
+   "label": "Line 2 on the common calendar",
+   "years": 34,
+   "mean": -0.0033777767664885916,
+   "t": -1.1882738713369785
+  },
+  "eu_pooled_common": {
+   "label": "Europe equal weight, common calendar",
+   "years": 34,
+   "mean": 0.012651368755293439,
+   "t": 3.1306283901342344
+  },
+  "funds": [
+   {
+    "fund": "EWU",
+    "index": "UKX",
+    "years": 29,
+    "first": 1997,
+    "edge": 0.013401094143340094,
+    "t": 2.7631981261958574,
+    "index_edge": 0.01518203186600661,
+    "index_t": 3.733015423987141,
+    "gap": -0.001780937722666522,
+    "index_same_dates": 0.010980947454961627,
+    "gap_same_dates": 0.002420146688378462,
+    "gap_same_dates_t": 0.7322782179632416,
+    "return_gap_same_dates": 0.003392562754444753,
+    "return_gap_same_dates_t": 1.0265440834824535,
+    "different_entry": 29
+   },
+   {
+    "fund": "ISF",
+    "index": "UKX",
+    "years": 9,
+    "first": 2017,
+    "edge": 0.011929114900652592,
+    "t": 1.9316552817246986,
+    "index_edge": 0.009881557969996032,
+    "index_t": 2.7643987260715437,
+    "gap": 0.002047556930656561,
+    "index_same_dates": 0.009741176216259285,
+    "gap_same_dates": 0.0021879386843933067,
+    "gap_same_dates_t": 0.7654170734012291,
+    "return_gap_same_dates": 0.003689725510398836,
+    "return_gap_same_dates_t": 1.2922020477908351,
+    "different_entry": 6
+   },
+   {
+    "fund": "EWG",
+    "index": "DAX",
+    "years": 29,
+    "first": 1997,
+    "edge": 0.012346647262019214,
+    "t": 1.8015016385329574,
+    "index_edge": 0.01323953662752169,
+    "index_t": 2.5766967580211393,
+    "gap": -0.000892889365502461,
+    "index_same_dates": 0.01000485972700044,
+    "gap_same_dates": 0.0023417875350187785,
+    "gap_same_dates_t": 0.6747498128442474,
+    "return_gap_same_dates": 0.00231247344936606,
+    "return_gap_same_dates_t": 0.6663073743198324,
+    "different_entry": 25
+   },
+   {
+    "fund": "FEZ",
+    "index": "SX5E",
+    "years": 23,
+    "first": 2003,
+    "edge": 0.003223455324482617,
+    "t": 0.5387915805641283,
+    "index_edge": 0.0073521209880973,
+    "index_t": 1.472387703170335,
+    "gap": -0.00412866566361468,
+    "index_same_dates": 0.005303864206467307,
+    "gap_same_dates": -0.0020804088819846903,
+    "gap_same_dates_t": -0.6637164199277246,
+    "return_gap_same_dates": -0.0008937882228314578,
+    "return_gap_same_dates_t": -0.2849034653594587,
+    "different_entry": 19
+   },
+   {
+    "fund": "EXW1",
+    "index": "SX5E",
+    "years": 17,
+    "first": 2009,
+    "edge": 0.0035274706540754388,
+    "t": 0.546970529277103,
+    "index_edge": 0.0036830595403060866,
+    "index_t": 0.5830840451135937,
+    "gap": -0.00015558888623064618,
+    "index_same_dates": 0.00489455763978163,
+    "gap_same_dates": -0.0013670869857061907,
+    "gap_same_dates_t": -5.890059025763289,
+    "return_gap_same_dates": -5.8291785749793194e-05,
+    "return_gap_same_dates_t": -0.27550071703608664,
+    "different_entry": 4
+   },
+   {
+    "fund": "VGK",
+    "index": "SXXR",
+    "years": 20,
+    "first": 2006,
+    "edge": 0.007110620895118469,
+    "t": 1.3350587567465677,
+    "index_edge": 0.00979039729410689,
+    "index_t": 1.8942667080896363,
+    "gap": -0.0026797763989884196,
+    "index_same_dates": 0.008394707682491991,
+    "gap_same_dates": -0.0012840867873735247,
+    "gap_same_dates_t": -0.4301956924359103,
+    "return_gap_same_dates": -0.0012249037194679401,
+    "return_gap_same_dates_t": -0.4103584399430884,
+    "different_entry": 14
+   },
+   {
+    "fund": "EZU",
+    "index": "SXXR",
+    "years": 25,
+    "first": 2001,
+    "edge": 0.008398081875463044,
+    "t": 1.4473749131746159,
+    "index_edge": 0.011978143633777624,
+    "index_t": 2.7305204013061104,
+    "gap": -0.0035800617583145846,
+    "index_same_dates": 0.010283092658291935,
+    "gap_same_dates": -0.0018850107828288958,
+    "gap_same_dates_t": -0.5083044354421692,
+    "return_gap_same_dates": -0.0013394082688792518,
+    "return_gap_same_dates_t": -0.3611465629854304,
+    "different_entry": 18
+   },
+   {
+    "fund": "EXSA",
+    "index": "SXXR",
+    "years": 17,
+    "first": 2009,
+    "edge": 0.009951474709181432,
+    "t": 1.9364551742078775,
+    "index_edge": 0.005686628820211682,
+    "index_t": 1.2880058770842422,
+    "gap": 0.0042648458889697535,
+    "index_same_dates": 0.00991588246222853,
+    "gap_same_dates": 3.559224695289965e-05,
+    "gap_same_dates_t": 0.08467887017138946,
+    "return_gap_same_dates": 9.311419013651962e-05,
+    "return_gap_same_dates_t": 0.22145826011414094,
+    "different_entry": 11
+   },
+   {
+    "fund": "IMEU",
+    "index": "SXXR",
+    "years": 17,
+    "first": 2009,
+    "edge": 0.009513374810692947,
+    "t": 1.8974545053792362,
+    "index_edge": 0.005686628820211682,
+    "index_t": 1.2880058770842422,
+    "gap": 0.0038267459904812646,
+    "index_same_dates": 0.00991588246222853,
+    "gap_same_dates": -0.000402507651535587,
+    "gap_same_dates_t": -1.4037921877552009,
+    "return_gap_same_dates": -0.00047481712273682715,
+    "return_gap_same_dates_t": -1.6593776087819083,
+    "different_entry": 11
+   }
+  ]
+ }
+}

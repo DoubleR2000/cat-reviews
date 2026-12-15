@@ -1,0 +1,44 @@
+Notes:
+	I-063 Line 1: Hirsch's Santa Claus window on the 13 judged MSCI country indices (local currency, price).
+	Series written by run.py --live: closed days removed (a close equal to the previous close), each from its
+	clean start (gaps of at most 14 days). MSCI prints closes only, so open = high = low = close.
+	Entry: the close of the 6th-last trading day of the year, found from the dates of the next bars
+	(Year[-6] is next year, Year[-5] still this year; a negative offset is allowed for dates, never prices).
+	Exit: the close of the 2nd trading day of January (the bar before it and this bar are January's first two).
+	Fixed $1bn a trade (Turkey's index passed 1 million in 2012: $1m bought 0 units) on a large account, so trades never compete for capital; returns are read from
+	PriceIn / PriceOut. 0.05% a side (0.10% round trip), as the Python run.
+
+Import:
+	DataSource:	CSV
+	DataPath:	?scriptpath?/../../../data/rt/santa_out/rt/
+	CSVFields:	Date, Open, High, Low, Close, Volume
+	IncludeList:	Denmark, Hungary, Indonesia, Malaysia, Morocco, Norway, Pakistan, Philippines, South_Africa, Sri_Lanka, Thailand, Turkey, UAE
+	StartDate:	1996-01-01
+	EndDate:	Latest
+	SaveAs:	santa.rtd
+
+Settings:
+	DataFile:	santa.rtd
+	StartDate:	1997-01-01
+	EndDate:	2026-01-31
+	AccountSize:	1000000000000
+	DateDisplay:	yyyy-MM-dd
+	SaveTradesAs:	?scriptpath?/../../../data/rt/santa_out/rt_trades.csv
+	SaveStatsAs:	?scriptpath?/../../../data/rt/santa_out/rt_stats.csv
+
+Data:
+	sixthLast:	Year[-6] > Year and Year[-5] = Year
+	secondJan:	Year[1] = Year and Year[2] < Year
+
+Template:	sizing
+	QtyType:	Value
+	Quantity:	1000000000
+	Commission:	0.0005 * Shares * FillPrice
+
+Strategy:	I063_santa
+	Using:	sizing
+	Side:	Long
+	EntrySetup:	sixthLast
+	EntryTime:	ThisClose
+	ExitRule:	secondJan
+	ExitTime:	ThisClose
