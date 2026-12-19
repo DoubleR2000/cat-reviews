@@ -16,8 +16,9 @@ from pathlib import Path
 
 import polars as pl
 
-import perf
-import prices
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import perf  # noqa: E402
+import prices  # noqa: E402
 from rules import concentration, forward_table, judge, next_open, trades, worst_fills
 
 HERE = Path(__file__).resolve().parent

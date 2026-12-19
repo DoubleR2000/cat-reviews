@@ -1,6 +1,6 @@
-"""I-041 as a portfolio: the strategy's daily returns and the usual statistics, beside buy-and-hold.
+"""A strategy as a portfolio: its daily returns and the usual statistics, beside buy-and-hold.
 
-Each unit is half the capital (two units = fully invested); cash earns nothing. Units are marked to market
+In strategy_returns (I-041's trade model) each unit is half the capital (two units = fully invested); cash earns nothing. Units are marked to market
 daily at a fixed weight (a daily-rebalanced approximation of holding the shares).
 """
 import numpy as np

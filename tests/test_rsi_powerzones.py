@@ -138,7 +138,7 @@ def test_no_lookahead_trades_before_a_cut_do_not_change_when_later_bars_are_remo
 
 def _load(name):
     spec = importlib.util.spec_from_file_location(
-        f"rsi_powerzones_{name}", Path(__file__).resolve().parents[1] / "replications" / "rsi_powerzones" / f"{name}.py")
+        f"shared_{name}", Path(__file__).resolve().parents[1] / "tools" / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

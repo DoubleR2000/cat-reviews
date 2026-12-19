@@ -15,7 +15,8 @@ import matplotlib
 import numpy as np
 import polars as pl
 
-import perf
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import perf  # noqa: E402
 from rules import with_indicators, next_open, worst_fills
 
 matplotlib.use("Agg")

@@ -1,4 +1,4 @@
-"""Prices for I-041: where a series' clean history starts, and total-return prices with dividends added back.
+"""Prices for every review: where a series' clean history starts, and total-return prices with dividends added back.
 
 Daily bars carry `close` (split-adjusted) and `RealClose` (as traded). Dividends are as-traded amounts, so each
 is divided by the previous as-traded close. The stored files are never changed: adjusting happens here, in the run.
