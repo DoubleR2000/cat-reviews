@@ -173,6 +173,7 @@ BOOK_AND_JUDGED = {
               ["I-037", "windows", "1950-1989 + 2021 -> (judged, short)", "trade_mean"]),
     "I-041": ("replications/rsi_powerzones/numbers.json", ["SPY", "periods", "to 2017", "30/25", "avg_net"],
               ["SPY", "verdict", "trade_mean"]),
+    "I-073": ("replications/double_sevens/page.json", ["to 2007", "trades", "mean"], ["2008 on", "trades", "mean"]),
 }
 
 

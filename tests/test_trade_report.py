@@ -88,3 +88,23 @@ def test_exhibit4_without_an_author_sample_reports_all_trades(tmp_path):
     text = tr.exhibit4(s, tmp_path / "f.png")
     assert text.startswith("The author never saw these markets: the average trade was +2.00% (4 trades)")
     assert "author's sample" not in text
+
+
+def test_double_sevens_lists_signal_days_and_leaves_europe_and_close_fills_out(tmp_path, monkeypatch):
+    study, files, prices = tmp_path / "repl" / "double_sevens", tmp_path / "docs" / "files" / "I-073", tmp_path / "rt" / "d7_rt"
+    for folder in (study, files, prices):
+        folder.mkdir(parents=True)
+    (study / "numbers.json").write_text('{"line_1": {"baseline_mean": 0.003}}')
+    head = "ticker,market,group,fill,entry_signal,entry,exit_signal,exit,bars,ret,net\n"
+    row = "{},m,{},{},2001-01-02,2001-01-03,2001-01-08,2001-01-09,4,0.011,0.01\n".format
+    europe = "Europe and UK (local listings)"
+    (files / "trades.csv").write_text(head + row("SPY", "US broad", "next open") + row("XLK", "US sectors", "next open")
+                                      + row("L100", europe, "next open") + row("SP500", "Before the book", "close"))
+    for ticker in ("SPY", "XLK"):
+        (prices / f"{ticker}.csv").write_text("Date,Open,High,Low,Close,Volume\n2001-01-02,1,1,1,1,1\n")
+    for name, folder in (("REPL", tmp_path / "repl"), ("DOCS", tmp_path / "docs"), ("RT", tmp_path / "rt")):
+        monkeypatch.setattr(tr, name, folder)
+    s = tr._i073()
+    assert s.trades.rows() == [("SPY", date(2001, 1, 2), date(2001, 1, 8), 0.01)]
+    assert sorted(s.pooled[1]["market"]) == ["SPY", "XLK"]
+    assert s.baseline == 0.003

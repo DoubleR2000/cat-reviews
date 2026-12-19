@@ -224,7 +224,20 @@ def _i063():
                  "after 0.10% round trip.", t, closes, w["base"].mean(), None)
 
 
-ADAPTERS = {"I-063": _i063, "I-041": _i041, "I-039": _i039, "I-037": _i037, "I-033": _i033, "I-029": _i029}
+def _i073():
+    n = json.loads((REPL / "double_sevens" / "numbers.json").read_text(encoding="utf-8"))
+    listed = pl.read_csv(DOCS / "files" / "I-073" / "trades.csv", try_parse_dates=True)
+    every = listed.filter(pl.col("fill") == "next open", pl.col("group") != "Europe and UK (local listings)").select(
+        market="ticker", entry="entry_signal", exit="exit_signal", net="net")
+    closes = {k: pl.read_csv(RT / "d7_rt" / f"{k}.csv", try_parse_dates=True).select(date="Date", close="Close")
+              for k in every["market"].unique()}
+    return Study("I-073", "Double 7's", "SPY, every trade since 1993, dividends in, filled at the open after each signal, "
+                 "after 0.05% a side. Days are counted from the signal's close. Exhibit 3 pools all 71 US funds.",
+                 every.filter(pl.col("market") == "SPY"), closes, n["line_1"]["baseline_mean"],
+                 (date(1993, 1, 29), date(2007, 12, 31)), pooled=("all 71 US funds", every, closes))
+
+
+ADAPTERS = {"I-073": _i073, "I-063": _i063, "I-041": _i041, "I-039": _i039, "I-037": _i037, "I-033": _i033, "I-029": _i029}
 
 
 def load(idea) -> Study:
