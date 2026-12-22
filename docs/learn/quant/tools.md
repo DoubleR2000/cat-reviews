@@ -93,7 +93,7 @@ each time. That is deliberate.
 The arithmetic is the easy part; the count is the hard part. The bar is only as honest as the *k* behind it. Ours
 counts every idea the site has tested, related or not, which is stricter than counting only related ones. What no one
 can count are the versions an author tried and threw away before publishing (ten lookbacks × five filters × four
-exits is already 200). That is the other reason we judge on years the author didn't use (section 2).
+exits is already 200). That is the other reason we judge on data the author didn't use (section 2).
 
 ## 5. A high bar has a price: it misses small edges
 

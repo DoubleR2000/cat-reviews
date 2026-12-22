@@ -37,7 +37,7 @@ HERO = """<div class="hero">
 <div class="hero-text">
 <div class="kicker">Published trading ideas, tested in the open</div>
 <h1>Most published trading edges don't survive.<br><em>We check which ones do.</em></h1>
-<p class="lede">Every idea from a book or paper is judged on years its author never saw, after costs, against pass
+<p class="lede">Every idea from a book or paper is judged on data its author never used, after costs, against pass
 marks written down before the run. Two engines, Python and RealTest, must agree trade by trade. The code is
 <a href="https://github.com/DoubleR2000/cat-reviews">on GitHub</a>. <a href="method/">How we test</a>, and
 <a href="science/">the scientific method</a> behind it.</p>

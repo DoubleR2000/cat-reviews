@@ -37,7 +37,7 @@ The bottom half is where every idea is judged, and everything there is public:
 
 | Verdict | What it means for you |
 |---|---|
-| <span class="verdict tradeable">Tradeable</span> | It beat the honest alternative, on years its author didn't show, after costs, by enough to trust. Worth implementing. |
+| <span class="verdict tradeable">Tradeable</span> | It beat the honest alternative, on data its author never used, after costs, by enough to trust. Worth implementing. |
 | <span class="verdict marginal">Marginal</span> | A little better than doing nothing special, but small or not significant. It won't hurt you; it probably won't pay for your time either. |
 | <span class="verdict avoid">Avoid</span> | No better than the alternative, or worse. Trading it will cost you. |
 | <span class="verdict few">No verdict</span> | Too few trades to say anything. Not a verdict, and not forced into one. |

@@ -16,7 +16,7 @@ verdicts from CAT, the Chronos Alpha Tester:
 
 1. **The verdict lines come first.** Before a backtest runs, the numbers that make it Tradeable, Marginal or Avoid are
    written down and committed (`PLAN.md` in the study's folder). The git history shows they came before the result.
-2. **Out of the author's sample.** The claim is judged on years the author did not test.
+2. **Out of the author's sample.** The claim is judged on data the author never used: other years, or other markets.
 3. **After costs**, against a stated baseline (an ordinary day, month or window of the same market).
 4. **Two engines.** Every test runs in Python and in RealTest, and the two must agree trade by trade
    (`compare.py` in each study). Disagreements found on the way are written up: they are usually traps.

@@ -34,7 +34,7 @@ What I've cared about the whole time: trend following, ranking models, and what 
 On a desk, the first question about any idea was always "who has tried this, and what happened?" Books and papers
 rarely answer it. They show the years that worked, before costs, in a test nobody else can re-run.
 
-So I re-run them. Each idea is tested on years its author didn't show, after costs, against what you'd have earned
+So I re-run them. Each idea is tested on data its author never used, after costs, against what you'd have earned
 without it. The pass mark is written down before the test runs. Most ideas fail. That's useful too: an Avoid verdict
 saves you from trading it.
 

@@ -43,7 +43,7 @@ didn't measure what you meant to measure.
 | 2. Background | What do we already know? | The idea library: the same trick under another name is caught, and an idea that failed once doesn't come back. |
 | 3. Hypothesis | What exactly is claimed, and why would it work? | The rule written as a formula, in the author's market and on the author's kind of data, with **the why**: one or more reasons it might work. |
 | 4. Prediction | What should we see if it's true? | The **verdict lines**, written down before the run ([how we test](method.md#1-the-verdict-lines-come-before-the-run)). |
-| 5. Experiment | How can it be tested fairly? | Out of the author's years, after costs, against an ordinary day of the same market. |
+| 5. Experiment | How can it be tested fairly? | On data the author never used, after costs, against an ordinary day of the same market. |
 | 6. Analysis | What does the evidence actually say? | The edge over the baseline and its t-statistic, against a bar that rises with every idea tested. |
 | 7. Replication | Does it survive someone else's check? | Two independent engines must agree trade by trade, and the code is public. |
 
