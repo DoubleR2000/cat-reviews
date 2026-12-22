@@ -157,7 +157,7 @@ def test_every_verdict_code_has_a_readers_word():
     assert words == ["Tradeable", "Marginal", "Avoid", "Too few trades", "Verdict pending"]
 
 
-# Each review's average trade in the author's years and in the years it was judged on: the study's own numbers
+# Each review's average trade on the author's data and on the data it was judged on: the study's own numbers
 # (the key path down to the number).
 BOOK_AND_JUDGED = {
     "I-039": ("replications/outside_month/numbers.json", ["windows", "book 1993-2003", "trade_mean"],
@@ -173,8 +173,13 @@ BOOK_AND_JUDGED = {
               ["I-037", "windows", "1950-1989 + 2021 -> (judged, short)", "trade_mean"]),
     "I-041": ("replications/rsi_powerzones/numbers.json", ["SPY", "periods", "to 2017", "30/25", "avg_net"],
               ["SPY", "verdict", "trade_mean"]),
+    "I-063": ("replications/santa_rally/home.json", ["in_book"], ["after"]),
+    "I-065": ("replications/adaptive_allocation/home.json", ["in_book"], ["after"]),  # a portfolio: its average month
     "I-073": ("replications/double_sevens/page.json", ["to 2007", "trades", "mean"], ["2008 on", "trades", "mean"]),
 }
+
+
+NO_VERDICT = ("pending", "not judged")  # only these may be missing from the home page's chart
 
 
 @pytest.mark.parametrize("page", REVIEWS, ids=lambda p: p.stem)
@@ -184,6 +189,9 @@ def test_in_book_and_after_are_the_studys_own_numbers(page):
     meta = build_index.read(page)[0]
     if page.stem not in BOOK_AND_JUDGED:
         assert "in_book" not in meta and "after" not in meta, page.stem
+        assert meta["verdict"] in NO_VERDICT, (
+            f"{page.stem} is judged, so the home page needs its average trade: put in_book and after in its front "
+            "matter and where they come from in BOOK_AND_JUDGED")
         return
     path, book, judged = BOOK_AND_JUDGED[page.stem]
     numbers = json.loads((ROOT / path).read_text(encoding="utf-8"))
@@ -226,6 +234,27 @@ def test_dashboard_chart_and_table_show_book_and_after_only_where_known():
     assert "+2.45%" in row("I-1") and "−0.00%" in row("I-1")
     assert row("I-2").count("—") == 2
     assert "[Trades](trades/I-1.md)" in row("I-1") and "Trades" not in row("I-2")
+
+
+def test_chart_note_counts_the_reviews_that_did_worse_when_judged():
+    with_figures = lambda i, book, judged: _m(i) | {"in_book": book, "after": judged}
+    note = lambda *metas: build_index.dashboard(list(metas), {}).split("Dashed line: zero. ", 1)[1].split("</div>", 1)[0]
+    fell, rose = with_figures("I-1", 0.02, 0.01), with_figures("I-2", 0.01, 0.02)
+    assert note(fell, rose, _m("I-3")) == "In 1 of 2 reviews it was smaller on the judged data."
+
+
+@pytest.mark.parametrize("reviews", [1, 8, 12])
+def test_chart_labels_never_touch_each_other_or_the_captions(reviews):
+    import re
+    metas = [_m(f"I-{i}") | {"in_book": 0.0001 * i, "after": -0.03} for i in range(reviews - 1)]  # all at the bottom
+    chart = build_index.slope(metas + [_m("I-99") | {"in_book": 0.03, "after": 0.03}])
+    height = int(re.search(r'viewBox="0 0 430 (\d+)"', chart).group(1))
+    captions = {int(y) for y in re.findall(r'y="(\d+)" class="dim"', chart)}
+    assert len(captions) == 1 and max(captions) < height
+    for side in ("115", "310"):
+        labels = sorted(int(y) for y in re.findall(rf'<text x="{side}" y="(\d+)"', chart))
+        assert len(labels) == reviews
+        assert all(b - a >= 18 for a, b in zip(labels, labels[1:] + sorted(captions))), (labels, captions)
 
 
 def test_dashboard_points_to_the_newest_trade_page():

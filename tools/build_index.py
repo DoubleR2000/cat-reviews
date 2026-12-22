@@ -142,23 +142,29 @@ def _spread(ys, gap=19):
     return out
 
 
+def _with_figures(metas):
+    """The reviews that carry both average trades: the chart draws these and no others."""
+    return [m for m in metas if "in_book" in m and "after" in m]
+
+
 def slope(metas) -> str:
-    """The average trade in the author's years against the years each review was judged on, one line a review."""
-    shown = [m for m in metas if "in_book" in m and "after" in m]
+    """The average trade on the author's data against the data each review was judged on, one line a review."""
+    shown = _with_figures(metas)
     if not shown:
         return ""
     vals = [v for m in shown for v in (m["in_book"], m["after"])] + [0.0]
     lo, hi = min(vals), max(vals)
     y = lambda v: 30 + (hi - v) / ((hi - lo) or 1) * 180
     left, right = 125, 300
-    out = [f'<svg class="slope" viewBox="0 0 430 260" role="img" aria-label="Average trade in the author\'s '
-           f'years and in the years it was judged on">',
+    la, lb = _spread([y(m["in_book"]) for m in shown]), _spread([y(m["after"]) for m in shown])
+    caption = max(252, max(la + lb) + 28)               # below the lowest label, however many reviews there are
+    out = [f'<svg class="slope" viewBox="0 0 430 {caption + 8:.0f}" role="img" aria-label="Average trade on the '
+           f'author\'s data and on data it was judged on">',
            f'<line x1="{left}" y1="20" x2="{left}" y2="220" class="axis"/>',
            f'<line x1="{right}" y1="20" x2="{right}" y2="220" class="axis"/>',
            f'<line x1="{left}" y1="{y(0):.0f}" x2="{right}" y2="{y(0):.0f}" class="zero"/>',
-           f'<text x="{left}" y="252" class="dim" text-anchor="middle">in the author\'s years</text>',
-           f'<text x="{right}" y="252" class="dim" text-anchor="middle">years it was judged on</text>']
-    la, lb = _spread([y(m["in_book"]) for m in shown]), _spread([y(m["after"]) for m in shown])
+           f'<text x="{left}" y="{caption:.0f}" class="dim" text-anchor="middle">on the author\'s data</text>',
+           f'<text x="{right}" y="{caption:.0f}" class="dim" text-anchor="middle">on data it was judged on</text>']
     for m, ta, tb in zip(shown, la, lb):
         c, a, b = COLOUR[m["verdict"]], y(m["in_book"]), y(m["after"])
         out += [f'<line x1="{left}" y1="{a:.0f}" x2="{right}" y2="{b:.0f}" stroke="{c}" stroke-width="2.2"/>',
@@ -169,7 +175,7 @@ def slope(metas) -> str:
 
 def dashboard(metas, trades: dict, teaser: str = "") -> str:
     """The front page from the live reviews: headline, tiles, the next review's teaser, verdict counts, the
-    in-book-vs-after chart, the review table and a link to the newest trade page.
+    book-against-judged chart, the review table and a link to the newest trade page.
     `trades`: review id -> trades on its live trade page."""
     sys.path.insert(0, str(Path(__file__).parent))
     from bar import tradeable_t
@@ -182,10 +188,12 @@ def dashboard(metas, trades: dict, teaser: str = "") -> str:
     shown = [v for v in VERDICTS if count[v] or v != "too few trades"]
     bar = "".join(f'<div style="flex:{count[v]};background:{COLOUR[v]}"></div>' for v in shown if count[v])
     legend = "".join(f'<div>{badge(v)} <span class="mono">{count[v]}</span></div>' for v in shown)
-    chart = slope(metas)
-    panels = (f'<div class="panels">\n<div class="card">\n<div class="lab">The average trade: in the author\'s years, '
-              f'and in the years it was judged on</div>\n{chart}\n<div class="note">Average trade after costs; dashed line: zero. The edge a book '
-              f'shows is usually the edge of the years it was found on.</div>\n</div>\n'
+    drawn = _with_figures(metas)
+    smaller = sum(m["after"] < m["in_book"] for m in drawn)
+    panels = (f'<div class="panels">\n<div class="card">\n<div class="lab">The average trade: on the author\'s data, '
+              f'and on data it was judged on</div>\n{slope(metas)}\n<div class="note">Average trade after costs; for a '
+              f'portfolio, the average month. Dashed line: zero. In {smaller} of {len(drawn)} reviews it was smaller '
+              f'on the judged data.</div>\n</div>\n'
               f'<div class="card">\n<div class="lab">Verdicts so far</div>\n<div class="vbar">{bar}</div>\n'
               f'<div class="legend">{legend}</div>\n</div>\n</div>')
     out = [HERO, f'<div class="tiles">{tiles}</div>', "", teaser, panels, "", review_table(metas, trades), ""]
@@ -204,15 +212,15 @@ def dashboard(metas, trades: dict, teaser: str = "") -> str:
 
 
 def review_table(metas, trades) -> str:
-    """The review table, newest first, with each review's average trade in the author's years and after."""
-    lines = ["| Verdict | Idea | Source | Book | After | Trades |", "|---|---|---|--:|--:|---|"]
+    """The review table, newest first, with each review's average trade on the author's data and as judged."""
+    lines = ["| Verdict | Idea | Source | Book | Judged | Trades |", "|---|---|---|--:|--:|---|"]
     for m in newest_first(metas):
-        book, after = (pct(m[k]) if k in m else "—" for k in ("in_book", "after"))
+        book, judged = (pct(m[k]) if k in m else "—" for k in ("in_book", "after"))
         link = f"[Trades](trades/{m['id']}.md)" if m["id"] in trades else ""
         lines.append(f'| {badge(m["verdict"])} | [{m["id"]} {m["title"]}](reviews/{m["id"]}.md) | {m["source"]} '
-                     f'| {book} | {after} | {link} |')
-    return "\n".join(lines) + "\n\n*Book* and *After*: the average trade after costs in the author's years, and in " \
-                              "the years the review was judged on.\n"
+                     f'| {book} | {judged} | {link} |')
+    return "\n".join(lines) + "\n\n*Book* and *Judged*: the average trade after costs (for a portfolio, the average " \
+                              "month) on the author's data, and on the data the review was judged on.\n"
 
 
 def read_next(meta, metas, n=2):
