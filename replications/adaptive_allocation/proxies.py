@@ -8,7 +8,7 @@ in INDEX_STORE; everything else reads the copy.
 
 The book (ch. 30) extends each fund before its launch "using the underlying total return indices, or passive
 mutual fund proxies"; it names none. Ours:
-- passive (or index-family) mutual funds, daily adjusted closes from Yahoo Finance, fetched once on 2026-12-10
+- mutual funds (CSRSX is actively managed), daily adjusted closes from Yahoo Finance, fetched once on 2026-12-10
   (raw answers kept beside the copy);
 - for commodities and gold, the Bloomberg total-return indices. Gold futures already price in the interest
   rate, so the gold index with its T-bill collateral tracks spot gold: 0.48% a year above GLD, about GLD's fee;
