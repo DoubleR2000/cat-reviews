@@ -18,7 +18,7 @@ import polars as pl
 from rules import hirsch_windows
 from run import COST_INDEX, DATA, FIRST_YEAR_INDICES, LAST_YEAR, MSCI, index_series, index_windows
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "rsi_powerzones"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import perf  # noqa: E402
 
 CUTS = ("2005-06-30", "2015-06-30", "2020-06-30")

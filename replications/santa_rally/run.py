@@ -18,7 +18,7 @@ import polars as pl
 from rules import CLEAR_DAYS, WINDOW_BARS, delivery_month, drop_closed_days, hirsch_windows, per_calendar_day, yearly_edges
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "rsi_powerzones"))
+sys.path.insert(0, str(HERE.parents[1] / "tools"))
 import prices  # noqa: E402  (shared helper, not copied)
 
 DATA = HERE.parents[1] / "data" / "rt" / "santa_2026-12-08"
