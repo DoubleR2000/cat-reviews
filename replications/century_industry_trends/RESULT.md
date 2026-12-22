@@ -57,8 +57,9 @@ the same dates as the paper (values −11.8% vs −12.0%, and +4.4% vs +5.4%).
 ## Second implementation: RealTest on the same data (2026-12-05)
 
 **Verdict: AGREES.** RealTest 2.0.32 ran the same rules on the same French data, independently of our code. To compare
-like for like, both runs were made **without** the 200% cap (RealTest can't sum positions across industries on the
-same bar). Script `rt/century.rts`; data from `rt_export.py --live`; comparison from `compare.py`.
+like for like, both runs were made **without** the 200% cap, which our RealTest script does not apply. (*Corrected 22 December
+2026: this first said RealTest can't sum positions across industries on the same bar; it can. RealTest's author
+showed the way, and it held in a test on ten ETFs. We have not run it on this data.*) Script `rt/century.rts`; data from `rt_export.py --live`; comparison from `compare.py`.
 
 | Layer | Result |
 |---|---|

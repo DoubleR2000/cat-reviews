@@ -2,7 +2,7 @@
 
    The book's portfolio (Butler, Philbrick & Gordillo 2016, Fig 35.7) is: at each month's last close, keep the top
    five of ten funds by six-month return and weight them for the lowest expected swings (long-only minimum
-   variance, 60-day covariance). RealTest cannot solve that optimisation itself; this library does, for any list
+   variance, 60-day covariance). This library solves that exactly, for any list
    of funds and any of the settings below, and hands the answers back to the script.
 
    SCRIPT SIDE (see aaa.rts beside this file)
