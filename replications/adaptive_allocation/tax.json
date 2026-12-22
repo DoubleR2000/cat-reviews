@@ -1,0 +1,50 @@
+{
+ "the book's portfolio (35.7)": {
+  "book": {
+   "before_tax_a_year": 0.11869467988227256,
+   "after_tax_a_year": 0.078641092462304,
+   "drag_a_year": 0.04005358741996856,
+   "short_term_share": 0.9286539394369833,
+   "tax_paid": 0.4098101610253818
+  },
+  "after": {
+   "before_tax_a_year": 0.06713492401329346,
+   "after_tax_a_year": 0.0430494605051015,
+   "drag_a_year": 0.024085463508191962,
+   "short_term_share": 1.0,
+   "tax_paid": 0.398110321051796
+  }
+ },
+ "ten funds equally, monthly": {
+  "book": {
+   "before_tax_a_year": 0.04049167707567558,
+   "after_tax_a_year": 0.03652620823228636,
+   "drag_a_year": 0.003965468843389219,
+   "short_term_share": 0.11906087759637354,
+   "tax_paid": 0.03083050021247705
+  },
+  "after": {
+   "before_tax_a_year": 0.06196626306800912,
+   "after_tax_a_year": 0.05468312535362729,
+   "drag_a_year": 0.0072831377143818266,
+   "short_term_share": 0.006521071199654649,
+   "tax_paid": 0.12459911724439178
+  }
+ },
+ "ten funds equally, yearly": {
+  "book": {
+   "before_tax_a_year": 0.03915534249025154,
+   "after_tax_a_year": 0.03810641976281581,
+   "drag_a_year": 0.0010489227274357305,
+   "short_term_share": 0.0,
+   "tax_paid": 0.007759659626603872
+  },
+  "after": {
+   "before_tax_a_year": 0.06095672051247636,
+   "after_tax_a_year": 0.05819971539528779,
+   "drag_a_year": 0.0027570051171885712,
+   "short_term_share": 0.0,
+   "tax_paid": 0.04942414583023923
+  }
+ }
+}

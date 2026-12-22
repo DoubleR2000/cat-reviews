@@ -1,0 +1,36 @@
+ticker,isin,currency,group,market
+VTI,US9229087690,USD,Stocks,U.S. Stocks
+VGK,US9220428745,USD,Stocks,European Stocks
+EWJ,US46434G8226,USD,Stocks,Japanese Stocks
+EEM,US4642872349,USD,Stocks,Emerging Markets Stocks
+IEF,US4642874402,USD,Bonds,U.S. Intermediate-Term Treasuries
+TLT,US4642874329,USD,Bonds,U.S. Long-Term Treasuries
+ICF,US4642875649,USD,Real Estate,U.S. REITs
+RWX,US78463X8636,USD,Real Estate,International REITs
+DBC,US46138B1035,USD,Commodities and Precious Metals,Commodities
+GLD,US78463V1070,USD,Commodities and Precious Metals,Gold
+SPY,US78462F1030,USD,US stocks,S&P 500
+IWM,US4642876555,USD,US stocks,Russell 2000
+QQQ,US46090E1038,USD,US stocks,Nasdaq-100
+EFA,US4642874659,USD,Foreign stocks,EAFE
+EWU,US46435G3341,USD,Foreign stocks,United Kingdom
+EWG,US4642868065,USD,Foreign stocks,Germany
+EWC,US4642865095,USD,Foreign stocks,Canada
+EWA,US4642861037,USD,Foreign stocks,Australia
+EWH,US4642868719,USD,Foreign stocks,Hong Kong
+EWZ,US4642864007,USD,Foreign stocks,Brazil
+EPP,US4642866655,USD,Foreign stocks,Pacific ex Japan
+AGG,US4642872265,USD,Bonds,US aggregate bonds
+LQD,US4642872422,USD,Bonds,US corporate bonds
+SHY,US4642874576,USD,Bonds,1-3 year Treasuries
+TIP,US4642871762,USD,Bonds,Inflation-linked Treasuries
+VNQ,US9229085538,USD,Real Estate,US REITs (Vanguard)
+IYR,US4642877397,USD,Real Estate,US real estate (iShares)
+GSG,US46428R1077,USD,Commodities and Precious Metals,S&P GSCI
+SLV,US46428Q1094,USD,Commodities and Precious Metals,Silver
+XLE,US81369Y5069,USD,US sectors,Energy
+XLF,US81369Y6059,USD,US sectors,Financials
+XLK,US81369Y8030,USD,US sectors,Technology
+XLV,US81369Y2090,USD,US sectors,Health care
+XLU,US81369Y8865,USD,US sectors,Utilities
+XLP,US81369Y3080,USD,US sectors,Consumer staples

@@ -1,0 +1,11 @@
+ticker,isin,currency,group,market
+VTI,US9229087690,USD,Stocks,U.S. Stocks
+VGK,US9220428745,USD,Stocks,European Stocks
+EWJ,US46434G8226,USD,Stocks,Japanese Stocks
+EEM,US4642872349,USD,Stocks,Emerging Markets Stocks
+IEF,US4642874402,USD,Bonds,U.S. Intermediate-Term Treasuries
+TLT,US4642874329,USD,Bonds,U.S. Long-Term Treasuries
+ICF,US4642875649,USD,Real Estate,U.S. REITs
+RWX,US78463X8636,USD,Real Estate,International REITs
+DBC,US46138B1035,USD,Commodities and Precious Metals,Commodities
+GLD,US78463V1070,USD,Commodities and Precious Metals,Gold

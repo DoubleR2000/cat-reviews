@@ -1,0 +1,99 @@
+"""I-065: how far the judged gap can be trusted. Looked at after the run, reported only; no verdict rests on it.
+
+    C:\\Python311\\python.exe scrutiny.py          # prints the results, writes nothing
+    C:\\Python311\\python.exe scrutiny.py --live   # also writes scrutiny.json
+
+Pays the bill rate on the baseline's idle money, measures the scale on monthly instead of daily swings, sets the
+best months beside equal weight's, and asks which differences are larger than luck: before against after 2014, and
+one step of the ladder against another.
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "tools"))
+import bar  # noqa: E402
+import proxies  # noqa: E402
+import run  # noqa: E402
+from data import wide  # noqa: E402
+
+TEST_NUMBER = 16                           # PLAN.md: the 16th test on the site
+SEED, DRAWS = 2026, 10_000
+STEPS = {"top five equal against all ten equal": ("35.5 top 5, equal", "35.2 equal weight"),
+         "all ten risk-sized against all ten equal": ("35.3 each fund 1% a day", "35.2 equal weight"),
+         "all ten minimum variance against all ten equal": ("35.4 minimum variance", "35.2 equal weight"),
+         "top five risk-sized against top five equal": ("35.6 top 5, 1% a day each", "35.5 top 5, equal"),
+         "top five minimum variance against top five equal": ("35.7 top 5, minimum variance", "35.5 top 5, equal")}
+
+
+def sharpe(months):
+    return months.mean(axis=-1) / months.std(axis=-1, ddof=1) * np.sqrt(12)
+
+
+def sharpe_over_bills(daily, bills, period):
+    return float(sharpe(run.month_returns(daily, period) - run.month_returns(bills, period)))
+
+
+def share_of_log_growth(daily, period, best):
+    """The share of the period's log growth made in its `best` best months."""
+    logs = np.sort(np.log1p(run.month_returns(daily, period)))[::-1]
+    return float(logs[:best].sum() / logs.sum())
+
+
+def fall_t(before, after):
+    """t of the drop in the mean monthly gap between two separate stretches (variances not assumed equal)."""
+    se = np.sqrt(before.var(ddof=1) / len(before) + after.var(ddof=1) / len(after))
+    return float((before.mean() - after.mean()) / se)
+
+
+def sharpe_gap(a, b, seed=SEED, draws=DRAWS):
+    """Sharpe of a minus Sharpe of b on the same months, and its standard error from redrawing those months."""
+    picks = np.random.default_rng(seed).integers(0, len(a), size=(draws, len(a)))
+    return {"gap": float(sharpe(a) - sharpe(b)), "se": float((sharpe(a[picks]) - sharpe(b[picks])).std(ddof=1))}
+
+
+def scale_checks(aaa, ew, bills):
+    """The judged gap with idle money paid or not, at each way of setting the scale."""
+    book_a, book_e = (run.month_returns(x, run.BOOK) for x in (aaa, ew))
+    realised = run.stats(aaa, run.JUDGED)["vol"] / run.stats(ew, run.JUDGED)["vol"]
+    ratios = {"judged (daily swings, 2007-14)": run.RATIO,
+              "monthly swings, 2007-14": float(book_a.std(ddof=1) / book_e.std(ddof=1)),
+              "daily swings, after 2014": realised}
+    return {name: {"ratio": ratio, "idle earns nothing": run.edge(aaa, ew, run.JUDGED, ratio),
+                   "idle earns bills": run.edge(aaa, ew, run.JUDGED, ratio, bills)} for name, ratio in ratios.items()}
+
+
+def main(live):
+    closes = wide(pl.read_csv(HERE / "markets.csv"))
+    aaa, targets = run.strategy(closes)
+    ew = run.equal_weight(closes)
+    bills = pl.DataFrame({"date": closes["date"], "ret": proxies.bill_rate(closes["date"])})
+    judged = run.edge(aaa, ew, run.JUDGED)
+    months = {name: run.month_returns(run.strategy(closes, top_n, weigher)[0], run.JUDGED)
+              for name, (top_n, weigher) in run.LADDER.items()}
+    funds_held = [sum(w > 0.02 for w in t.values()) for d, t in targets.items()
+                  if run.JUDGED[0] <= d < run.JUDGED[1]]
+    gaps = [run.month_returns(aaa, p) - run.RATIO * run.month_returns(ew, p) for p in (run.BOOK, run.JUDGED)]
+    n = {"bills_a_year": float(run.month_returns(bills, run.JUDGED).mean() * 12),
+         "scale": scale_checks(aaa, ew, bills),
+         "sharpe_over_bills": {"aaa": sharpe_over_bills(aaa, bills, run.JUDGED),
+                               "ew": sharpe_over_bills(ew, bills, run.JUDGED)},
+         "share_of_log_growth": {name: {str(k): share_of_log_growth(d, run.JUDGED, k) for k in (3, 5, 10)}
+                                 for name, d in (("aaa", aaa), ("ew", ew))},
+         "fall_t": fall_t(*gaps),
+         "detectable_gap_month_at_spread_after_2014": bar.detectable_edge(
+             judged["sd_month"] / np.sqrt(judged["months"]), TEST_NUMBER),
+         "months_holding_two_or_fewer": sum(h <= 2 for h in funds_held),
+         "steps": {name: sharpe_gap(months[a], months[b]) for name, (a, b) in STEPS.items()}}
+    print(json.dumps(n, indent=1))
+    if live:
+        (HERE / "scrutiny.json").write_text(json.dumps(n, indent=1), encoding="utf-8")
+        print(f"Wrote {HERE / 'scrutiny.json'}")
+
+
+if __name__ == "__main__":
+    main("--live" in sys.argv[1:])

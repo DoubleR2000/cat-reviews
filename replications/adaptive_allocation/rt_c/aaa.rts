@@ -1,0 +1,78 @@
+Notes:
+	Adaptive Asset Allocation (Butler, Philbrick & Gordillo 2016, Fig 35.7) run by RealTest, with the momentum
+	ranking and the minimum-variance weights computed by the C library rtdll.dll (aaa_rt.c, built by build.cmd).
+	At each month's last close the library ranks the ten funds by 126-day return, keeps the top five and weighs
+	them for the lowest expected swings over 60 days; the script trades those weights at the next close.
+	Change the arguments of DllDataCalc("aaa", ...) to change the rule; aaa_rt.c lists every argument and output.
+	RealTest keeps DllDataCalc results between runs: after rebuilding the library, reload the data file.
+	The price files come from rt_export.py --live (dividends added back); compare_rt.py checks the trades.
+
+Import:
+	DataSource:	CSV
+	DataPath:	?scriptpath?/../../../data/rt/aaa_rt/
+	CSVFields:	Date, Open, High, Low, Close, Volume
+	IncludeList:	VTI, VGK, EWJ, EEM, IEF, TLT, ICF, RWX, DBC, GLD
+	SymInfoFile:	?scriptpath?/../../../data/rt/aaa_rt/symbols.csv
+	StartDate:	2006-12-19
+	EndDate:	Latest
+	SaveAs:	aaa_c.rtd
+
+Settings:
+	DataFile:	aaa_c.rtd
+	StartDate:	2006-12-19
+	EndDate:	2026-12-01
+	AccountSize:	1000000000
+	DateDisplay:	yyyy-MM-dd
+	SaveTradesAs:	?scriptpath?/../../../data/rt/aaa_out/rt_trades.csv
+	SaveStatsAs:	?scriptpath?/../../../data/rt/aaa_out/rt_stats.csv
+	SaveScanAs:	?scriptpath?/../../../data/rt/aaa_out/rt_scan.csv
+
+Data:
+	adj:	Adjusted(C)
+	// Inputs for the library. RealTest keeps an item that is the same for every symbol, or on every date, to
+	// itself: the library never sees it. Adding 0 * C makes each an item of its own for every symbol and bar.
+	slot:	IF(Symbol = $VTI, 1, IF(Symbol = $VGK, 2, IF(Symbol = $EWJ, 3, IF(Symbol = $EEM, 4, IF(Symbol = $IEF, 5, IF(Symbol = $TLT, 6, IF(Symbol = $ICF, 7, IF(Symbol = $RWX, 8, IF(Symbol = $DBC, 9, IF(Symbol = $GLD, 10, 0)))))))))) + 0 * C
+	px_1:	Extern($VTI, adj) + 0 * C
+	px_2:	Extern($VGK, adj) + 0 * C
+	px_3:	Extern($EWJ, adj) + 0 * C
+	px_4:	Extern($EEM, adj) + 0 * C
+	px_5:	Extern($IEF, adj) + 0 * C
+	px_6:	Extern($TLT, adj) + 0 * C
+	px_7:	Extern($ICF, adj) + 0 * C
+	px_8:	Extern($RWX, adj) + 0 * C
+	px_9:	Extern($DBC, adj) + 0 * C
+	px_10:	Extern($GLD, adj) + 0 * C
+	// Outputs the library fills in (leave out any you don't need)
+	aaa_rank:	0 * C
+	aaa_mom:	0 * C
+	aaa_vol:	0 * C
+	aaa_pick:	0 * C
+	aaa_port_vol:	0 * C
+	aaa_invested:	0 * C
+	aaa_held:	0 * C
+	aaa_signal:	0 * C
+	// top_n, mom_days, cov_days, vol_days, mean_age, method (1 min variance), vol_target, every (0 monthly), daily_risk
+	weight:	DllDataCalc("aaa", 5, 126, 60, 0, 0, 1, 0, 0, 0.01)
+	rebalance:	aaa_signal = 1
+
+Strategy:	aaa
+	Side:	Long
+	QtyType:	Percent
+	Quantity:	100 * weight
+	EntrySetup:	rebalance and weight > 0
+	EntryTime:	ThisClose
+	ExitRule:	rebalance
+	ExitTime:	ThisClose
+
+ScanSettings:
+	NumBars:	1
+
+Scan:
+	show_weight:	{#6}	weight
+	show_rank:	{#0}	aaa_rank
+	show_momentum:	{#6}	aaa_mom
+	show_volatility:	{#6}	aaa_vol
+	show_picked:	{#0}	aaa_pick
+	show_portfolio_vol:	{#6}	aaa_port_vol
+	show_invested:	{#6}	aaa_invested
+	show_held:	{#0}	aaa_held

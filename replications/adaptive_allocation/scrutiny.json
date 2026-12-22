@@ -1,0 +1,91 @@
+{
+ "bills_a_year": 0.020968109360173993,
+ "scale": {
+  "judged (daily swings, 2007-14)": {
+   "ratio": 0.6159,
+   "idle earns nothing": {
+    "months": 143,
+    "edge_year": 0.020786240651589363,
+    "t": 1.1351829908259259,
+    "sd_month": 0.01824722589436948
+   },
+   "idle earns bills": {
+    "months": 143,
+    "edge_year": 0.012732389846346535,
+    "t": 0.6942647497648906,
+    "sd_month": 0.01827559751965296
+   }
+  },
+  "monthly swings, 2007-14": {
+   "ratio": 0.7362993061284752,
+   "idle earns nothing": {
+    "months": 143,
+    "edge_year": 0.012922719610123475,
+    "t": 0.7114748057509541,
+    "sd_month": 0.018100108085197523
+   },
+   "idle earns bills": {
+    "months": 143,
+    "edge_year": 0.007393414622671582,
+    "t": 0.4065883165739817,
+    "sd_month": 0.018120782176090505
+   }
+  },
+  "daily swings, after 2014": {
+   "ratio": 0.8551279571056737,
+   "idle earns nothing": {
+    "months": 143,
+    "edge_year": 0.005161781218243389,
+    "t": 0.2758803837114781,
+    "sd_month": 0.018645135522198028
+   },
+   "idle earns bills": {
+    "months": 143,
+    "edge_year": 0.002124088379603339,
+    "t": 0.11345518060185521,
+    "sd_month": 0.018656708424378703
+   }
+  }
+ },
+ "sharpe_over_bills": {
+  "aaa": 0.41767702232079557,
+  "ew": 0.42933532902946575
+ },
+ "share_of_log_growth": {
+  "aaa": {
+   "3": 0.3466685237715261,
+   "5": 0.522139207487797,
+   "10": 0.8945142810422517
+  },
+  "ew": {
+   "3": 0.30795089710335194,
+   "5": 0.4867279597621333,
+   "10": 0.8390912180950769
+  }
+ },
+ "fall_t": 1.4863900528942606,
+ "detectable_gap_month_at_spread_after_2014": 0.005456637808347661,
+ "months_holding_two_or_fewer": 34,
+ "steps": {
+  "top five equal against all ten equal": {
+   "gap": 0.13463829682034467,
+   "se": 0.13227615993862496
+  },
+  "all ten risk-sized against all ten equal": {
+   "gap": -0.08239782758815117,
+   "se": 0.06614632157517837
+  },
+  "all ten minimum variance against all ten equal": {
+   "gap": -0.3416960033739938,
+   "se": 0.19013931782489113
+  },
+  "top five risk-sized against top five equal": {
+   "gap": -0.049860682974498194,
+   "se": 0.06912735819368333
+  },
+  "top five minimum variance against top five equal": {
+   "gap": -0.12936125348146743,
+   "se": 0.14294622609945828
+  }
+ }
+}
