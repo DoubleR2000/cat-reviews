@@ -257,6 +257,20 @@ def test_chart_labels_never_touch_each_other_or_the_captions(reviews):
         assert all(b - a >= 18 for a, b in zip(labels, labels[1:] + sorted(captions))), (labels, captions)
 
 
+def test_crowded_labels_stay_centred_on_their_points():
+    assert build_index._spread([100, 100, 100]) == [81, 100, 119]
+    assert build_index._spread([150, 50, 151]) == [141, 50, 160]  # far apart: untouched; the pair shares the shift
+    assert build_index._spread([30, 30]) == [30, 49]  # never above the chart's top
+
+
+def test_santas_judged_average_is_the_published_trades_own():
+    import csv
+    with open(ROOT / "docs" / "files" / "I-063" / "trades.csv", encoding="utf-8") as f:
+        net = [float(r["return_before_costs"]) - 0.001 for r in csv.DictReader(f) if r["line"] == "equities"]
+    meta = build_index.read(ROOT / "docs" / "reviews" / "I-063.md")[0]
+    assert meta["after"] == pytest.approx(sum(net) / len(net), abs=5e-6)
+
+
 def test_dashboard_points_to_the_newest_trade_page():
     html = _dash()
     strip = html.split('<div class="trade-strip">', 1)[1].split("</div>\n</div>", 1)[0]

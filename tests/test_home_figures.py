@@ -18,9 +18,9 @@ def _closes(first, last, jump_on, jump):
 
 def test_santa_takes_the_cost_off_both_sides_and_only_the_judged_line():
     sp500 = _closes(date(2000, 12, 1), date(2001, 1, 31), date(2001, 1, 1), 0.02)  # one window, +2%
-    trades = pl.DataFrame({"line": ["equities", "equities", "bonds"], "return_before_costs": [0.01, 0.03, 0.90]})
+    trades = pl.DataFrame({"line": ["equities", "equities", "bonds"], "return_before_costs": [0.02, 0.04, 0.90]})
     got = home_figures.santa_figures(sp500, trades)
-    assert (got["in_book"], got["after"]) == (pytest.approx(0.019), pytest.approx(0.019))
+    assert (got["in_book"], got["after"]) == (pytest.approx(0.019), pytest.approx(0.029))
     assert (got["in_book_trades"], got["after_trades"]) == (1, 2)
 
 

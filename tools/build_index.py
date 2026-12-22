@@ -133,12 +133,25 @@ COLOUR = {"Tradeable": "#3ccf9a", "Marginal": "#f0b44c", "Avoid": "#f2848a", "to
           "pending": "#7fb0ef"}
 
 
-def _spread(ys, gap=19):
-    """Label heights for points at heights `ys`: each at its point, pushed apart so no two are closer than `gap`."""
+def _spread(ys, gap=19, top=30):
+    """Label heights for points at heights `ys`: no two closer than `gap`, none above `top`, and a crowded group
+    centred on its points so each label stays as near its own line as it can."""
     order = sorted(range(len(ys)), key=lambda i: ys[i])
-    out = list(ys)
-    for prev, i in zip(order, order[1:]):
-        out[i] = max(out[i], out[prev] + gap)
+    groups = []                                         # [wanted height of the group's first label, labels in it]
+    for i in order:
+        start, size = ys[i], 1
+        while groups and groups[-1][0] + groups[-1][1] * gap > start:
+            above, n = groups.pop()
+            start, size = (above * n + (start - n * gap) * size) / (n + size), n + size
+        groups.append([start, size])
+    out, free = list(ys), top
+    heights = []
+    for start, size in groups:
+        start = max(start, free)
+        heights += [start + k * gap for k in range(size)]
+        free = start + size * gap
+    for i, height in zip(order, heights):
+        out[i] = height
     return out
 
 
