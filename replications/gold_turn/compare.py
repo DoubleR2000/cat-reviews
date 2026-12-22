@@ -12,7 +12,7 @@ from pathlib import Path
 import polars as pl
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "rt" / "gold_turn_out"
-TICK = 0.01                                      # RealTest fills ETFs at prices rounded to the cent
+TICK = 0.01                                      # RealTest's default for fills from April 2001 on
 
 
 def main():

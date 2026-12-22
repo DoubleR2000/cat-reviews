@@ -12,7 +12,7 @@ from pathlib import Path
 import polars as pl
 
 OUT = Path(__file__).resolve().parents[2] / "data" / "rt" / "santa_sectors_out"
-TICK = 0.01                                      # RealTest fills ETFs at prices rounded to the cent
+TICK = 0.01                                      # RealTest's default from April 2001 on (4 decimals before)
 
 
 def main():
