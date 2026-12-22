@@ -5,9 +5,9 @@ verdicts from CAT, the Chronos Alpha Tester:
 
 | Verdict | Meaning |
 |---|---|
-| **Tradeable** | A real edge: worth implementing. |
+| **Tradeable** | A real edge out of sample, large and significant. Whether it is worth trading is on the review's page. |
 | **Marginal** | A small edge at best; harmless, not worth the effort. |
-| **Avoid** | No edge, or a negative one: trading it will hurt you. |
+| **Avoid** | No better than the baseline, or worse. When the test was too small to see the edge, the review says so. |
 | **Too few trades** | Not enough cases to say anything. |
 
 **Website:** https://doubler2000.github.io/cat-reviews/ (one page per idea, with charts).

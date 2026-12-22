@@ -63,6 +63,16 @@ def with_edge(d, w):
             .with_columns(edge=pl.col("ret") - COST_INDEX - pl.col("span") * pl.col("per_day")))
 
 
+def print_decade_table(per):
+    """One line per market, one column per decade. The cells are built in plain Python: building them as text inside
+    polars 1.39.3 crashed in about one run in six."""
+    cells = {(r["market"], r["decade"]): f"{r['edge']:+.1f}/{r['up']:.0f}%" for r in per.iter_rows(named=True)}
+    columns = sorted({decade for _, decade in cells})
+    print(f"  {'market':<14}" + "".join(f"{decade:>10}" for decade in columns))
+    for market in SEEN.values():
+        print(f"  {market:<14}" + "".join(f"{cells.get((market, decade), '-'):>10}" for decade in columns))
+
+
 def decades():
     rows = []
     for code, name in SEEN.items():
@@ -73,13 +83,9 @@ def decades():
     per = (w.group_by("market", "decade").agg(n=pl.len(), ret=pl.col("ret").mean() * 100, edge=pl.col("edge").mean() * 100,
                                               up=(pl.col("ret") > 0).mean() * 100)
            .filter((pl.col("n") >= MIN_PER_DECADE) | (pl.col("decade") == CURRENT_DECADE)))
-    order = list(SEEN.values())
-    table = (per.with_columns(cell=pl.format("{}/{}%", pl.col("edge").round(1), pl.col("up").round(0).cast(pl.Int64)))
-             .pivot(on="decade", index="market", values="cell", sort_columns=True)
-             .with_columns(o=pl.col("market").replace_strict(order, list(range(len(order))))).sort("o").drop("o"))
-    print("\nEDGE over a normal 7-day stretch (pp, after 0.10% cost) / share of up years, by decade (>= 8 windows; "
+    print("\nEDGE over a normal 7-day stretch (%, after 0.10% cost) / share of up years, by decade (>= 8 windows; "
           "the 2020 column is 2020-25 only, 6 windows):")
-    print(table)
+    print_decade_table(per)
     print("\nPooled per decade: mean edge over markets each year, then across years (t across years):")
     for us, label in ((True, "US"), (False, "ex-US")):
         sub = w.filter(pl.col("us") == us)

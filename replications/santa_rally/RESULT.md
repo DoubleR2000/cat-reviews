@@ -1,5 +1,15 @@
 # I-063 Santa Claus rally: every asset class (2026-12-08)
 
+**Limits**
+- **Not independent evidence** (`evidence.py independence`): the 24 seen indices outside the US give +1.43 pp a year
+  (t 4.40) over the same years, correlation 0.81 with the 13 judged ones. Beyond what they share, the 13 add +0.32 pp
+  (t 1.22).
+- **Power** (`evidence.py power`): the bond, commodity and currency lines could detect 0.43, 1.02 and 0.51 pp against
+  the 0.20, 0.50 and 0.20 asked for. Their Avoid means the data can't tell.
+- **The clean-start rule** dropped 17 of the UAE's 21 windows and 12 of Pakistan's 29 (`evidence.py cleaning`). With
+  them back: +1.43 pp, t 4.79.
+- **The tax groups** place each country by its 2025-26 rules for all 29 years.
+
 Verdict lines: `PLAN.md`, timestamped before any judged result (`PLAN.md.ots`, OpenTimestamps).
 Rule (Hirsch, 1972): buy at the close of the 6th-last trading day of the year, sell at the close of the 2nd
 trading day of January. Edge = the window's return after costs minus a normal 7-trading-day return of the same
@@ -24,19 +34,19 @@ Line 1 counts 11 of 13 countries positive; Morocco (−0.9 pp) and UAE (4 years)
 
 **Line 1 under attack** (`reports.py attacks`):
 - **Any one country dropped:** t 4.1–4.8.
-- **Turkey's 1999 window removed** (+15.9% on 4 Jan 2000, during the IMF-deal rally): t 4.3.
+- **Turkey's 1999 window removed** (+29.6%, during the IMF-deal rally): t 4.3.
 - **The same window slid to 228 other points in the year:** none reaches t 4.51; the best is 3.45. The signal peaks
   on Hirsch's days and is gone 4 days either side.
 - **Weak spot, it is fading:** 1997–2010 gives +2.36 pp (t 4.5); 2011–2025 gives +0.72 pp (t 2.3, below the bar).
 
-**Independent check (an agent that did not do the work, 2026-12-08): AGREE.**
+**Independent re-run (2026-12-08): AGREE.**
 - **Own code from the raw files, without our rules:** the same +1.51 pp, t 4.51.
 - **Other reasonable choices all stay Tradeable:**
   - no span scaling: +1.60, t 4.74;
   - median baseline: +1.58, t 4.68;
   - closed-day rule switched off: +1.01, t 4.07;
   - 0.5% cost: +1.11, t 3.32.
-- **Split at 2010:** 2010–2025 gives +0.90 pp, t 2.99. Split at 2011 it is +0.72, t 2.3, so the recent half sits
+- **Split at 2010:** 2010–2025 gives +0.78 pp, t 2.61. Split at 2011 it is +0.72, t 2.3, so the recent half sits
   right at the bar.
 - **Not checked:** whether MSCI's date stamps line up with each market's local close.
 
@@ -63,7 +73,7 @@ The Nasdaq 100 was up in only 1 of the 6 years since 2020.
 - **Germany's** edge fell from +2.8 pp (1997–2008) to +0.2 (2009–2025) after shares lost their 1-year tax
   exemption. Every European index faded after 2010 too, so this does not single out tax.
 - **It is not the turn of every month** (`reports.py month_turns`): the same window at the other eleven month
-  ends averages +0.16 pp (highest t: March, +0.83 pp, t 2.1); December gives +1.42 pp (t 4.45).
+  ends averages +0.16 pp (highest t: March, +0.83 pp, t 2.1; largest edge: October, +0.99 pp, t 1.6); December gives +1.42 pp (t 4.45).
 - **Asset classes:** the risky ones lean up but do not pass, while havens are flat or down:
   - Up: commodities (RBOB +2.5, crude +1.7, silver +1.5, gold +0.9, copper +0.8; natural gas −2.8), the AUD +0.65
     and sterling +0.30.
@@ -98,7 +108,7 @@ everywhere: fund year-end reporting, new-year inflows, holiday trading. None is 
 - Too weak to call.
 
 **Volatility:**
-- **The VIXY/VXX short gains +1.8% over the window** (60% of years, 2011–25), but a short over any normal week of
+- **The VIXY (2011–17) / VXX (2018–25) short gains +1.8% over the window** (60% of years, 2011–25), but a short over any normal week of
   the same span gains more: edge −0.31 pp with no borrow fee, −0.48 at 5% a year.
   - danw's VXX short profits from VXX's steady decay, not from Santa.
 - **VIX and VSTOXX rise over the window:** log +5.2% (t 2.4) and +6.7% (t 3.4).
@@ -126,7 +136,7 @@ everywhere: fund year-end reporting, new-year inflows, holiday trading. None is 
 
 - **Trades:**
   - 340 trades, 245 winners (72%), average +1.84% net, profit factor 3.9.
-  - Best +29.6% (Turkey 1999), worst −12.4% (Morocco 2008).
+  - Best +29.6% (Turkey 1999), worst −12.5% (Morocco 2008).
   - Longest losing run: 5.
 - **Signal or exit:** the window slid to 228 other places in the year never reaches the turn's t (`reports.py
   attacks`).
