@@ -35,10 +35,12 @@ README says which series it needs and where to put them, so you can re-run it on
 
 ## Run a study
 
-Python 3.11 with `polars`, `numpy`, `matplotlib`, `pytest`; RealTest for the `.rts` scripts.
+Python 3.11 with the packages in `requirements.txt`; RealTest for the `.rts` scripts. The tests in `tests/test_site.py` check this
+website, not the studies, and need its builder (`mkdocs-material`), so the command below leaves them out.
 
 ```
-python -m pytest tests -q
+python -m pip install -r requirements.txt
+python -m pytest tests -q --ignore=tests/test_site.py
 cd replications/<study>
 python run.py            # prints the result, writes nothing
 python run.py --live     # also writes the trades and RealTest's CSVs
