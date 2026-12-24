@@ -3,7 +3,36 @@
 Daily bars carry `close` (split-adjusted) and `RealClose` (as traded). Dividends are as-traded amounts, so each
 is divided by the previous as-traded close. The stored files are never changed: adjusting happens here, in the run.
 """
+from pathlib import Path
+
 import polars as pl
+
+# The folders our own scripts and RealTest write to: {folder: (study, the command that fills it)}.
+RUN = "python run.py --live"
+MADE_BY = {"santa_out": ("santa_rally", RUN), "santa_sectors_out": ("santa_sectors", RUN), "gold_turn_out": ("gold_turn", RUN),
+           "outside_month_out": ("outside_month", RUN), "calendar_index_out": ("calendar_index", RUN),
+           "rsi_out": ("rsi_powerzones", RUN), "rsi_2026-12-05/rt": ("rsi_powerzones", RUN),
+           "century_out": ("century_industry_trends", "python rt_export.py --live"),
+           "century_latest_out": ("century_industry_trends", "python rt_export.py --live"),
+           "aaa_out": ("adaptive_allocation", RUN)}
+FROM_REALTEST = ("rt_trades.csv", "trades.csv", "rt_stats.csv", "stats.csv", "scan.csv")
+
+
+def need(path):
+    """The path if it is there; otherwise stop with what is missing and how to get it."""
+    path = Path(path)
+    if path.exists():
+        return path
+    folder = path.parent.name
+    study, command = MADE_BY.get(folder) or MADE_BY.get(f"{path.parent.parent.name}/{folder}") or (None, None)
+    if study and path.name in FROM_REALTEST:
+        how = f"RealTest writes it: see the steps for our own study in replications/{study}/README.md."
+    elif study:
+        how = f"Python writes it: run `{command}` in replications/{study}/."
+    else:
+        how = ("Prices are not included. The study's README.md lists every file it needs.\n"
+               "To run a rule on your own prices, use the your_prices.py in its folder: INSTALL.md says how.")
+    raise SystemExit(f"Missing file: {path.resolve()}\n{how}")
 
 
 def clean_start(daily, max_gap_days=10, min_bars=225):

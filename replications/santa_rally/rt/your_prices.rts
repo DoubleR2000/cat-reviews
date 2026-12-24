@@ -1,0 +1,60 @@
+{ To read prices from Yahoo instead of your own files, delete the two slashes on the next line. }
+//#define	yahoo
+
+Notes:
+	Hirsch's Santa Claus window on your own daily prices.
+	Entry: the close of the 6th-last trading day of the year. Exit: the close of the 2nd trading day of January.
+	Both are found from dates only (a negative offset on Year, Month or Day looks at the calendar, never at a price).
+	The review's sectors: XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY. Its gold miners: GDX, GDXJ.
+	Needs no Python. Import, then Test.
+	1. Your files: put them in data/my_prices, one CSV per market with a header row holding at least Date and Close.
+	   Until then it reads the made-up prices there, to check the script runs. When you add yours, move MADE_UP.csv out, or it is traded too.
+	2. Yahoo: switch it on above and put your symbols in its IncludeList.
+	The account is split evenly between the markets that trade that day. To change it, edit Quantity.
+	The trades are also saved in your_prices_trades.csv beside this script.
+	HolidayList dates the days after your last price: us_auto is New York; for another market give a text file of its holidays.
+	Dates written day first: add the line CSVDateFmt: DMY under DataPath.
+
+Import:
+#ifdef	yahoo
+	DataSource:	Yahoo
+	IncludeList:	SPY
+#else
+	DataSource:	CSV
+	DataPath:	?scriptpath?/../../../data/my_prices/
+#endif
+	StartDate:	1900-01-01
+	EndDate:	Latest
+	SaveAs:	santa_rally_your_prices.rtd
+
+Settings:
+	DataFile:	santa_rally_your_prices.rtd
+	StartDate:	Earliest
+	EndDate:	Latest
+	AccountSize:	100000
+	HolidayList:	us_auto
+	DateDisplay:	yyyy-MM-dd
+	SaveTradesAs:	?scriptpath?/your_prices_trades.csv
+
+Parameters:
+	// cost of each side, in % of the trade
+	costSide:	0.05
+
+Data:
+	markets:	#Count C
+	// the next year must follow with its first two trading days: a year missing from your prices has no window
+	sixthLast:	Year[-5] = Year and Year[-6] = Year + 1 and Year[-7] = Year + 1
+	secondJan:	Year[1] = Year and Year[2] < Year
+
+Template:	sizing
+	QtyType:	Percent
+	Quantity:	100 / markets
+	Commission:	costSide / 100 * Shares * FillPrice
+
+Strategy:	santa_your_prices
+	Using:	sizing
+	Side:	Long
+	EntrySetup:	sixthLast
+	EntryTime:	ThisClose
+	ExitRule:	secondJan
+	ExitTime:	ThisClose

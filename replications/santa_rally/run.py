@@ -1,7 +1,7 @@
 """I-063 Santa Claus rally: the four judged lines of PLAN.md (timestamped before this run).
 
-    C:\\Python311\\python.exe run.py          # prints the verdicts, writes nothing
-    C:\\Python311\\python.exe run.py --live   # also writes numbers.json and every window to data/rt/santa_out/
+    python run.py          # prints the verdicts, writes nothing
+    python run.py --live   # also writes numbers.json and every window to data/rt/santa_out/
 
 Reads only the dated copy data/rt/santa_2026-12-08/ (judged MSCI indices; Barchart futures contracts).
 """
@@ -42,7 +42,7 @@ FUTURES = {
 def load_csv(path):
     if os.environ.get("RESEARCH_TESTS"):
         raise RuntimeError("real data is never read inside the tests")
-    return pl.read_csv(path, try_parse_dates=True, infer_schema_length=10000)
+    return pl.read_csv(prices.need(path), try_parse_dates=True, infer_schema_length=10000)
 
 
 # ---------- equities: MSCI indices ----------
@@ -54,7 +54,7 @@ def index_series(path):
 
 
 def write_rt_series():
-    """RealTest reads the same cleaned series (MSCI prints closes only: open = high = low = close)."""
+    """RealTest reads the same cleaned series (closes only, open = high = low = close: the earlier rows have nothing else)."""
     (OUT / "rt").mkdir(parents=True, exist_ok=True)
     for code, name in MSCI.items():
         d = index_series(DATA / "judged" / f"MSCI_{code}.csv")
@@ -81,6 +81,7 @@ class Root:
 
     def __init__(self, folder):
         self.closes = {}
+        prices.need(folder)
         for f in sorted(folder.glob("*.csv")):
             month = delivery_month(f.name)
             if month is None:

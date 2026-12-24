@@ -1,6 +1,6 @@
 """I-063 Line 1, Python vs RealTest, trade by trade: same entry and exit dates, same price return. Exit 0 = agree.
 
-    C:\\Python311\\python.exe compare.py
+    python compare.py
 
 Reads data/rt/santa_out/windows.csv (run.py --live) and rt_trades.csv (RealTest -import -test rt/santa.rts).
 A "no" prints the unmatched trades and exits 1.
@@ -11,6 +11,9 @@ from pathlib import Path
 
 import polars as pl
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from prices import need  # noqa: E402
+
 OUT = Path(__file__).resolve().parents[2] / "data" / "rt" / "santa_out"
 RETURN_TOLERANCE = 1e-4                          # RealTest prints prices to 4 decimals
 
@@ -18,9 +21,9 @@ RETURN_TOLERANCE = 1e-4                          # RealTest prints prices to 4 d
 def main():
     if os.environ.get("RESEARCH_TESTS"):
         raise RuntimeError("real data is never read inside the tests")
-    py = (pl.read_csv(OUT / "windows.csv", try_parse_dates=True).filter(pl.col("line") == "equities")
+    py = (pl.read_csv(need(OUT / "windows.csv"), try_parse_dates=True).filter(pl.col("line") == "equities")
           .select(symbol=pl.col("market").str.replace_all(" ", "_"), entry="entry", exit="exit", py_ret="ret"))
-    rt = (pl.read_csv(OUT / "rt_trades.csv", try_parse_dates=True)
+    rt = (pl.read_csv(need(OUT / "rt_trades.csv"), try_parse_dates=True)
           .select(symbol="Symbol", entry="DateIn", exit_rt="DateOut", rt_ret=pl.col("PriceOut") / pl.col("PriceIn") - 1))
     both = py.join(rt, on=["symbol", "entry"], how="full", coalesce=True)
     only = both.filter(pl.col("py_ret").is_null() | pl.col("rt_ret").is_null())

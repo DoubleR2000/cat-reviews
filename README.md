@@ -35,6 +35,9 @@ README says which series it needs and where to put them, so you can re-run it on
 
 ## Run a study
 
+**[INSTALL.md](INSTALL.md) sets up Python and RealTest, step by step**, and runs the Santa Claus rally on your own prices.
+To repeat our own test of any study, with the price files its README lists:
+
 Python 3.11 with the packages in `requirements.txt`; RealTest for the `.rts` scripts. The tests in `tests/test_site.py` check this
 website, not the studies, and need its builder (`mkdocs-material`), so the command below leaves them out.
 

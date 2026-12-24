@@ -1,14 +1,19 @@
 """I-063: how much the judged evidence is worth. Reported, not judged; added 22 December 2026. Prints only.
 
-    C:\\Python311\\python.exe evidence.py [power] [independence] [concentration] [splits] [cleaning] [spans]
+    python evidence.py [power] [independence] [concentration] [splits] [ordinary] [cleaning]
+                                             [spans] [sources] [funds]
 
 - power: the smallest edge each judged line could detect, from the three studies' numbers.json (no price data needed).
 - independence: Line 1 against the 24 indices outside the US seen before it, year by year: correlation, and what
   is left of Line 1 once the seen markets' edge is taken out.
 - concentration: the share of the profit (log returns) from the best 3, 5 and 10 trades; the edge without the best 5.
 - splits: the recent years' edge for every start year from 2008 to 2013.
+- ordinary: Line 1 with the ordinary week measured over the 250 sessions before each entry, not over all the years.
 - cleaning: the years the clean-start rule removed, and Line 1 with them put back.
 - spans: how many calendar days the windows cover.
+- sources: each judged file joins two sources (the `source` column); Line 1 on either side of the join, and the
+  same years on the seen markets, whose files don't change source together.
+- funds: Hirsch's window in the US-listed funds of nine judged countries, dividends included.
 """
 import json
 import math
@@ -18,16 +23,22 @@ from statistics import NormalDist
 
 import polars as pl
 
+from mechanisms import etf_frame
 from reports import SEEN, US, series
 from rules import drop_closed_days, hirsch_windows, per_calendar_day, yearly_edges
 from run import (COST_INDEX, DATA, FIRST_YEAR_INDICES, FUTURES, HERE, LAST_YEAR, MSCI, T_ONE_SIDED,
-                 T_TWO_SIDED, index_windows, load_csv, t_stat)
+                 T_TWO_SIDED, index_series, index_windows, load_csv, t_stat)
 
 POWER_Z = NormalDist().inv_cdf(0.80)
 T_GOLD, T_SECTORS = 2.64, 2.71                   # the bars of the gold_turn and santa_sectors plans
 MIN_MARKETS = 5
 TRIMMED = ("UAE", "Pakistan")
 SPLIT_STARTS = range(2008, 2014)
+FADED_FROM = 2011
+YEAR_BEFORE = 250                                # sessions
+LAST_YEAR_BEFORE_JOIN = 2011                     # twelve of the thirteen files change source in July-November 2012
+COUNTRY_FUNDS = {"EWM": "Malaysia", "EZA": "South Africa", "THD": "Thailand", "TUR": "Turkey", "EIDO": "Indonesia",
+                 "EPHE": "Philippines", "EDEN": "Denmark", "ENOR": "Norway", "UAE": "UAE"}
 
 
 def judged_path(code):
@@ -124,6 +135,28 @@ def splits():
         print(f"  {start}-{LAST_YEAR}: {edge_and_t(yearly.filter(pl.col('year') >= start))}")
 
 
+def ordinary_before_entry(daily, windows, sessions=YEAR_BEFORE):
+    """What each window's span of ordinary days earned over the `sessions` sessions that end at its entry, or over all
+    there are when the prices start later than that."""
+    d = daily.sort("date")
+    return [r["span"] * per_calendar_day(d[max(0, r["entry_i"] - sessions):r["entry_i"] + 1])
+            for r in windows.iter_rows(named=True)]
+
+
+def ordinary():
+    parts, short = [], 0
+    for code, name in MSCI.items():
+        w = index_windows(judged_path(code), name)
+        short += (w["entry_i"] < YEAR_BEFORE).sum()
+        before = pl.Series(ordinary_before_entry(index_series(judged_path(code)), w))
+        parts.append(w.with_columns(edge=pl.col("ret") - COST_INDEX - before))
+    yearly = pooled(pl.concat(parts, how="diagonal_relaxed"))
+    print(f"\nWith the ordinary week measured over the {YEAR_BEFORE} sessions before each entry ({short} windows have fewer):")
+    for label, years in (("all years", pl.col("year") > 0), (f"to {FADED_FROM - 1}", pl.col("year") < FADED_FROM),
+                         (f"from {FADED_FROM}", pl.col("year") >= FADED_FROM)):
+        print(f"  {label:<10} {edge_and_t(yearly.filter(years))}")
+
+
 def uncut_windows(code, market):
     """Every window the vendor's file holds, with no clean-start rule."""
     d = drop_closed_days(load_csv(judged_path(code)).select("date", "close").drop_nulls().sort("date"))
@@ -150,7 +183,64 @@ def spans():
           f"{s.is_between(12, 14).mean():.0%} between 12 and 14")
 
 
-CHECKS = {f.__name__: f for f in (power, independence, concentration, splits, cleaning, spans)}
+def tagged_windows():
+    """Line 1's windows, each with the source of its entry row and of its exit row."""
+    tags = pl.concat([load_csv(judged_path(c)).select("date", "source", market=pl.lit(n)) for c, n in MSCI.items()])
+    at = lambda day: tags.rename({"date": day, "source": f"{day}_source"})
+    return judged_windows().join(at("entry"), on=["market", "entry"]).join(at("exit"), on=["market", "exit"])
+
+
+def one_source(tagged):
+    """The windows that start and end in the same source, by source."""
+    whole = tagged.filter(pl.col("entry_source") == pl.col("exit_source"))
+    return {tag: whole.filter(pl.col("entry_source") == tag) for tag in whole["entry_source"].unique().sort()}
+
+
+def sources():
+    print("\nEach judged file joins two sources. Line 1 on windows held wholly in one of them:")
+    for tag, windows in one_source(tagged_windows()).items():
+        yearly = pooled(windows)
+        print(f"  {tag:<5} {windows.height} windows, {yearly['markets'].sum()} in years with {MIN_MARKETS} markets or more: "
+              f"{edge_and_t(yearly)}")
+    print("The same years, whatever the source:")
+    before = pl.col("year") <= LAST_YEAR_BEFORE_JOIN
+    for label, windows in (("13 judged", judged_windows()), ("24 seen, not US", seen_windows())):
+        yearly = pooled(windows)
+        print(f"  {label:<16} to {LAST_YEAR_BEFORE_JOIN}: {edge_and_t(yearly.filter(before))}; "
+              f"after: {edge_and_t(yearly.filter(~before))}")
+
+
+def fund_windows():
+    return pl.concat([with_line1_edge(etf_frame(ticker).select("date", "close"), market)
+                      for ticker, market in COUNTRY_FUNDS.items()], how="diagonal_relaxed")
+
+
+def matched(windows, others):
+    """Both sets cut to the market-years they share."""
+    keys = ["market", "year"]
+    return windows.join(others, on=keys, how="semi"), others.join(windows, on=keys, how="semi")
+
+
+def funds():
+    held, judged = fund_windows(), judged_windows()
+    print("\nThe judged countries' US-listed funds (dollars, dividends in, New York closes, 0.10% round trip):")
+    for ticker, market in COUNTRY_FUNDS.items():
+        f, i = matched(held.filter(pl.col("market") == market), judged)
+        own = held.filter(pl.col("market") == market)
+        index = f"index, same {i.height} years {i['edge'].mean():+.2%}" if i.height else "no index years"
+        print(f"  {ticker:<5} {market:<13} {own['year'].min()}-{own['year'].max()} edge {own['edge'].mean():+.2%}, "
+              f"t {t_stat(own['edge'].to_list()):.2f}; {index}")
+    yearly = pooled(held)
+    edges = yearly["edge"].to_list()
+    se = yearly["edge"].mean() / t_stat(edges)
+    print(f"  pooled, years with {MIN_MARKETS} or more funds: {edge_and_t(yearly)}, {yearly['year'].min()}-"
+          f"{yearly['year'].max()}, positive in {sum(e > 0 for e in edges)}; detects {(T_ONE_SIDED + POWER_Z) * se:.2%}")
+    shared_funds, shared_index = matched(held.filter(pl.col("year") >= yearly["year"].min()), judged)
+    for label, windows in (("funds", shared_funds), ("indices", shared_index)):
+        print(f"  market-years both have, {label}: {windows.height} windows, {edge_and_t(pooled(windows))}")
+
+
+CHECKS = {f.__name__: f for f in (power, independence, concentration, splits, ordinary, cleaning, spans, sources, funds)}
 
 if __name__ == "__main__":
     for check in sys.argv[1:] or CHECKS:

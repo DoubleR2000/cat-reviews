@@ -1,7 +1,7 @@
 """I-064 gold turn: the two judged lines of PLAN.md (timestamped before this run), then what is only reported.
 
-    C:\\Python311\\python.exe run.py          # prints the verdicts, writes nothing
-    C:\\Python311\\python.exe run.py --live   # also writes numbers.json, every window and the RealTest series
+    python run.py          # prints the verdicts, writes nothing
+    python run.py --live   # also writes numbers.json, every window and the RealTest series
 
 Judged data: the dated copy data/rt/gold_turn_2026-12-08/ (PL and PA contracts, GDX and GDXJ with dividends).
 Reported only: GLD, SLV, SPY and GC, SI from the I-063 copy (seen before this test).
@@ -45,7 +45,7 @@ def metal_windows(name, first=None, last=LAST):
 
 
 def etf_frame(ticker):
-    isin = pl.read_csv(DATA / "etf" / "etfs.csv").filter(pl.col("ticker") == ticker)["isin"][0]
+    isin = santa.load_csv(DATA / "etf" / "etfs.csv").filter(pl.col("ticker") == ticker)["isin"][0]
     d = santa.load_csv(DATA / "etf" / f"{ticker}_{isin}.csv").select("date", "open", "high", "low", "close", "RealClose")
     divs = santa.load_csv(DATA / "etf" / "dividends" / f"{isin}.csv").filter(pl.col("type") == "div")
     divs = divs.select(date=pl.col("ex_date").cast(pl.Date), div=pl.col("value").cast(pl.Float64))

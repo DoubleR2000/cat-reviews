@@ -86,8 +86,20 @@ def test_exhibit4_without_an_author_sample_reports_all_trades(tmp_path):
                            "exit": [date(2001, 1, 3)] * 4, "net": [0.02, 0.04, -0.01, 0.03]})
     s = tr.Study("I-000", "t", "t", trades, {}, 0.005, None)
     text = tr.exhibit4(s, tmp_path / "f.png")
-    assert text.startswith("The author never saw these markets: the average trade was +2.00% (4 trades)")
+    assert text.startswith("None of these markets is in the book: the average trade was +2.00% (4 trades)")
     assert "author's sample" not in text
+
+
+@pytest.mark.parametrize("lo, hi, said", [(0.003, 0.02, True), (-0.02, 0.003, True), (0.006, 0.02, False)])
+def test_a_band_that_reaches_the_baseline_is_read_for_the_reader(lo, hi, said):
+    last = {"year": 2025, "mean": (lo + hi) / 2, "lo": lo, "hi": hi}
+    assert ("can't be told from ordinary trades" in tr._baseline_reading(last, 0.005)) == (said and hi > 0.005)
+    assert tr._baseline_reading(last, 0.005).startswith("The baseline is +0.50% a trade.")
+
+
+def test_the_day_by_day_exhibit_says_how_many_trades_are_closed():
+    assert tr._closed_by([7, 7, 7], 7) == "every trade is closed by then"
+    assert tr._closed_by([5] * 9 + [12], 7) == "90% of trades are closed by then"
 
 
 def test_double_sevens_lists_signal_days_and_leaves_europe_and_close_fills_out(tmp_path, monkeypatch):

@@ -1,7 +1,7 @@
 """I-063 sectors: the three judged spread lines of PLAN.md (timestamped before this run), then what is only reported.
 
-    C:\\Python311\\python.exe run.py          # prints the verdicts and tables, writes nothing
-    C:\\Python311\\python.exe run.py --live   # also writes numbers.json, every window and the RealTest series
+    python run.py          # prints the verdicts and tables, writes nothing
+    python run.py --live   # also writes numbers.json, every window and the RealTest series
 
 Judged data: the dated copy data/rt/santa_sectors_2026-12-08/ (nine Select Sector SPDRs with dividends, the 19
 STOXX Europe 600 supersector net-return indices). The European funds and their indices are reported only.
@@ -41,7 +41,7 @@ SECTOR_BAR = tradeable_t(15 + len(US) + len(EU))   # each sector alone, on top o
 
 
 def etf_frame(ticker):
-    isin = pl.read_csv(DATA / "etf" / "etfs.csv").filter(pl.col("ticker") == ticker)["isin"][0]
+    isin = santa.load_csv(DATA / "etf" / "etfs.csv").filter(pl.col("ticker") == ticker)["isin"][0]
     d = santa.load_csv(DATA / "etf" / f"{ticker}_{isin}.csv").select("date", "open", "high", "low", "close", "RealClose")
     divs = santa.load_csv(DATA / "etf" / "dividends" / f"{isin}.csv").filter(pl.col("type") == "div")
     divs = divs.select(date=pl.col("ex_date").cast(pl.Date), div=pl.col("value").cast(pl.Float64))
@@ -83,7 +83,7 @@ def quick(label, s, col="spread"):
 def sector_table(title, w, names):
     print(f" {title} (bar for one sector alone: t >= {SECTOR_BAR:.2f})")
     out = []
-    for m, g in w.group_by("market"):
+    for m, g in sorted(w.group_by("market")):
         e = g["edge"].to_list()
         out.append({"market": m[0], "name": names.get(m[0], m[0]), "years": g.height, "first": g["year"].min(),
                     "edge": sum(e) / len(e), "t": santa.t_stat(e), "up": float((g["ret"] > 0).mean())})

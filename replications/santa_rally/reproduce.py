@@ -1,8 +1,8 @@
 """I-063 step 1: reproduce the sources before judging anything. Prints, writes nothing.
 
-    C:\\Python311\\python.exe reproduce.py
+    python reproduce.py
 
-1. The Almanac's S&P 500 Santa table (Stock Trader's Almanac 2027, p.118), 1969-2025: every year within 0.1 pp.
+1. The Almanac's S&P 500 Santa table (Stock Trader's Almanac 2027, p.118), 1969-2025: every year within 0.1%, rounded as printed.
    The table is read from a local, git-ignored extract (Wiley's copyright; never published).
 2. danw's RealTest table (forum topic 7060): SPY long, open of the first day on or after 24 Dec -> open of the first
    day on or after 5 Jan, 2000-06 -> 2025-11: 25 trades, 64% winners.
@@ -15,6 +15,9 @@ import polars as pl
 
 from rules import dated_windows, hirsch_windows
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from prices import need  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parents[1] / "data" / "rt" / "santa_2026-12-08"
 TOLERANCE_PP = 0.1
@@ -25,17 +28,17 @@ YEARS_HELD = 25.45                              # 2000-06 -> 2025-11, for his no
 def load(path, cols=("date", "open", "high", "low", "close")):
     if os.environ.get("RESEARCH_TESTS"):
         raise RuntimeError("real data is never read inside the tests")
-    return pl.read_csv(path, try_parse_dates=True).select(cols).sort("date")
+    return pl.read_csv(need(path), try_parse_dates=True).select(cols).sort("date")
 
 
 def almanac():
     ours = hirsch_windows(load(DATA / "seen" / "SP500.csv").select("date", "close"))
-    theirs = pl.read_csv(DATA / "sources" / "almanac_santa.csv")
+    theirs = pl.read_csv(need(DATA / "sources" / "almanac_santa.csv"))
     both = theirs.join(ours.select("year", ours_pct=pl.col("ret") * 100), on="year", how="left")
     both = both.with_columns(diff=(pl.col("ours_pct").round(1) - pl.col("rally_pct")).abs())   # the table prints 1 dp
     off = both.filter(pl.col("diff").is_null() | (pl.col("diff") > TOLERANCE_PP + 1e-9))
     print(f"Almanac S&P 500 1969-2025: {both.height} years, ours average {both['ours_pct'].mean():.2f}% "
-          f"vs theirs {both['rally_pct'].mean():.2f}%; largest gap {both['diff'].max():.2f} pp; up in "
+          f"vs theirs {both['rally_pct'].mean():.2f}%; largest gap {both['diff'].max():.2f}%; up in "
           f"{(both['rally_pct'] > 0).sum()} of {both.height} years by their table")
     for r in off.iter_rows(named=True):
         print(f"  OFF {r['year']}: theirs {r['rally_pct']}, ours {r['ours_pct']}")

@@ -1,6 +1,6 @@
 """I-063 reported, not judged: the decade table for the main indices, and attacks on Line 1's verdict. Prints only.
 
-    C:\\Python311\\python.exe reports.py
+    python reports.py
 
 - Decades: Hirsch's window on each of the 29 seen indices, per decade (a decade shown with >= 8 windows): mean
   return, edge over a normal 7-day stretch of the same span (that decade's baseline), share of up years.
@@ -129,7 +129,7 @@ def slide():
 
 
 def attacks():
-    print("\nAttacks on Line 1 (Tradeable needs edge >= +0.50 pp and t >= 2.58):")
+    print("\nAttacks on Line 1 (Tradeable needs edge >= +0.50% and t >= 2.58):")
     n, e, t = line1()
     print(f"  as judged                     {n} yrs  edge {e:+.2%}  t {t:+.2f}")
     for _, name in MSCI.items():
@@ -146,8 +146,10 @@ def attacks():
     others = r.filter(pl.col("k").abs() >= 7)
     print(f"  window slid k bars (k = -120..+120, the {others.height} windows not overlapping the turn):")
     print(f"    turn of year t {zero['t']:+.2f}; windows elsewhere with t >= that: {(others['t'] >= zero['t']).sum()}; "
-          f"with t >= 2.58: {(others['t'] >= 2.58).sum()}; largest elsewhere t {others['t'].max():+.2f} at k "
+          f"with t >= 2: {(others['t'] >= 2).sum()}; with t >= 2.58: {(others['t'] >= 2.58).sum()}; largest elsewhere t {others['t'].max():+.2f} at k "
           f"{others.sort('t')['k'][-1]}")
+    print(f"    with t <= -2: {(others['t'] <= -2).sum()}; with t <= -2.58: {(others['t'] <= -2.58).sum()}; "
+          f"lowest elsewhere t {others['t'].min():+.2f}; average edge elsewhere {others['edge'].mean():+.2%}")
     print("    t by k near the turn: " + " ".join(f"{k:+d}:{t:+.1f}" for k, _, t in res if -10 <= k <= 10))
 
 
@@ -189,7 +191,7 @@ def taxes():
     per = (w.group_by("group", "market").agg(n=pl.len(), edge=pl.col("edge").mean() * 100,
                                               e10=pl.col("edge").filter(pl.col("year") >= 2010).mean() * 100)
            .sort("group", "edge", descending=[False, True]))
-    print("  per country, December edge (pp): all years / since 2010")
+    print("  per country, December edge (%): all years / since 2010")
     for r in per.iter_rows(named=True):
         print(f"    {r['group']}  {r['market']:<21} {r['n']:>3} yrs  {r['edge']:+.2f} / {r['e10']:+.2f}")
     print()
@@ -235,10 +237,16 @@ if __name__ == "__main__" and "month_turns" in sys.argv[1:]:
     month_turns()
 
 
+LINKED_YEARS = (1, 2, 3, 4, 5)                    # lags, in years
+BLOCKS = (2, 3, 4)
+MARGINS = (5, 7, 10)                             # fewest years on either side of a break
+
+
 def inference():
     """Line 1 without the bell-curve assumption: bootstrap interval, wild bootstrap, sign test, dependence between
     years, and the markets present in every year (the set changes: the UAE and Pakistan join late)."""
-    from inference import bootstrap_ci, lag1_autocorrelation, sign_test_p, wild_bootstrap_beats, RUNS
+    from inference import (block_bootstrap_ci, bootstrap_ci, break_p, lag1_autocorrelation, newey_west_t, sharpest_break,
+                           sign_test_p, trend_p, wild_bootstrap_beats, RUNS)
     w = pl.concat([index_windows(DATA / "judged" / f"MSCI_{code}.csv", name) for code, name in MSCI.items()],
                   how="diagonal_relaxed").filter(pl.col("year").is_between(FIRST_YEAR_INDICES, LAST_YEAR))
     y = yearly_edges(w.select("market", "year", "edge"), 5)
@@ -250,6 +258,15 @@ def inference():
     print(f"  wild bootstrap: {wild_bootstrap_beats(e)} of {RUNS} no-effect runs reach t {t_stat(e):.2f}")
     print(f"  sign test: {up} of {len(e)} years up, chance under a coin toss {sign_test_p(up, len(e)):.4f}")
     print(f"  lag-1 autocorrelation of the yearly edges {lag1_autocorrelation(e):+.2f}")
+    print("  if nearby years are linked (Newey-West): " + ", ".join(
+        f"t {newey_west_t(e, lags):.2f} at {lags} lag{'s' if lags > 1 else ''}" for lags in LINKED_YEARS))
+    for block in BLOCKS:
+        lo, hi = block_bootstrap_ci(e, block)
+        print(f"  bootstrap in blocks of {block} years: {lo:+.2%} to {hi:+.2%}")
+    print(f"  a fade: shuffled years trend as strongly in {trend_p(e):.1%} of {RUNS} runs")
+    for margin in MARGINS:
+        print(f"  a break, at least {margin} years a side: sharpest t {sharpest_break(e, margin):.2f}, "
+              f"as sharp in {break_p(e, margin):.1%} of {RUNS} runs")
     print(f"  markets a year: {y['markets'].min()} to {y['markets'].max()}")
     years = set(y["year"].to_list())
     full = [m for m, ys in w.group_by("market").agg(pl.col("year").unique()).iter_rows() if years <= set(ys)]

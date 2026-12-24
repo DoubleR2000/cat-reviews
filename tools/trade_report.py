@@ -221,7 +221,10 @@ def _i063():
     t = w.select("market", "entry", "exit", net=pl.col("ret") - COST_INDEX)
     return Study("I-063", "Santa Claus rally", "13 MSCI country indices I hadn't looked at, local currency, from "
                  "the close of the 6th-last trading day of the year to the close of the 2nd January day, 1997-2025, "
-                 "after 0.10% round trip.", t, closes, w["base"].mean(), None)
+                 "after 0.10% round trip. Trades in the same December move together, so the t values in"
+                 " Exhibit 3 and the band in Exhibit 4 are drawn too kindly: use them for direction only."
+                 " The last three years' own averages were +0.14%, +1.37% and +2.39%.",
+                 t, closes, w["base"].mean(), None)
 
 
 def _i073():
@@ -282,6 +285,11 @@ def exhibit1(s, out):
             f"up to {_pct(rest)}. The worst {c['worst_n']} (a twentieth) cost {_pct(worst)}.")
 
 
+def _closed_by(holds, day):
+    share = float(np.mean(np.array(holds) <= day))
+    return "every trade is closed by then" if share == 1 else f"{int(share * 100)}% of trades are closed by then"
+
+
 def exhibit2(s, out):
     holds = []
     for m, g in s.trades.group_by("market"):
@@ -308,7 +316,7 @@ def exhibit2(s, out):
     d1 = p.filter(pl.col("day") == 1)
     return (f"Median hold {int(np.median(holds))} days. After one day the average trade is at "
             f"{_pct(d1['all'][0])}: the trades that end up are at {_pct(d1['winners'][0])}, the ones that end down at "
-            f"{_pct(d1['losers'][0])}. Drawn to day {horizon} (90% of trades are closed by then), before costs.")
+            f"{_pct(d1['losers'][0])}. Drawn to day {horizon} ({_closed_by(holds, horizon)}), before costs.")
 
 
 def exhibit3(s, out):
@@ -371,8 +379,8 @@ def exhibit4(s, out):
     plt.close(fig)
     last = r.tail(1).row(0, named=True) if r.height else None
     if not s.sample:
-        text = f"The author never saw these markets: the average trade was {_pct(s.trades['net'].mean())} ({s.trades.height} trades)"
-        return _last_years(text, last) + f". The baseline is {_pct(s.baseline)} a trade."
+        text = f"None of these markets is in the book: the average trade was {_pct(s.trades['net'].mean())} ({s.trades.height} trades)"
+        return _last_years(text, last) + ". " + _baseline_reading(last, s.baseline)
     inside = s.trades.filter(pl.col("entry").is_between(*s.sample))["net"]
     before = s.trades.filter(pl.col("entry") < s.sample[0])["net"]
     after = s.trades.filter(pl.col("entry") > s.sample[1])["net"]
@@ -384,13 +392,20 @@ def exhibit4(s, out):
             text += f"; {word}, {_pct(x.mean())} ({x.len()} trades)"
     if before.len() and after.len():
         text += f"; outside it, {_pct(outside.mean())} ({outside.len()} trades)"
-    return _last_years(text, last) + f". The baseline is {_pct(s.baseline)} a trade."
+    return _last_years(text, last) + ". " + _baseline_reading(last, s.baseline)
 
 
 def _last_years(text, last):
     if last:
         text += (f". Over the last three years ({last['year'] - 2}–{last['year']}): {_pct(last['mean'])}, "
                  f"95% band {_pct(last['lo'])} to {_pct(last['hi'])}")
+    return text
+
+
+def _baseline_reading(last, baseline):
+    text = f"The baseline is {_pct(baseline)} a trade."
+    if last and last["lo"] <= baseline < last["hi"]:
+        text += " The band reaches below the baseline, so these three years alone can't be told from ordinary trades."
     return text
 
 

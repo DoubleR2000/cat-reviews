@@ -1,0 +1,124 @@
+# Install and run
+
+You can use Python, RealTest, or both. Everything is here except the prices: our vendors don't allow us to share them,
+so you bring your own. For now this covers one study, the Santa Claus rally (`santa_rally`, with `santa_sectors` and `gold_turn`). Tested on Windows 11 with Python 3.11 and RealTest 2.0.33.
+
+## 1. Get the files
+
+On the GitHub page press **Code**, then **Download ZIP**, and unzip it. The folder is called
+`cat-reviews-main`; rename it `cat-reviews`. With git:
+
+```
+git clone https://github.com/DoubleR2000/cat-reviews.git
+```
+
+## 2. Python
+
+1. Install Python 3.11 (64-bit) from python.org: 3.11.9 is the last with a Windows installer. In the installer, tick **Add python.exe to PATH**.
+2. Open PowerShell in the `cat-reviews` folder (in File Explorer: right-click inside it, **Open in Terminal**) and run
+   these lines one at a time:
+
+```
+py -3.11 -m venv venv
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe -m pytest tests -q --ignore=tests/test_site.py
+```
+
+The last line should say "passed". Run the tests before you move the made-up prices out, as some of them read those.
+The tests left out check the website, which you don't need.
+Elsewhere in this repository, `python` means the one you just made: `venv\Scripts\python.exe` inside `cat-reviews`. On a
+Mac or Linux it is `venv/bin/python` (not tested here).
+
+## 3. RealTest
+
+RealTest is a paid Windows program with a 30-day free trial, from mhptrading.com.
+To run a script:
+
+1. **File > Open**, and choose the `.rts` file inside `cat-reviews`. Leave it in its folder: it finds its files from there.
+2. Run **Import**, which loads the prices.
+3. Run **Test**, which lists the trades.
+
+The same from PowerShell, in the `cat-reviews` folder, with RealTest installed in its usual place (we ran it with RealTest closed):
+
+```
+& "$env:SystemDrive\RealTest\RealTest.exe" -import -test "$PWD\replications\santa_rally\rt\your_prices.rts" | Out-Null
+```
+
+The prompt comes back when RealTest has closed. A run that worked prints nothing; one that failed prints RealTest's error message
+(our test, in a PowerShell window). The trades are then in `your_prices_trades.csv`, beside
+the script: check that the file's time is the time of your run.
+For another study, put its folder in place of `santa_rally`.
+
+To check a run from PowerShell, open `batchlog.txt` in RealTest's own folder. It is written anew each time: `OK` lines when the run worked, and the error when it didn't.
+Read all of it. With the trade list open in another program, ours said `Unable to create` the list, then `OK`, and the old list stayed
+(our test). So close the list before you run.
+In RealTest's own window, errors pop up.
+
+## 4. Your prices
+
+One CSV file per market, named after it (`SPY.csv`), one row per trading day:
+
+```
+Date,Open,High,Low,Close,Volume
+2026-01-30,405.95,406.76,399.35,400.15,1000000
+```
+
+- Put them in `data/my_prices/`. Both engines read that folder, so there is no path to change.
+- It comes with made-up prices, named MADE_UP, to check your install. Move that file out of the folder once your own files are in, or RealTest trades it beside them. Keep it: some of the tests read it, and need it back in the folder.
+- Only `Date` and `Close` are needed, and capitals don't matter. Python trades on `Close` alone. RealTest
+  also reads `AdjClose` (and, in our test, `Adj Close`), `RealClose`, `Split` and `Dividend`: delete those you don't mean it to use.
+- Dates as `2026-01-30`. For another order use `--dates DMY` or `--dates MDY` in Python, and `CSVDateFmt: DMY` in RealTest.
+- Commas between the columns and points in the numbers. Python also reads semicolons; RealTest needs `CSVDelim: Semicolon` under
+  `DataPath`. Without it, in our test, it skipped such a file with no message.
+- **Dividends.** Python uses the `Close` column and leaves `Adj Close` out; RealTest uses both, so its trades then
+  differ. For dividends to count in both, put `Adj Close` in the `Close` column, then delete the `Adj Close` column. If your file has no `Adj Close`, ask your vendor whether its `Close` includes dividends. A sign that it does: for a fund that pays them and never split, an old close is lower than the price published that day.
+- The RealTest scripts also have a switch to read Yahoo's prices. We haven't tested it.
+
+## 5. First run
+
+```
+cd replications\santa_rally
+..\..\venv\Scripts\python.exe your_prices.py
+```
+
+This reads the made-up prices and prints 23 windows. If it does, Python works. In RealTest, Import and Test
+`rt\your_prices.rts`: it lists the same 23 trades (its percentages are after costs, Python's Return column is before).
+
+Then put your own files in and run both again. To start RealTest from PowerShell, go back to `cat-reviews` first (`cd ..\..`) and
+use the line in section 3. Then, back in the study's folder (`cd replications\santa_rally`),
+check that the two agree on every trade:
+
+```
+..\..\venv\Scripts\python.exe your_prices.py --compare rt\your_prices_trades.csv
+```
+
+It ends `Python and RealTest: AGREE` and the number of windows (23 on the made-up prices), or `DISAGREE` with the trades that differ below it.
+
+The Python option `--cost` is for the round trip; its twin in the RealTest script, `costSide`, is for each side. Change both.
+
+Files kept somewhere else: name the folder after `your_prices.py`, and put it on the `DataPath` line in RealTest.
+
+## 6. Our own study
+
+The other scripts in the three folders (`run.py`, `compare.py` and the rest) repeat our own tests. They need the price files
+listed in each README, and stop with the name of the first one missing. Another vendor's prices can give slightly different
+numbers.
+
+## 7. With an AI assistant
+
+Open the `cat-reviews` folder in your assistant and ask:
+
+> Read INSTALL.md and the README of the study I want, <the folder>. Install what is needed, run its your_prices.py on the
+> made-up prices, then on my own price files in <your folder>. Don't change the rule. Show me the output.
+
+## If something fails
+
+| Message | What to do |
+|---|---|
+| `No module named 'polars'` | Use the Python inside `venv`, not another one. |
+| `Missing file: ...` | It names the file and how to get it. |
+| `can't read the date` | Add `--dates DMY` or `--dates MDY`. |
+| `no date column` | Rename your column to `Date`. |
+| `only in Python` when comparing | The market's share of the account was too small for one share: raise `AccountSize`. If that isn't it, look for days or years missing from the file. |
+| RealTest: `CSV DataPath does not exist` | Correct the `DataPath` line, or run the study's `python run.py --live` first. |
+| RealTest: `No symbols were imported` | Check that the folder holds `.csv` files with a header row and commas between the columns. |

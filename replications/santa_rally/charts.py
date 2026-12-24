@@ -1,7 +1,7 @@
 """The review's charts, from the windows run.py and gold_turn/run.py wrote (data/rt/..._out, not in the repo).
 
-    C:\\Python311\\python.exe charts.py          # prints what it would draw, writes nothing
-    C:\\Python311\\python.exe charts.py --live   # writes docs/img/I-063/*.png and docs/files/I-063/trades.csv
+    python charts.py          # prints what it would draw, writes nothing
+    python charts.py --live   # writes docs/img/I-063/*.png and docs/files/I-063/trades.csv
 
 years.png    Line 1 (judged): the pooled edge each year, 13 countries not looked at before.
 decades.png  The 29 main indices seen before (reported): pooled edge by decade, US against the rest.
@@ -20,6 +20,9 @@ import polars as pl
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from prices import need  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -44,7 +47,7 @@ def _style(ax, title, ylabel):
 
 
 def windows():
-    return pl.read_csv(SANTA_OUT / "windows.csv", try_parse_dates=True)
+    return pl.read_csv(need(SANTA_OUT / "windows.csv"), try_parse_dates=True)
 
 
 def yearly(w):
@@ -82,13 +85,13 @@ def decades_chart(path):
                 rows.append({"us": us, "decade": dec, "edge": y["edge"].mean() * 100})
     d = pl.DataFrame(rows)
     fig, ax = plt.subplots(figsize=(9, 4.2), dpi=110)
-    for us, colour, shift, label in ((True, BLUE, -2, "US (5 indices)"), (False, GOLD, 2, "outside the US (24 indices)")):
+    for us, colour, shift, label in ((True, BLUE, -2, "US (up to 5 indices)"), (False, GOLD, 2, "outside the US (up to 24 indices)")):
         s = d.filter(pl.col("us") == us)
         ax.bar(s["decade"] + shift, s["edge"], width=4, color=colour, label=label)
     ax.set_xticks(sorted(d["decade"].unique().to_list()))
     ax.set_xticklabels([f"{x}s" if x < 2020 else "2020-25" for x in sorted(d["decade"].unique().to_list())])
-    _style(ax, "The US lost the Santa rally after 2010; the rest of the world did not", "edge, % a year")
-    ax.legend(frameon=False, fontsize=9, loc="upper left")
+    _style(ax, "The US lost the Santa rally after 2010; elsewhere it shrank", "edge, % a year")
+    ax.legend(frameon=False, fontsize=9, loc="upper right")
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
@@ -163,7 +166,7 @@ def sectors_chart(path):
 
 def sectors_csv(path):
     cols = ["region", "market", "year", "entry", "exit", "ytd", "ret", "edge"]
-    out = pl.read_csv(SECTORS_OUT / "windows.csv", try_parse_dates=True).select(cols)
+    out = pl.read_csv(need(SECTORS_OUT / "windows.csv"), try_parse_dates=True).select(cols)
     out.rename({"ytd": "year_to_date_at_entry", "ret": "return_before_costs", "edge": "edge_after_costs"}).write_csv(path)
     return out.height
 
@@ -190,7 +193,7 @@ def slide_chart(path, bar=2.58):
 
 
 def trades_csv(w, path):
-    g = pl.read_csv(GOLD_OUT / "windows.csv", try_parse_dates=True)
+    g = pl.read_csv(need(GOLD_OUT / "windows.csv"), try_parse_dates=True)
     cols = ["line", "market", "year", "entry", "exit", "contract", "ret", "base", "edge"]
     out = pl.concat([w.select(cols), g.with_columns(line=pl.lit("I-064 ") + pl.col("line")).select(cols)],
                     how="diagonal_relaxed")

@@ -1,7 +1,7 @@
 # I-063 sectors: result
 
-Run 2026-12-08 on the copy `data/rt/santa_sectors_2026-12-08/`, after `PLAN.md` was timestamped and committed
-(3e6eb94). Reproduce: `C:\Python311\python.exe run.py` (prints everything below; `--live` writes `numbers.json`,
+Run 2026-12-08 on the copy `data/rt/santa_sectors_2026-12-08/`, after `PLAN.md` was timestamped
+(`PLAN.md.ots`). Reproduce: `python run.py` (prints everything below; `--live` writes `numbers.json`,
 the windows and the RealTest series).
 
 ## Judged (bar t ≥ 2.71)

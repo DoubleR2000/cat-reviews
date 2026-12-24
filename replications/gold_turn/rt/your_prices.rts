@@ -1,0 +1,11 @@
+Notes:
+	Hirsch's Santa Claus window on your own daily prices, for the gold miners: GDX, GDXJ.
+	The rule and the settings are in ../santa_rally/rt/your_prices.rts, whose notes say how to use your own files or Yahoo.
+	It reads whatever is in data/my_prices. For Yahoo, switch it on in that script and set its IncludeList to
+	GDX, GDXJ.
+	It charges 0.10% a round trip; this study used 0.05% (costSide: 0.025 in that script, which changes it for all three studies).
+
+Include:	?scriptpath?/../../santa_rally/rt/your_prices.rts
+
+Settings:
+	SaveTradesAs:	?scriptpath?/your_prices_trades.csv

@@ -1,4 +1,10 @@
-data/
+# Your prices stay on your PC; only the made-up ones are shared.
+data/*
+!data/my_prices/
+data/my_prices/*
+!data/my_prices/MADE_UP.csv
+venv/
+replications/*/rt/your_prices_trades.csv
 __pycache__/
 .pytest_cache/
 _site/

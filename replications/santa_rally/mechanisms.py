@@ -1,7 +1,7 @@
 """I-063 reported, not judged: liquid ETFs, the dollar index, bonds vs equities, the volatility short and
 December-so-far. Prints only.
 
-    C:\\Python311\\python.exe mechanisms.py [etfs] [dx] [bonds] [vol] [december]
+    python mechanisms.py [etfs] [dx] [bonds] [vol] [december]
 
 - ETFs (total return, 0.05% round trip): Hirsch's window and danw's Dec 24 -> Jan 5 (close to close), edge over a
   normal 7-day stretch of the same span, t across years; and the worst fill (entry bar's high, exit bar's low).
@@ -27,7 +27,7 @@ BORROW = 0.05
 
 def etf_frame(ticker):
     """Total-return daily bars for an ETF in the dated copy (dividends added back)."""
-    isin = pl.read_csv(DATA / "etf" / "etfs.csv").filter(pl.col("ticker") == ticker)["isin"][0]
+    isin = load_csv(DATA / "etf" / "etfs.csv").filter(pl.col("ticker") == ticker)["isin"][0]
     d = load_csv(DATA / "etf" / f"{ticker}_{isin}.csv").select("date", "open", "high", "low", "close", "RealClose")
     divs = load_csv(DATA / "etf" / "dividends" / f"{isin}.csv").filter(pl.col("type") == "div")
     divs = divs.select(date=pl.col("ex_date").cast(pl.Date), div=pl.col("value").cast(pl.Float64))
@@ -57,6 +57,7 @@ def etfs():
         hi, lo = d["high"], d["low"]
         worst = h.with_columns(wret=pl.Series(lo.gather(h["exit_i"]) / hi.gather(h["entry_i"]) - 1))
         line(f"{ticker} Hirsch", h, f"  worst fill mean {worst['wret'].mean() - COST_ETF:+.2%}")
+        line(f"{ticker} Hirsch since 2010", h.filter(pl.col("year") >= 2010))
         dw = edge_of(d, dated_windows(d.select("date", "close")).filter(pl.col("year") <= LAST_YEAR), COST_ETF)
         line(f"{ticker} Dec 24 -> Jan 5", dw)
 
@@ -65,14 +66,14 @@ def dx():
     w, skipped, _ = futures_windows(DATA / "futures" / "DX", "DX")
     print("\nDollar index future (DX), long the dollar, 0.05% round trip, Line 4's contract rule:")
     line("DX", w, f"  (skipped {skipped})")
-    cur = pl.read_csv(DATA.parent / "santa_out" / "windows.csv").filter(pl.col("line") == "currencies")
+    cur = pl.read_csv(prices.need(DATA.parent / "santa_out" / "windows.csv")).filter(pl.col("line") == "currencies")
     y = cur.group_by("year").agg(pl.col("edge").mean()).join(w.select("year", dx=pl.col("edge")), on="year")
     print(f"  correlation of DX's yearly edge with Line 4's six currencies: {y.select(pl.corr('edge', 'dx')).item():+.2f} "
           f"({y.height} yrs; a dollar index should be close to -1)")
 
 
 def bonds():
-    win = pl.read_csv(DATA.parent / "santa_out" / "windows.csv")
+    win = pl.read_csv(prices.need(DATA.parent / "santa_out" / "windows.csv"))
     yearly = lambda ln: win.filter(pl.col("line") == ln).group_by("year").agg(pl.col("edge").mean())
     b = yearly("bonds").rename({"edge": "bond"})
     sp = series(DATA / "seen" / "SP500.csv")

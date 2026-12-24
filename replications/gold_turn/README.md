@@ -1,9 +1,48 @@
 # I-064 Gold and silver at the turn of the year
 
 Review: [I-063 Santa Claus rally, "A lead I wasn't looking for: gold"](https://doubler2000.github.io/cat-reviews/reviews/I-063/#a-lead-i-wasnt-looking-for-gold)
-· verdict lines set first: [PLAN.md](PLAN.md).
+· verdict lines set first: [PLAN.md](PLAN.md). I-064 is an idea of its own; its results are in the I-063 review.
 
-## Data you need (not included)
+## Your prices
+
+Put them in `data/my_prices/`, one CSV per market, with at least `Date` and `Close`. Until you do, both engines read the
+made-up prices there, which only check your install. When you add yours, move the MADE_UP file out: RealTest would trade it too. This study's
+markets are GDX and GDXJ. The scripts run whatever is in the folder, so take any other file out: on another market you get that market's
+window, not this study. [INSTALL.md](../../INSTALL.md) sets up Python and
+RealTest. Either engine works alone, and neither needs our data.
+
+## Run it in Python
+
+From this folder (`python` here means the one you made with INSTALL.md: `..\..\venv\Scripts\python.exe` from this folder):
+
+```
+python ../santa_rally/your_prices.py
+```
+
+Add `--help` for the options.
+
+## Run it in RealTest
+
+Open this script, then Import and Test (its notes say how to use Yahoo's prices instead of files):
+
+```
+rt/your_prices.rts
+```
+
+## Do both engines agree?
+
+After the RealTest run, `python ../santa_rally/your_prices.py --compare rt/your_prices_trades.csv` checks every trade and
+ends `Python and RealTest: AGREE`. RealTest's own percentages are after costs, Python's Return column is before.
+Close `rt/your_prices_trades.csv` before you run RealTest again: while another program held it open, the old list stayed (our test).
+
+The rule is the one in [santa_rally](../santa_rally/README.md), here for GDX and GDXJ. Your results will differ from ours where your markets, years or prices differ, and
+because these scripts charge 0.10% a round trip where this study used 0.05% (`--cost` in Python, `costSide` in RealTest's
+`santa_rally` script, which changes it for all three studies). These two scripts run the window on each fund. They don't
+test platinum and palladium or split gold's move from the rest; only `run.py` does, on our data layout.
+
+The rest of this page repeats our own study, which needs every series below.
+
+## Data you need for our study (not included)
 
 Our vendors' terms don't allow us to share prices. To re-run this you need your own copy, in
 `data/rt/gold_turn_2026-12-08/`. All files are daily, oldest first.
@@ -12,7 +51,7 @@ Our vendors' terms don't allow us to share prices. To re-run this you need your 
 |---|---|---|
 | `futures/PL/`, `futures/PA/` | one file per contract, `<ROOT><month code><2-digit year>.csv` | `date,close` |
 | `etf/` | `<TICKER>_<ISIN>.csv` for GDX and GDXJ; `etfs.csv` (`ticker,isin`) | `date,open,high,low,close,RealClose` |
-| `etf/dividends/` | `<ISIN>.csv`, one row per dividend (`type` = `div`), amounts as paid | `type,ex_date,value,currency` |
+| `etf/dividends/` | `<ISIN>.csv`, one row per dividend (`type` = `div`), amounts as paid and in the same unit as the fund's price (pence if the price is in pence); a fund that pays none still needs a file with the header line | `type,ex_date,value,currency` |
 
 It also reads gold and silver futures (`GC`, `SI`) and the funds GLD, SLV and SPY from the
 [santa_rally](../santa_rally/README.md) study's folder.
@@ -23,6 +62,6 @@ It also reads gold and silver futures (`GC`, `SI`) and the funds GLD, SLV and SP
    rest; `python run.py --live` also writes `numbers.json`, every window and RealTest's price files
    (`data/rt/gold_turn_out/`).
 2. In RealTest: import and test `rt/gold_turn.rts`. Then `python compare.py` checks both list the same 37 gold-miner
-   trades (exit 0 = agree). The futures are Python only.
+   trades (exit 0 = agree). We ran the futures in Python; there is no RealTest script for them.
 
 Tests, on made-up data only: `tests/test_gold_turn.py`.

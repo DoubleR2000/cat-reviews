@@ -1,9 +1,9 @@
 """I-063 Line 1, the review standard's steps 6-10 (REVIEW_STANDARD.md). Prints only.
 
-    C:\\Python311\\python.exe standard.py
+    python standard.py
 
-6. Fills: Hirsch's close-to-close; one bar later in and out; break-even extra cost a side. MSCI prints closes only,
-   so the worst-fill test (entry bar's high, exit bar's low) cannot be run on Line 1.
+6. Fills: Hirsch's close-to-close; one bar later in and out; break-even extra cost a side; the worst prices (entry
+   bar's high, exit bar's low) on the windows whose two bars carry a high and a low, all of them from 2012 on.
 7. Against buy and hold: the 13 countries, 1/13 of capital each, held only in the window, vs the same 13 held all the
    time (and scaled to the window's time invested). Local-currency price indices, no dividends, no FX.
 8. Trade statistics on the 340 net trades.
@@ -15,8 +15,8 @@ from pathlib import Path
 
 import polars as pl
 
-from rules import hirsch_windows
-from run import COST_INDEX, DATA, FIRST_YEAR_INDICES, LAST_YEAR, MSCI, index_series, index_windows
+from rules import hirsch_windows, yearly_edges
+from run import COST_INDEX, DATA, FIRST_YEAR_INDICES, LAST_YEAR, MSCI, T_ONE_SIDED, index_series, index_windows, load_csv
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import perf  # noqa: E402
@@ -47,8 +47,32 @@ def fills(data):
                                       "ret": c.gather(x.filter(ok)) / c.gather(e.filter(ok)) - 1 - COST_INDEX}))
         y = pl.concat(rows).group_by("year").agg(pl.col("ret").mean())
         print(f"  {label:<55} mean net trade {y['ret'].mean():+.2%}")
-    edge = index_windows_all()["edge"].mean()
-    print(f"  break-even extra cost a side (mean trade edge / 2): {edge / 2:.2%}; worst fill: not possible, closes only")
+    windows = index_windows_all()
+    print(f"  break-even extra cost a side (mean trade edge / 2): {windows['edge'].mean() / 2:.2%}")
+    yearly = yearly_edges(windows.select("market", "year", "edge"))["edge"]
+    to_the_bar = yearly.mean() - T_ONE_SIDED * yearly.std() / len(yearly) ** 0.5
+    print(f"  extra cost a side at which t falls to {T_ONE_SIDED}: {to_the_bar / 2:.2%}")
+    worst_fills()
+
+
+def at_worst_prices(windows, bars):
+    """Net trades at the close and at the worst prices, for the windows whose entry and exit bars have a range."""
+    ranged = bars.drop_nulls(["high", "low"])
+    held = (windows.join(ranged.select("market", entry="date", dearest="high"), on=["market", "entry"])
+            .join(ranged.select("market", exit="date", cheapest="low"), on=["market", "exit"]))
+    return held.select("market", "year", close=pl.col("ret") - COST_INDEX,
+                       worst=pl.col("cheapest") / pl.col("dearest") - 1 - COST_INDEX)
+
+
+def worst_fills():
+    bars = pl.concat([load_csv(DATA / "judged" / f"MSCI_{c}.csv")
+                      .select("date", pl.col("high", "low").cast(pl.Float64), market=pl.lit(n)) for c, n in MSCI.items()])
+    windows = index_windows_all()
+    t = at_worst_prices(windows, bars)
+    print(f"  worst prices, {t.height} windows with a high and a low ({t['year'].min()}-{t['year'].max()}): "
+          f"{t['worst'].mean():+.2%} a trade against {t['close'].mean():+.2%} at the closes; "
+          f"{windows.height - t.height} windows have closes only, {windows.filter(pl.col('year') >= t['year'].min()).height - t.height} "
+          "of them in those years")
 
 
 def index_windows_all():
@@ -73,7 +97,7 @@ def portfolio(data):
     years = (s["date"][-1] - s["date"][0]).days / 365.25
     for label, r in (("Santa", s), ("hold", h), ("hold sc.", scaled)):
         st = perf.stats(r)
-        print("  " + f"{label:>9}" + " ".join(f"{st[k]:>9.3f}" if not isinstance(st[k], int) else f"{st[k]:>9}" for k in SHOWN))
+        print("  " + f"{label:>9}" + " ".join(f"{st[k]:>9.4f}" if not isinstance(st[k], int) else f"{st[k]:>9}" for k in SHOWN))
     for label, r in (("Santa", s), ("hold", h)):
         sr = perf.stats(r)["sharpe"]       # Lo (2002), independent years: standard error = sqrt((1 + SR^2 / 2) / years)
         print(f"  Sharpe {label}: {sr:.2f}, standard error over {years:.0f} years about {((1 + sr * sr / 2) / years) ** 0.5:.1f}")
