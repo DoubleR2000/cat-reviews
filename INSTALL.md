@@ -1,7 +1,8 @@
 # Install and run
 
 You can use Python, RealTest, or both. Everything is here except the prices: our vendors don't allow us to share them,
-so you bring your own. For now this covers one study, the Santa Claus rally (`santa_rally`, with `santa_sectors` and `gold_turn`). Tested on Windows 11 with Python 3.11 and RealTest 2.0.33.
+so you bring your own. The examples here are the Santa Claus rally's (`santa_rally`, with `santa_sectors` and `gold_turn`). Any other study whose folder holds a `your_prices.py`
+runs the same way, and its README says what differs: the columns it needs, the dividends, the names of its files and what the made-up prices should give. Where the two differ, follow the README. Tested on Windows 11 with Python 3.11 and RealTest 2.0.33.
 
 ## 1. Get the files
 
@@ -47,7 +48,7 @@ The same from PowerShell, in the `cat-reviews` folder, with RealTest installed i
 The prompt comes back when RealTest has closed. A run that worked prints nothing; one that failed prints RealTest's error message
 (our test, in a PowerShell window). The trades are then in `your_prices_trades.csv`, beside
 the script: check that the file's time is the time of your run.
-For another study, put its folder in place of `santa_rally`.
+For another study, put its folder in place of `santa_rally` and its script in place of `your_prices.rts`. Its README names the list it saves.
 
 To check a run from PowerShell, open `batchlog.txt` in RealTest's own folder. It is written anew each time: `OK` lines when the run worked, and the error when it didn't.
 Read all of it. With the trade list open in another program, ours said `Unable to create` the list, then `OK`, and the old list stayed
@@ -65,14 +66,14 @@ Date,Open,High,Low,Close,Volume
 
 - Put them in `data/my_prices/`. Both engines read that folder, so there is no path to change.
 - It comes with made-up prices, named MADE_UP, to check your install. Move that file out of the folder once your own files are in, or RealTest trades it beside them. Keep it: some of the tests read it, and need it back in the folder.
-- Only `Date` and `Close` are needed, and capitals don't matter. Python trades on `Close` alone. RealTest
+- For the Santa Claus rally only `Date` and `Close` are needed, and capitals don't matter. Python trades on `Close` alone. RealTest
   also reads `AdjClose` (and, in our test, `Adj Close`), `RealClose`, `Split` and `Dividend`: delete those you don't mean it to use.
 - Dates as `2026-01-30`. For another order use `--dates DMY` or `--dates MDY` in Python, and `CSVDateFmt: DMY` in RealTest.
 - Commas between the columns and points in the numbers. Python also reads semicolons; RealTest needs `CSVDelim: Semicolon` under
   `DataPath`. Without it, in our test, it skipped such a file with no message.
-- **Dividends.** Python uses the `Close` column and leaves `Adj Close` out; RealTest uses both, so its trades then
+- **Dividends**, for the Santa Claus rally. Python uses the `Close` column and leaves `Adj Close` out; RealTest uses both, so its trades then
   differ. For dividends to count in both, put `Adj Close` in the `Close` column, then delete the `Adj Close` column. If your file has no `Adj Close`, ask your vendor whether its `Close` includes dividends. A sign that it does: for a fund that pays them and never split, an old close is lower than the price published that day.
-- The RealTest scripts also have a switch to read Yahoo's prices. We haven't tested it.
+- The RealTest scripts also have a switch to read Yahoo's prices. We haven't tested it for the Santa Claus rally; another study's README says if we did.
 
 ## 5. First run
 
@@ -94,14 +95,14 @@ check that the two agree on every trade:
 
 It ends `Python and RealTest: AGREE` and the number of windows (23 on the made-up prices), or `DISAGREE` with the trades that differ below it.
 
-The Python option `--cost` is for the round trip; its twin in the RealTest script, `costSide`, is for each side. Change both.
+For the Santa Claus rally the Python option `--cost` is for the round trip and its twin in the RealTest script, `costSide`, is for each side. In another study `--cost` may be for each side too: its README says. Change both.
 
 Files kept somewhere else: name the folder after `your_prices.py`, and put it on the `DataPath` line in RealTest.
 
 ## 6. Our own study
 
-The other scripts in the three folders (`run.py`, `compare.py` and the rest) repeat our own tests. They need the price files
-listed in each README, and stop with the name of the first one missing. Another vendor's prices can give slightly different
+The other scripts in a study's folder (`run.py`, `compare.py` and the rest) repeat our own tests. They need the price files
+listed in its README, and stop with the name of the first one missing. Another vendor's prices can give slightly different
 numbers.
 
 ## 7. With an AI assistant
@@ -118,7 +119,7 @@ Open the `cat-reviews` folder in your assistant and ask:
 | `No module named 'polars'` | Use the Python inside `venv`, not another one. |
 | `Missing file: ...` | It names the file and how to get it. |
 | `can't read the date` | Add `--dates DMY` or `--dates MDY`. |
-| `no date column` | Rename your column to `Date`. |
-| `only in Python` when comparing | The market's share of the account was too small for one share: raise `AccountSize`. If that isn't it, look for days or years missing from the file. |
-| RealTest: `CSV DataPath does not exist` | Correct the `DataPath` line, or run the study's `python run.py --live` first. |
+| `no date column`, `no open column` and the like | Rename your column to `Date`, `Open` and so on. |
+| `only in Python` when comparing | If the script buys whole shares, the market's share of the account may be too small for one: raise `AccountSize`. If that isn't it, look for days or years missing from the file, and see the study's README. |
+| RealTest: `CSV DataPath does not exist` | Correct the `DataPath` line. If the script reads the study's own price files, first run the command its README gives to write them. |
 | RealTest: `No symbols were imported` | Check that the folder holds `.csv` files with a header row and commas between the columns. |

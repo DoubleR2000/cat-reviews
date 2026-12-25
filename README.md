@@ -18,8 +18,8 @@ verdicts from CAT, the Chronos Alpha Tester:
    written down and committed (`PLAN.md` in the study's folder). The git history shows they came before the result.
 2. **Out of the author's sample.** The claim is judged on data the author never used: other years, or other markets.
 3. **After costs**, against a stated baseline (an ordinary day, month or window of the same market).
-4. **Two engines.** Every test runs in Python and in RealTest, and the two must agree trade by trade
-   (`compare.py` in each study). Disagreements found on the way are written up: they are usually traps.
+4. **Two engines.** Tests run in Python and, in most studies, in RealTest too, and the two lists of trades are compared one by one
+   (`compare.py` in each study). Every study says what ran in both and which trades differ: they are usually traps.
 
 ## What is here
 
@@ -35,7 +35,7 @@ README says which series it needs and where to put them, so you can re-run it on
 
 ## Run a study
 
-**[INSTALL.md](INSTALL.md) sets up Python and RealTest, step by step**, and runs the Santa Claus rally on your own prices.
+**[INSTALL.md](INSTALL.md) sets up Python and RealTest, step by step**, on your own prices.
 To repeat our own test of any study, with the price files its README lists:
 
 Python 3.11 with the packages in `requirements.txt`; RealTest for the `.rts` scripts. The tests in `tests/test_site.py` check this
@@ -46,10 +46,10 @@ python -m pip install -r requirements.txt
 python -m pytest tests -q --ignore=tests/test_site.py
 cd replications/<study>
 python run.py            # prints the result, writes nothing
-python run.py --live     # also writes the trades and RealTest's CSVs
+python run.py --live     # also writes its result files
 ```
 
-Then import and run the `.rts` in RealTest, and `python compare.py` to check the two engines agree.
+For RealTest, and for `compare.py`, which checks the two engines against each other, follow the study's own README.
 
 ## Licence
 

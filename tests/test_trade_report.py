@@ -67,11 +67,19 @@ def test_by_year_and_rolling_band():
     y = tr.by_year(trades)
     assert y["year"].to_list() == [2000, 2001, 2002, 2003]
     assert y["mean"].to_list() == pytest.approx([0.10, 0.02, -0.01, 0.02])
-    r = tr.rolling(trades, years=3)
-    last = r.filter(pl.col("year") == 2003)
-    x = np.array([0.01, 0.03, -0.01, 0.02])
-    assert last["mean"][0] == pytest.approx(x.mean())
-    assert last["hi"][0] - last["mean"][0] == pytest.approx(1.96 * x.std(ddof=1) / 2)
+    last = tr.rolling(trades, years=3).filter(pl.col("year") == 2003)
+    assert last["mean"][0] == pytest.approx(np.mean([0.01, 0.03, -0.01, 0.02])) and last["lo"][0] is None
+
+
+def test_the_band_starts_at_ten_trades():
+    x = np.array([0.01, 0.03, -0.01, 0.02, 0.0, 0.05, -0.04, 0.01, 0.02, 0.03])
+    band = lambda n: tr.rolling(pl.DataFrame({"entry": [date(2001 + i % 3, 1, 1 + i) for i in range(n)], "net": x[:n]}), years=3)
+    assert band(10)["hi"][0] - band(10)["mean"][0] == pytest.approx(1.96 * x.std(ddof=1) / np.sqrt(10))
+    assert band(9)["n"][0] == 9 and band(9)["hi"][0] is None
+
+
+def test_a_tiny_loss_is_printed_as_zero_without_a_sign():
+    assert (tr._pct(-0.00004), tr._pct(-0.0001)) == ("0.00%", "−0.01%")
 
 
 def test_real_data_is_never_read_inside_the_tests(monkeypatch):
@@ -87,14 +95,16 @@ def test_exhibit4_without_an_author_sample_reports_all_trades(tmp_path):
     s = tr.Study("I-000", "t", "t", trades, {}, 0.005, None)
     text = tr.exhibit4(s, tmp_path / "f.png")
     assert text.startswith("None of these markets is in the book: the average trade was +2.00% (4 trades)")
-    assert "author's sample" not in text
+    assert "author's sample" not in text and "on 3 trades, too few for a 95% band" in text
+    assert "No three years hold 10 trades (the most is 3), so the chart has no band" in text
 
 
 @pytest.mark.parametrize("lo, hi, said", [(0.003, 0.02, True), (-0.02, 0.003, True), (0.006, 0.02, False)])
 def test_a_band_that_reaches_the_baseline_is_read_for_the_reader(lo, hi, said):
     last = {"year": 2025, "mean": (lo + hi) / 2, "lo": lo, "hi": hi}
-    assert ("can't be told from ordinary trades" in tr._baseline_reading(last, 0.005)) == (said and hi > 0.005)
-    assert tr._baseline_reading(last, 0.005).startswith("The baseline is +0.50% a trade.")
+    s = tr.Study("I-000", "t", "t", None, {}, 0.005, None, baseline_is="an ordinary month")
+    assert ("can't be told from ordinary trades" in tr._baseline_reading(last, s)) == (said and hi > 0.005)
+    assert tr._baseline_reading(last, s).startswith("The baseline is +0.50% a trade (an ordinary month).")
 
 
 def test_the_day_by_day_exhibit_says_how_many_trades_are_closed():
@@ -120,3 +130,25 @@ def test_double_sevens_lists_signal_days_and_leaves_europe_and_close_fills_out(t
     assert s.trades.rows() == [("SPY", date(2001, 1, 2), date(2001, 1, 8), 0.01)]
     assert sorted(s.pooled[1]["market"]) == ["SPY", "XLK"]
     assert s.baseline == 0.003
+
+
+@pytest.mark.parametrize("best, said", [(0.0, True), (0.5, False), (-0.5, True)])
+def test_exhibit3_says_when_no_bar_stands_out(tmp_path, best, said):
+    days = [date(2000, 1, 3) + timedelta(days=i) for i in range(400)]
+    closes = pl.DataFrame({"date": days, "close": [100 + (i * 7919 % 13) + i / 10 for i in range(400)]})
+    entries = days[250:300]
+    net = [0.01 * (-1) ** i + (best if i < 25 else 0) for i in range(50)]
+    trades = pl.DataFrame({"market": ["A"] * 50, "entry": entries, "exit": days[251:301], "net": net})
+    text = tr.exhibit3(tr.Study("I-000", "t", "t", trades, {"A": closes}, 0.0, None), tmp_path / "f.png")
+    assert ("No bar here is dark: none is two standard errors above the baseline." in text) == said
+
+
+def test_funds_set_against_one_market_get_no_t_and_the_right_number_of_bars(tmp_path):
+    """SPY's calm baseline can't say how sure a wild fund's bar is."""
+    trades = pl.DataFrame({"market": ["SPY"], "entry": [date(2020, 1, 2)], "exit": [date(2020, 1, 9)], "net": [0.01]})
+    alone = tr.Study("I-000", "t", "t", trades, {}, 0.005, None)
+    pooled = tr.Study("I-000", "t", "t", trades, {}, 0.005, None, pooled=("all funds", trades, {}), extra={"RSI": None})
+    assert "t of 2 or more" in tr._how_to_read(alone, 3) and "Among 15 bars" in tr._how_to_read(alone, 3)
+    assert "SPY's ordinary trade" in tr._how_to_read(pooled, 3) and "t of 2" not in tr._how_to_read(pooled, 3)
+    assert "Among 20 bars" in tr._how_to_read(pooled, 3)
+    assert "from the entry close" in tr._how_to_read(alone, 2)
