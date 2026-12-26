@@ -51,7 +51,7 @@ become better traders. **You have to do your own homework.**
 - **Not paid by RealTest**, or by any software maker, data vendor, broker or author whose idea I review. I pay for
   my RealTest licence and I really like it, but I don't take its word alone: every test is run again in my own
   Python code, and the two must agree trade by trade.
-- **Not selling anything.** No course, no newsletter upsell, no signals. <!-- AFFILIATE -->
+- **Not sponsored.** Every review is free to read, and nobody pays for one. <!-- AFFILIATE -->
 - **Not giving advice.** These are research notes on published ideas. Nothing here tells you what to trade.
 
 The views here are mine alone, not those of any firm I've worked for.

@@ -23,6 +23,9 @@ LABEL = {"Tradeable": "Tradeable", "Marginal": "Marginal", "Avoid": "Avoid", "to
          "pending": "Verdict pending"}
 CODE = {word: code for code, word in LABEL.items()}
 MARKER = "<!-- REVIEWS -->"
+# Judged on other markets than the author's own: the two averages are not one market before and after, so the home
+# page draws no line between them and leaves them out of its count.
+OTHER_MARKETS = {"I-063": "the S&P 500 on the author's data, 13 other countries where it was judged"}
 
 # docs/index.md: the front page is all dashboard (dashboard()), dropped in at the marker by hooks/publish.py.
 INTRO = """---
@@ -160,8 +163,26 @@ def _with_figures(metas):
     return [m for m in metas if "in_book" in m and "after" in m]
 
 
+def _same_market(metas):
+    return [m for m in metas if m["id"] not in OTHER_MARKETS]
+
+
+def _other_markets_note(metas) -> str:
+    return "".join(f' {m["id"]} compares different markets: {OTHER_MARKETS[m["id"]]}.' for m in metas
+                   if m["id"] in OTHER_MARKETS)
+
+
+def tests_run(metas, root: Path = ROOT) -> int:
+    """How many tests the bar has counted so far. One idea can be judged on several lines, and each is a test, so
+    the count runs ahead of the reviews: it is the highest test number (`bar.py N`) in the live reviews' plans."""
+    folders = {f for m in metas for f in [m["code"], *m.get("also_code", [])]}
+    plans = [p.read_text(encoding="utf-8") for f in folders if (p := root / f / "PLAN.md").exists()]
+    return max([len(metas), *(int(n) for plan in plans for n in re.findall(r"bar\.py (\d+)", plan))])
+
+
 def slope(metas) -> str:
-    """The average trade on the author's data against the data each review was judged on, one line a review."""
+    """The average trade on the author's data against the data each review was judged on, one line a review; two
+    dots and no line where the two are different markets."""
     shown = _with_figures(metas)
     if not shown:
         return ""
@@ -180,33 +201,37 @@ def slope(metas) -> str:
            f'<text x="{right}" y="{caption:.0f}" class="dim" text-anchor="middle">on data it was judged on</text>']
     for m, ta, tb in zip(shown, la, lb):
         c, a, b = COLOUR[m["verdict"]], y(m["in_book"]), y(m["after"])
-        out += [f'<line x1="{left}" y1="{a:.0f}" x2="{right}" y2="{b:.0f}" stroke="{c}" stroke-width="2.2"/>',
+        mark = (f'<circle cx="{left}" cy="{a:.0f}" r="4" fill="{c}"/><circle cx="{right}" cy="{b:.0f}" r="4" fill="{c}"/>'
+                if m["id"] in OTHER_MARKETS else
+                f'<line x1="{left}" y1="{a:.0f}" x2="{right}" y2="{b:.0f}" stroke="{c}" stroke-width="2.2"/>')
+        out += [mark,
                 f'<text x="{left - 10}" y="{ta + 4:.0f}" text-anchor="end">{m["id"]} {pct(m["in_book"])}</text>',
                 f'<text x="{right + 10}" y="{tb + 4:.0f}" fill="{c}">{m["id"]} {pct(m["after"])}</text>']
     return "\n".join(out + ["</svg>"])
 
 
-def dashboard(metas, trades: dict, teaser: str = "") -> str:
+def dashboard(metas, trades: dict, teaser: str = "", tests: int | None = None) -> str:
     """The front page from the live reviews: headline, tiles, the next review's teaser, verdict counts, the
     book-against-judged chart, the review table and a link to the newest trade page.
-    `trades`: review id -> trades on its live trade page."""
+    `trades`: review id -> trades on its live trade page. `tests`: tests run so far (tests_run); none given, one a review."""
     sys.path.insert(0, str(Path(__file__).parent))
     from bar import tradeable_t
     count = {v: sum(m["verdict"] == v for m in metas) for v in VERDICTS}
     tiles = "".join([
         _tile("Ideas tested", len(metas), "one new review every Tuesday"),
         _tile("Tradeable", count["Tradeable"], f"of {len(metas) - count['pending']} judged so far"),
-        _tile("Bar for the next idea", f"t ≥ {tradeable_t(len(metas) + 1):.2f}", "rises with every idea tested"),
+        _tile("Bar for the next idea", f"t ≥ {tradeable_t((tests or len(metas)) + 1):.2f}",
+              "rises with every test; one idea can take several"),
         _tile("Trades analysed", f"{sum(trades.values()):,}", "every one shown, exhibit by exhibit")])
     shown = [v for v in VERDICTS if count[v] or v != "too few trades"]
     bar = "".join(f'<div style="flex:{count[v]};background:{COLOUR[v]}"></div>' for v in shown if count[v])
     legend = "".join(f'<div>{badge(v)} <span class="mono">{count[v]}</span></div>' for v in shown)
-    drawn = _with_figures(metas)
+    drawn = _same_market(_with_figures(metas))
     smaller = sum(m["after"] < m["in_book"] for m in drawn)
     panels = (f'<div class="panels">\n<div class="card">\n<div class="lab">The average trade: on the author\'s data, '
               f'and on data it was judged on</div>\n{slope(metas)}\n<div class="note">Average trade after costs; for a '
               f'portfolio, the average month. Dashed line: zero. In {smaller} of {len(drawn)} reviews it was smaller '
-              f'on the judged data.</div>\n</div>\n'
+              f'on the judged data.{_other_markets_note(metas)}</div>\n</div>\n'
               f'<div class="card">\n<div class="lab">Verdicts so far</div>\n<div class="vbar">{bar}</div>\n'
               f'<div class="legend">{legend}</div>\n</div>\n</div>')
     out = [HERO, f'<div class="tiles">{tiles}</div>', "", teaser, panels, "", review_table(metas, trades), ""]
@@ -233,7 +258,7 @@ def review_table(metas, trades) -> str:
         lines.append(f'| {badge(m["verdict"])} | [{m["id"]} {m["title"]}](reviews/{m["id"]}.md) | {m["source"]} '
                      f'| {book} | {judged} | {link} |')
     return "\n".join(lines) + "\n\n*Book* and *Judged*: the average trade after costs (for a portfolio, the average " \
-                              "month) on the author's data, and on the data the review was judged on.\n"
+                              f"month) on the author's data, and on the data the review was judged on.{_other_markets_note(metas)}\n"
 
 
 def read_next(meta, metas, n=2):

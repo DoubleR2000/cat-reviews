@@ -271,6 +271,39 @@ def test_santas_judged_average_is_the_published_trades_own():
     assert meta["after"] == pytest.approx(sum(net) / len(net), abs=5e-6)
 
 
+def test_the_next_bar_counts_tests_not_reviews(tmp_path):
+    for code, plan in [("one", "t ≥ 2.39 (`tools/bar.py 6`)"), ("three", "`bar.py 23`, `bar.py 24 --sd 1`, `tools/bar.py 25`")]:
+        (tmp_path / code).mkdir()
+        (tmp_path / code / "PLAN.md").write_text(plan, encoding="utf-8")
+    live = [_m("I-1") | {"code": "one"}, _m("I-2") | {"code": "none", "also_code": ["three"]}]
+    assert build_index.tests_run(live, tmp_path) == 25
+    assert build_index.tests_run(live[:1], tmp_path) == 6
+    assert build_index.tests_run([_m("I-3") | {"code": "none"}] * 3, tmp_path) == 3  # no plan: one a review
+    assert "t ≥ 2.89" in build_index.dashboard(live, {}, tests=25)
+
+
+def test_a_review_judged_on_other_markets_gets_no_line_and_no_place_in_the_count():
+    figures = {"in_book": 0.01, "after": 0.02}
+    santa, other = _m("I-063") | figures, _m("I-1") | figures
+    lines = lambda *metas: build_index.slope(list(metas)).count('stroke-width="2.2"')
+    assert lines(santa, other) == 1 and build_index.slope([santa]).count("<circle") == 2
+    html = build_index.dashboard([santa, other], {})
+    assert "In 0 of 1 reviews" in html and html.count("I-063 compares different markets") == 2  # chart and table
+    assert "different markets" not in build_index.dashboard([other], {})
+
+
+def test_every_page_carries_a_share_preview_of_its_own(tmp_path):
+    out = _build_with(tmp_path)
+    tag = lambda html, name: re.search(rf'<meta property="og:{name}" content="([^"]*)"', html).group(1)
+    pages = {p.relative_to(out).as_posix(): p.read_text(encoding="utf-8") for p in out.rglob("index.html")}
+    for rel, html in pages.items():
+        assert tag(html, "title") and tag(html, "url").endswith(rel.removesuffix("index.html")), rel
+        assert (out / tag(html, "image").split("/cat-reviews/")[1]).exists(), rel
+        assert f'<meta name="description" content="{tag(html, "description")}">' in html, rel
+    reviews = [tag(html, "description") for rel, html in pages.items() if rel.startswith("reviews/")]
+    assert len(set(reviews)) == len(reviews) == len(LIVE)
+
+
 def test_dashboard_points_to_the_newest_trade_page():
     html = _dash()
     strip = html.split('<div class="trade-strip">', 1)[1].split("</div>\n</div>", 1)[0]

@@ -14,8 +14,10 @@ docs/index.md), with the next review's teaser from docs/coming.yml above them un
 A review's companion page, docs/trades/<id>.md (made by tools/trade_report.py), is built only while its
 review is live, is linked from the end of the review, and stays out of the menu (not_in_nav in mkdocs.yml).
 """
+import html
 import re
 import sys
+import textwrap
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -70,9 +72,9 @@ def _live(config):
 _IMG = re.compile(r'<img [^>]*src="([^"]+)"[^>]*>')
 
 
-def on_page_content(html, page, config, files):
+def on_page_content(content, page, config, files):
     """Every chart in a page opens full size on a tap: a phone shows it full screen, where pinch-zoom works."""
-    return _IMG.sub(lambda m: f'<a class="zoom" href="{m.group(1)}">{m.group(0)}</a>', html)
+    return _IMG.sub(lambda m: f'<a class="zoom" href="{m.group(1)}">{m.group(0)}</a>', content)
 
 
 def on_post_build(config):
@@ -80,7 +82,19 @@ def on_post_build(config):
     out.write_text(build_index.feed(_live(config), config["site_url"]), encoding="utf-8")
 
 
+def _description(meta, markdown, src: str) -> str | None:
+    """What a shared link or a search result says under the title; None on a page with nothing of its own to say."""
+    if "source" in meta:
+        return f"{meta['source']}: tested after costs, on data its author never used."
+    if src.startswith(f"{TRADES}/"):
+        return "Every trade of the review, exhibit by exhibit: where the money comes from, and when it works best."
+    text = build_index.summary(markdown).replace("`", "")
+    return None if MARKER in markdown or not text else textwrap.shorten(text, 200, placeholder="…")
+
+
 def on_page_markdown(markdown, page, config, files):
+    if description := page.meta.get("description") or _description(page.meta, markdown, page.file.src_uri):
+        page.meta["description"] = html.escape(description)  # the theme prints it as it is, inside quotes
     markdown = markdown.replace(AFFILIATE, WITH_TAG if config["extra"].get("amazon_tag") else NO_LINKS)
     if MARKER in markdown:
         live = _live(config)
@@ -89,7 +103,7 @@ def on_page_markdown(markdown, page, config, files):
         teaser = build_index.coming(entries, today())
         trades = {m["id"]: build_index.trades_on_page(p.read_text(encoding="utf-8"))
                   for m in live if (p := Path(config["docs_dir"]) / TRADES / f'{m["id"]}.md').exists()}
-        return markdown.replace(MARKER, build_index.dashboard(live, trades, teaser))
+        return markdown.replace(MARKER, build_index.dashboard(live, trades, teaser, build_index.tests_run(live)))
     if page.meta.get("id") and page.file.src_uri.startswith("reviews/"):
         md = Path(page.file.src_uri).name  # file.name has no ".md"
         if (Path(config["docs_dir"]) / TRADES / md).exists():

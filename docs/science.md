@@ -1,3 +1,9 @@
+---
+description: >-
+  Believe a trading idea only as far as it survives a test that could have proved it wrong. The method behind every
+  review on this site.
+---
+
 # The scientific method
 
 Every review on this site is an attempt to apply one rule:
