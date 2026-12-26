@@ -84,6 +84,8 @@ def on_post_build(config):
 
 def _description(meta, markdown, src: str) -> str | None:
     """What a shared link or a search result says under the title; None on a page with nothing of its own to say."""
+    if meta.get("verdict") == "pending":
+        return f"{meta['source']}: rebuilt from the published rules. Verdict pending."
     if "source" in meta:
         return f"{meta['source']}: tested after costs, on data its author never used."
     if src.startswith(f"{TRADES}/"):

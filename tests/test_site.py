@@ -302,6 +302,18 @@ def test_every_page_carries_a_share_preview_of_its_own(tmp_path):
         assert f'<meta name="description" content="{tag(html, "description")}">' in html, rel
     reviews = [tag(html, "description") for rel, html in pages.items() if rel.startswith("reviews/")]
     assert len(set(reviews)) == len(reviews) == len(LIVE)
+    for page in LIVE:
+        pending = build_index.read(page)[0]["verdict"] == "pending"
+        assert ("never used" in tag(pages[f"reviews/{page.stem}/index.html"], "description")) != pending, page.stem
+
+
+def test_the_built_home_page_shows_the_bar_after_the_tests_run_so_far(tmp_path):
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    from bar import tradeable_t
+    tests = build_index.tests_run([build_index.read(p)[0] for p in LIVE])
+    assert tests > len(LIVE)  # else this could not tell tests from reviews
+    assert f"t ≥ {tradeable_t(tests + 1):.2f}" in _page(_build_with(tmp_path), "index.html")
 
 
 def test_dashboard_points_to_the_newest_trade_page():
