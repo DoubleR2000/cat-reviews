@@ -98,6 +98,27 @@ def both_units_at_once(daily, t, cost):
                           units=both.select(pl.when("deep").then(2).otherwise("units")).to_series())
 
 
+def per_dollar_own_length(daily, t, since):
+    """Every unit once, each against the uptrend holds as long as its own; t from the scatter between trades, since a
+    trade's two units end together."""
+    at, usual = {d: i for i, d in enumerate(daily["date"])}, {}
+    cost, extra, units = float((t["ret"] - t["net"])[0]), [], []
+    close = daily["close"].to_list()
+    for x in t.iter_rows(named=True):
+        over = 0.0
+        for bought in filter(None, (x["entry"], x["added"])):
+            days = at[x["exit"]] - at[bought]
+            if days not in usual:
+                usual[days] = forward(daily, days).filter(pl.col("uptrend") & (pl.col("date") >= since))["ret"].mean()
+            over += close[at[x["exit"]]] / close[at[bought]] - 1 - cost - usual[days]
+        extra.append(over)
+        units.append(x["units"])
+    extra, units = np.array(extra), np.array(units)
+    edge = extra.sum() / units.sum()
+    spread = np.sqrt(((extra - edge * units) ** 2).sum() * len(units) / (len(units) - 1)) / units.sum()
+    return {"edge": float(edge), "t": float(edge / spread)}
+
+
 def t_with_overlap(sample, pool, hold):
     """Welch's t with the standard error of the pool's mean widened for holds of `hold` days that start one day apart
     (Newey and West, hold - 1 lags)."""
@@ -206,7 +227,17 @@ def spy(tr, cost):
     for line in SELL_LINES:
         s = between(trades(tr, exit_=line, cost_side=cost), SPLIT, END)
         sweep[str(line)] = short(judge(tr, s, SPLIT), s)
-    return {"crash": how_close(tr, cost), "sell_line": sweep, "by_units": sized,
+    lengths = {}
+    for n in (3, 5, 6):
+        s = between(trades(tr, cost_side=cost, n=n), SPLIT, END)
+        lengths[str(n)] = short(judge(tr, s, SPLIT), s)
+    net, overnight = t["net"].to_numpy(), dict(d.select("date", "gap").iter_rows())
+    jump = pl.Series([np.mean([overnight[x] for x in (a, b) if x]) for a, b in t.select("entry", "added").iter_rows()])
+    up = d.filter(pl.col("uptrend") & pl.col("gap").is_not_null())["gap"]
+    return {"crash": how_close(tr, cost), "sell_line": sweep, "rsi_length": lengths,
+            "per_dollar_own_length": per_dollar_own_length(tr, t, SPLIT), "next_trade_correlation": float(np.corrcoef(net[1:], net[:-1])[0, 1]),
+            "jump_after_a_buy": {"per trade": float(jump.mean()), "one unit": float(jump.filter(t["units"] == 1).mean())},
+            "sale_gap_t": float(welch_t(pl.Series([overnight[x] for x in t["exit"]]), up)), "by_units": sized,
             "per_dollar": per_dollar(t["net"], t["units"], base[v["hold_bars"]]), "on_account": float((t["net"] * t["units"] / 2).mean()),
             "first_unit_only": short(judge(tr, first, SPLIT), first), "entries_under_25": int((rsi_at_entry < 25).sum()),
             "levels_25_20": short(judge(tr, lower, SPLIT), lower) | {"won": float((lower["net"] > 0).mean())},

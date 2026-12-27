@@ -39,13 +39,13 @@ def _trade(dates, close, start, end, added, buys, cost_side):
             "ret": float(np.mean(units)), "unit_sum": float(np.sum(units)), "net": float(np.mean(units)) - 2 * cost_side}
 
 
-def trades(daily, entry=30, add=25, exit_=55, cost_side=0.0, still_open=False):
+def trades(daily, entry=30, add=25, exit_=55, cost_side=0.0, still_open=False, n=4):
     """One row per closed trade: entry, second-unit (or null) and exit dates, bars held, units, return, net.
 
     ret = the average of the units' returns (per cash invested); unit_sum = their sum (per unit of size).
-    still_open: also the trade open on the last bar, valued at its close, with no exit date.
+    still_open: also the trade open on the last bar, valued at its close, with no exit date. n: the RSI's length.
     """
-    d = with_indicators(daily)
+    d = with_indicators(daily, n=n)
     dates, close, rsi, up = d["date"].to_list(), d["close"].to_numpy(), d["rsi"].to_numpy(), d["uptrend"].to_numpy()
     rows, buys, start = [], [], None
     for i in range(len(close)):

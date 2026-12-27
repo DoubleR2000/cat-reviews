@@ -53,6 +53,7 @@ RealTest lists each unit as a trade of its own, so on the made-up prices it list
 The account is $100,000: half of it is for each unit, split evenly between the markets that have a price that day. So with several markets a second unit can be larger or
 smaller than the first, if a market joined or left in between. The RealTest script lists trades only: for the ordinary hold and the edge, run the Python one.
 The script's notes say how to use Yahoo's prices instead of files. We haven't tested that.
+As the script reads them, Yahoo's prices don't have the dividends in, so the rule sees an ex-dividend drop as a fall and its trades can differ from the review's.
 
 ## Do both engines agree?
 
@@ -92,7 +93,8 @@ For each of the 55 ETFs in [markets.csv](markets.csv) (ticker, ISIN, currency, g
   `close` adjusted for splits only, `RealClose` as traded. Ours end on 1 December 2026.
 - `dividends/<ISIN>.csv`, columns `type,ex_date,pay_date,value,currency,...`, one row
   per dividend (`type` = `div`), amounts as paid. A fund that pays none (GLD) has a header-only file.
-  A missing file is not reported: that market runs as if it paid nothing. We hold none for the FTSE 100 and DAX funds.
+  A missing file is not reported: that market runs as if it paid nothing. We hold none for the FTSE 100 and DAX funds:
+  both reinvest their dividends, so their prices already include them.
 
 `checks.py` also needs Kenneth French's daily factors file, for the T-bill rate:
 `data/french/2026-10-27/F-F_Research_Data_Factors_daily_CSV.zip`.
@@ -109,7 +111,7 @@ lines (MIDD) take GBP dividends × 100. The stored files are never changed.
 
 1. `python run.py` prints every market and period. The next steps need `python run.py --live` (about 20 minutes), which also writes `numbers.json`, the
    Python trades and daily returns (`data/rt/rsi_out/`), and RealTest's CSVs with dividends in, plus `symbols.csv`
-   (a fine TickSize, so that small prices aren't rounded to the cent).
+   (a fine TickSize: without it our RealTest runs rounded fills to the cent).
 2. In RealTest: import and test `rt/rsi_powerzones.rts` (each unit is its own strategy).
 3. `python compare.py` checks Python and RealTest list the same trades, second units and exits (exit 0 = agree; exits
    on a day RSI(4) closed within 0.001 of 55 are counted as ties and set aside).

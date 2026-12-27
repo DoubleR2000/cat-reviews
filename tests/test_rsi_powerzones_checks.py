@@ -61,6 +61,16 @@ def test_two_units_at_once_when_the_first_signal_is_already_deep(study):
     assert got["units"] == 2 and got["net"] == pytest.approx(alone if deep else every["ret"][0])
 
 
+def test_every_unit_is_set_against_holds_of_its_own_length(study):
+    d = bars([100 + i for i in range(300)])
+    close = d["close"].to_list()
+    row = lambda a, b, c: {"entry": d["date"][a], "added": d["date"][b] if b else None, "exit": d["date"][c], "units": 2 if b else 1, "ret": 0.0, "net": -0.001}  # noqa: E731
+    t = pl.DataFrame([row(250, 252, 255), row(260, None, 262)], infer_schema_length=None)
+    usual = lambda n: np.mean([close[i + n] / close[i] - 1 for i in range(199, 300 - n)])  # noqa: E731
+    want = [close[255] / close[250] - 1 - usual(5), close[255] / close[252] - 1 - usual(3), close[262] / close[260] - 1 - usual(2)]
+    assert study["checks"].per_dollar_own_length(d, t, date(2018, 1, 1))["edge"] == pytest.approx(np.mean(want) - 0.001)
+
+
 def test_overlap_widens_the_t_and_one_day_holds_leave_it_alone(study):
     pool, sample = np.repeat([0.01, -0.01, 0.02, -0.02], 10), np.array([0.03, 0.01, 0.02])
     t = study["checks"].t_with_overlap

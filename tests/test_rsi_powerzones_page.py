@@ -30,10 +30,10 @@ def has(*words):
 
 
 def test_the_verdict_paragraph():
-    has(f"the average trade made {V['trade_mean']:.2%} after costs", f"An ordinary four-day hold in an uptrend made {V['baseline_mean']:.2%}",
+    has(f"the average trade made {V['trade_mean']:.2%} after costs", f"An ordinary uptrend hold, bought on any day SPY closed above its 200-day average and kept four days, made {V['baseline_mean']:.2%}",
         f"The edge is {V['edge']:.2%} on {V['trades']} trades, t = {V['welch_t']:.2f}",
         f"The next open was tested afterwards: the edge is {EACH['SPY']['next_open']['edge']:.2%}, t = {EACH['SPY']['next_open']['t']:.2f}",
-        f"every dollar once instead of every trade and the edge is {SPY['per_dollar']['edge']:.2%}, t = {SPY['per_dollar']['t']:.2f}: under the line",
+        f"every dollar once instead of every trade and the edge is {SPY['per_dollar']['edge']:.2%}, t = {SPY['per_dollar']['t']:.2f}, under the line; against holds as long as each unit's own it is {SPY['per_dollar_own_length']['edge']:.2%}, t = {SPY['per_dollar_own_length']['t']:.2f}",
         f"bought one unit made {SPY['by_units']['one unit']['mean']:.2%} on average", f"made {SPY['by_units']['two units']['mean']:.2%}.",
         f"SPY earns {pct(EACH['SPY']['next_open']['mean'])} a trade, not {pct(V['trade_mean'])}")
     assert V["hold_bars"] == 4 and V["verdict"] == "Tradeable" and EACH["SPY"]["next_open"]["t"] >= 2.39
@@ -86,9 +86,9 @@ def test_one_unit_or_two():
     p, f = SPY["per_dollar"], SPY["first_unit_only"]
     twice, before_costs = SPY["both_at_once"], SPY["by_units"]["two units"]["mean"] + 2 * NUMBERS["SPY"]["cost_side"]
     has(f"| {pct(V['trade_mean'])} | {pct(V['edge'])} | {V['welch_t']:.2f} |", f"| Each dollar put in once | {pct(p['mean'])} | {pct(p['edge'])} | {p['t']:.2f} |",
-        f"| Each trade's gain on the whole account | {pct(SPY['on_account'])} |", f"The two-unit trades made {before_costs:.2%} before costs",
+        f"| Each trade's gain on the whole account | {pct(SPY['on_account'])} |", f"The two-unit trades made {SPY['by_units']['two units']['mean']:.2%} after costs and {before_costs:.2%} before",
         f"the edge is {pct(twice['edge'])}, t = {twice['t']:.2f}: just over the line", f"the other {twice['book_won']:.1%} and {pct(twice['book_units_added'])}",
-        f"an ordinary seven-day hold in an uptrend made {SPY['by_units']['two units']['usual_hold_as_long']:.2%}",
+        f"the edge is {pct(SPY['per_dollar_own_length']['edge'])}, t = {SPY['per_dollar_own_length']['t']:.2f}", f"an ordinary seven-day hold in an uptrend, before costs, made {SPY['by_units']['two units']['usual_hold_as_long']:.2%}",
         f"makes {pct(f['mean'])} a trade, edge {pct(f['edge'])}, t = {f['t']:.2f}: {f['verdict']}", f"on {SPY['entries_under_25']} of the 80 days SPY was bought")
     assert round(SPY["by_units"]["two units"]["days"]) == 7
 
@@ -103,7 +103,7 @@ def test_the_portfolio_table_and_cash():
     has(f"It holds a position on {d['to 2017']:.0%} of days up to 2017 and {d['2018 on']:.0%} since", f"bills paid {CASH['bills_a_year']:.1%} a year",
         f"makes {CASH['strategy_cagr_with_bills']:.1%} a year instead of {CASH['strategy_cagr']:.1%} (the table's {NEW['portfolio']['strategy']['cagr']:.2%} runs", f"with the rest in bills, makes {CASH['same_capital_with_bills']:.1%}",
         f"it scores {CASH['strategy']['over_bills']:.2f} and SPY {CASH['hold']['over_bills']:.2f} (over zero, on the same days: {CASH['strategy']['at_zero']:.2f} and {CASH['hold']['at_zero']:.2f})",
-        f"Of the {CASH['us_funds']} US-listed funds the strategy then beats holding in {CASH['strategy_ahead']['over_bills']}, not {CASH['strategy_ahead']['at_zero']}")
+        f"Of the {CASH['us_funds']} US-listed funds the strategy then beats holding in {CASH['strategy_ahead']['over_bills']}, against {CASH['strategy_ahead']['at_zero']} with cash at nothing on the same days")
     assert CASH["last_day"] == "2026-09-30"
 
 
@@ -164,10 +164,26 @@ def test_what_was_checked_after_the_run():
         has(f"| {days} | {f['win_rate']:.0%} | {pct(f['avg_win'])} | {pct(f['avg_loss'])} | {f['win_loss']:.2f} | {pct(f['mean'])} | {f['std']:.2%} | {pct(f['base_mean'])} | "
             f"{f['welch_t']:.2f} | {f['perm_p']:.3f} |")
     s = SPY["after_signal"]
-    has(f"({s['1']['signal_sd']:.2%} against {s['1']['uptrend_sd']:.2%} at one day)", "p is " + ", ".join(f"{s[h]['spacing_kept_p']:.3f}" for h in ("1", "5")) + f" and {s['10']['spacing_kept_p']:.3f}")
+    has(f"({s['1']['signal_sd']:.2%} against {s['1']['uptrend_sd']:.2%} at one day)", "gives p = " + ", ".join(f"{s[h]['spacing_kept_p']:.3f}" for h in ("1", "5")) + f" and {s['10']['spacing_kept_p']:.3f}")
     five = [v["periods"]["2018 on"]["forward"]["5"] for v in NUMBERS.values() if v["group"] != "US broad"]
     has(f"in {sum(f['mean'] > f['base_mean'] for f in five)} of {len(five)} markets")
     assert all(f["perm_p"] >= 0.05 for f in five) and all(f["welch_t"] < 2 for f in table.values())
     weeks = (date(2026, 12, 1) - date(2018, 1, 1)).days // 7 + 1          # calendar weeks, 1 January 2018 was a Monday
     others = NUMBERS["SPY"]["others_overlap_2018_on"]
     has(f"{others['trades']:,} trades start in {others['weeks']} of the period's {weeks} weeks, about nine a week, and {others['in_anchor_weeks']:.0%} of them")
+
+
+def test_the_rsis_length_and_the_morning_after():
+    n = SPY["rsi_length"]
+    has(f"and t is {n['5']['t']:.2f} and {n['6']['t']:.2f}: Marginal", f"the edge is {pct(n['3']['edge'])}, t = {n['3']['t']:.2f}")
+    assert n["5"]["verdict"] == n["6"]["verdict"] == "Marginal" and round(n["5"]["worst"], 3) == round(n["6"]["worst"], 3) == -0.173
+    jump, gap = SPY["jump_after_a_buy"], SPY["gap"]
+    has(f"the average trade loses more, {jump['per trade']:.2%}", f"at once: {jump['one unit']:.2%} by the morning",
+        f"opened {gap['sales']:.2%} higher on average, against {gap['uptrend days']:.2%} after any uptrend day", f"within luck (t = {SPY['sale_gap_t']:.2f})",
+        f"the correlation is −{abs(SPY['next_trade_correlation']):.2f}")
+
+
+def test_the_books_years_beside_an_ordinary_hold():
+    has("| 1993–2017 | 200 | 89.5% | +1.14% | +0.19% | +0.95% | +9.71 |")       # the reader's script prints the same row on SPY's file
+    shy = EACH["SHY"]
+    has(f"(SHY) are among the 22 (t = {shy['signal_over_any_entry_t']:.2f}), and their average trade lost {abs(NUMBERS['SHY']['periods']['2018 on']['30/25']['avg_net']):.2%}")

@@ -7,7 +7,7 @@ Notes:
 	Each unit is its own strategy: u1 buys on the close when above the 200-day SMA and RSI(4) < entry;
 	u2 buys the second unit on a later close while u1 holds and RSI(4) < add; both sell on the close when
 	RSI(4) > 55. Fixed $1m a unit on a large account, so units never compete for capital; returns are
-	read from PriceIn / PriceOut, costs applied in Python. RT seeds RSI from zero (not Wilder's average):
+	read from PriceIn / PriceOut, costs applied in Python. By default RT seeds RSI from zero (not Wilder's average):
 	it differs only in the first ~16 bars, long before the 200-day SMA exists.
 
 Import:
