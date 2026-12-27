@@ -1,10 +1,11 @@
-"""The simulations behind "The tools behind every verdict" (docs/learn/quant/tools.md).
+"""The simulations behind "Eight ways a backtest lies to you" (docs/learn/quant/tools.md).
 
 Each one builds data where we set the true answer, then lets a tool find it. Seeded, so anyone re-running gets the
-same numbers. Prints each against its known answer; --live also writes learn/numbers.json, which the page quotes.
+same numbers. Prints each one's result; --live also writes learn/numbers.json, which the page quotes.
+From the learn folder (README.md there has the set-up and every "Try it"):
 
-    C:\\Python311\\python.exe learn\\sims.py          # prints
-    C:\\Python311\\python.exe learn\\sims.py --live   # also writes learn/numbers.json
+    python sims.py          # prints
+    python sims.py --live   # also writes numbers.json
 """
 import importlib.util
 import json
@@ -16,7 +17,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 2026
-K_NOW = 12          # ideas tested when this page was written: the bar was t >= 2.64
+K_NOW = 12          # the test whose bar section 5 uses: t >= 2.64
 
 
 def _load(name, path):
@@ -45,9 +46,9 @@ def dead_strategy_ts(runs=10_000, trades=80, days=250, sd=0.03):
     return np.array([welch_t(rng.normal(0, sd, trades), rng.normal(0, sd, days)) for _ in range(runs)])
 
 
-def t_value(runs=10_000, trades=80, **kw):
+def t_value(runs=10_000, trades=80, days=250, sd=0.03):
     """How often does a strategy with no edge reach t >= 2?"""
-    ts = dead_strategy_ts(runs, trades, **kw)
+    ts = dead_strategy_ts(runs, trades, days, sd)
     return {"runs": runs, "trades": trades, "share_t2": float((ts >= 2).mean()),
             "known": 1 - NormalDist().cdf(2), "largest_t": float(ts.max())}
 
@@ -79,48 +80,61 @@ def baseline(runs=2000, years=30, hold=5, trades=500, drift=0.0005, sd=0.01):
             "share_t2_vs_baseline": float((vs_base >= 2).mean())}
 
 
+def dead_idea_ts(runs=4000, ideas=50, trades=250, sd=0.03):
+    """The t of every dead idea: one row for each of `runs` batches of `ideas`."""
+    rng = np.random.default_rng(SEED)
+    return np.array([one_sample_t(rng.normal(0, sd, (ideas, trades))) for _ in range(runs)])
+
+
 def best_of_dead_ideas(runs=4000, ideas=50, trades=250, sd=0.03):
     """The best t in each of `runs` batches of `ideas` dead ideas."""
-    rng = np.random.default_rng(SEED)
-    return np.array([one_sample_t(rng.normal(0, sd, (ideas, trades))).max() for _ in range(runs)])
+    return dead_idea_ts(runs, ideas, trades, sd).max(axis=1)
 
 
-def rising_bar(runs=4000, ideas=50, **kw):
-    """Fifty dead ideas tested; the best t of the fifty, against t >= 2 and against the bar for the 50th idea."""
-    best = best_of_dead_ideas(runs, ideas, **kw)
+def rising_bar(runs=4000, ideas=50, trades=250, sd=0.03):
+    """Fifty dead ideas tested; the best t of the fifty, against t >= 2 and against the bar for the 50th idea. Then as
+    the reviews do it: the first idea against the first bar, the second against the second, and so on."""
+    ts = dead_idea_ts(runs, ideas, trades, sd)
+    best, own_bars = ts.max(axis=1), np.array([bar.tradeable_t(k) for k in range(1, ideas + 1)])
     b = bar.tradeable_t(ideas)
     return {"runs": runs, "ideas": ideas, "bar": b, "share_best_t2": float((best >= 2).mean()),
-            "share_best_bar": float((best >= b).mean()), "median_best_t": float(np.median(best))}
+            "share_best_bar": float((best >= b).mean()),
+            "share_any_own_bar": float((ts >= own_bars).any(axis=1).mean()), "median_best_t": float(np.median(best))}
 
 
 def power(runs=10_000, edge=0.005, sd=0.03, trades=80, k=K_NOW):
-    """A real edge of 0.5% a trade. How often does it clear today's bar with 80 trades?"""
+    """A real edge of 0.5% a trade. How often does it clear the k-th test's bar with 80 trades?"""
     rng = np.random.default_rng(SEED)
     b = bar.tradeable_t(k)
     ts = one_sample_t(rng.normal(edge, sd, (runs, trades)))
     return {"runs": runs, "edge": edge, "sd": sd, "trades": trades, "bar": b,
             "share_clears": float((ts >= b).mean()),
             "formula": 1 - NormalDist().cdf(b - edge / sd * np.sqrt(trades)),
-            "detectable_edge": bar.detectable_edge(sd / np.sqrt(trades), k),
+            "detectable_edge": float(bar.detectable_edge(sd / np.sqrt(trades), k)),
             "cases_needed": bar.cases_needed(sd, edge, k)}
 
 
 def overlap(runs=1000, days=2520, hold=20, sd=0.01):
-    """Pure noise, a 20-day hold entered every day: neighbouring trades share 19 of their 20 days."""
+    """Pure noise, a 20-day hold entered every day: neighbouring trades share 19 of their 20 days. Newey-West twice:
+    out to the last day two trades share (L = hold - 1), and about four times as far."""
     rng = np.random.default_rng(SEED)
-    naive, nw = [], []
+    naive, nw, nw_long = [], [], []
+    long_lags = 4 * hold - 1
     for _ in range(runs):
         r = np.convolve(rng.normal(0, sd, days), np.ones(hold), "valid")
         naive.append(one_sample_t(r))
         X = np.ones((len(r), 1))
         nw.append(r.mean() / newey_west_se(X, r - r.mean(), lags=hold - 1)[0])
-    naive, nw = np.abs(naive), np.abs(nw)
+        nw_long.append(r.mean() / newey_west_se(X, r - r.mean(), lags=long_lags)[0])
+    naive, nw, nw_long = np.abs(naive), np.abs(nw), np.abs(nw_long)
     return {"runs": runs, "hold": hold, "share_naive": float((naive >= 2).mean()),
-            "share_nw": float((nw >= 2).mean()), "known": 2 * (1 - NormalDist().cdf(2))}
+            "share_nw": float((nw >= 2).mean()), "long_lags": long_lags,
+            "share_nw_long": float((nw_long >= 2).mean()), "known": 2 * (1 - NormalDist().cdf(2))}
 
 
-def worst_fills(runs=1, days=7560, trades=1000, hold=4, true_edge=0.007, sd=0.01, gap=0.003, wick=0.005):
-    """Bars with an edge planted at the close; the same trades filled at the entry bar's high and the exit's low."""
+def worst_fills(days=7560, trades=1000, hold=4, true_edge=0.007, sd=0.01, gap=0.003, wick=0.005):
+    """Bars with no edge; `true_edge` is added to each trade's result. The same trades at the close, then filled at the
+    entry bar's high and the exit bar's low."""
     rng = np.random.default_rng(SEED)
     close = 100 * np.cumprod(1 + rng.normal(0.0003, sd, days))
     open_ = np.r_[close[0], close[:-1]] * (1 + rng.normal(0, gap, days))
@@ -132,16 +146,18 @@ def worst_fills(runs=1, days=7560, trades=1000, hold=4, true_edge=0.007, sd=0.01
     at_worst = low[exit_] / high[entry] - 1 + true_edge
     base = close[hold:] / close[:-hold] - 1
     return {"trades": trades, "true_edge": true_edge, "edge_close": float(at_close.mean() - base.mean()),
-            "edge_worst": float(at_worst.mean() - base.mean()),
+            "edge_worst": float(at_worst.mean() - base.mean()), "trade_worst": float(at_worst.mean()),
             "mean_range": float((high / low - 1).mean())}
 
 
 def concentration(trades=79, mean=0.0005, sd=0.02, lucky=0.25):
-    """79 ordinary trades and one lucky one. Where does the profit come from?"""
+    """79 ordinary trades and one lucky one. Where does the profit come from? Raises ValueError when there is none."""
     rng = np.random.default_rng(SEED)
     ordinary = rng.normal(mean, sd, trades)
     allt = np.r_[ordinary, lucky]
     logs = np.sort(np.log1p(allt))[::-1]
+    if logs.sum() <= 0:
+        raise ValueError(f"no profit to share out: summed log return {logs.sum():+.4f} on {len(allt)} trades")
     return {"trades": trades + 1, "lucky": lucky, "share_best_1": float(logs[0] / logs.sum()),
             "t_all": float(one_sample_t(allt)), "t_without_best": float(one_sample_t(ordinary)),
             "edge_all": float(allt.mean()), "edge_without_best": float(ordinary.mean())}

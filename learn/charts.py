@@ -1,7 +1,7 @@
 """The two charts of "Eight ways a backtest lies to you": every simulated run, not one lucky line.
 
-    C:\\Python311\\python.exe learn\\charts.py          # says what it would write
-    C:\\Python311\\python.exe learn\\charts.py --live   # writes docs/img/learn/*.png
+    python charts.py          # says what it would write
+    python charts.py --live   # writes docs/img/learn/*.png
 """
 import sys
 from pathlib import Path

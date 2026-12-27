@@ -26,6 +26,7 @@
   "bar": 3.090232306167813,
   "share_best_t2": 0.67775,
   "share_best_bar": 0.05,
+  "share_any_own_bar": 0.17875,
   "median_best_t": 2.2023045234965917
  },
  "power": {
@@ -44,6 +45,8 @@
   "hold": 20,
   "share_naive": 0.65,
   "share_nw": 0.105,
+  "long_lags": 79,
+  "share_nw_long": 0.064,
   "known": 0.045500263896358195
  },
  "worst_fills": {
@@ -51,6 +54,7 @@
   "true_edge": 0.007,
   "edge_close": 0.006179206837492286,
   "edge_worst": -0.009694532729387164,
+  "trade_worst": -0.008472591060794303,
   "mean_range": 0.01658943160813325
  },
  "concentration": {
