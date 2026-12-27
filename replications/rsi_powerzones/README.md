@@ -4,6 +4,7 @@ Review: https://doubler2000.github.io/cat-reviews/reviews/I-041/ — verdict **T
 
 Above the 200-day average, buy at the close when the 4-day RSI closes under 30. Buy a second, equal unit at a later close under 25 while the first is held.
 Sell everything at the close when RSI(4) closes above 55. A first signal already under 25 is still one unit.
+RSI is Wilder's and the average is a simple one, both on closes. A unit is half the account.
 
 ## Your prices
 
@@ -23,15 +24,17 @@ move the MADE_UP file to any other folder. What this study needs beyond that gui
 
 ## Run it in Python
 
-From this folder (`python` here means the one you made with INSTALL.md: `..\..\venv\Scripts\python.exe`):
+From this folder, `replications\rsi_powerzones` (`python` here means the one you made with INSTALL.md, so type `..\..\venv\Scripts\python.exe` in its place):
 
 ```
 python your_prices.py
 ```
 
 On the made-up prices it prints 135 trades, 87 of them with a second unit. The Return column is the average of the units bought, before costs.
+In the summary, Won and Average are after costs.
 The summary has one line for the years to 2017, which the book's test covers, and one for the years from 2018. Judge the rule on the later ones, once there are 30 trades.
 "Ordinary" is the same market bought on any day it closed above its 200-day average and held as long as the median trade, at no cost.
+"Edge" is Average minus Ordinary.
 The last lines say where the rule stands on the last day of each file: a trade open or not, how many units, RSI(4), and which side of its average the close is.
 Add `--help` for the options. `--cost` is for the round trip (0.10 as shipped); its twin in the RealTest script, `costSide`, is
 for each side (0.05). Change both.
@@ -47,7 +50,7 @@ rt/your_prices.rts
 RealTest lists each unit as a trade of its own, so on the made-up prices it lists 222: 135 for `first_unit` and 87 for `second_unit`. It saves them in
 `your_prices_trades.csv` beside it. Its percentages are after costs; Python's Return column is before.
 The account is $100,000: half of it is for each unit, split evenly between the markets that have a price that day. So with several markets a second unit can be larger or
-smaller than the first, if a market joined or left in between. The ordinary hold and the edge we worked out in Python.
+smaller than the first, if a market joined or left in between. The RealTest script lists trades only: for the ordinary hold and the edge, run the Python one.
 The script's notes say how to use Yahoo's prices instead of files. We haven't tested that.
 
 ## Do both engines agree?
@@ -58,7 +61,7 @@ After the RealTest run, this checks every unit, again from this folder. RealTest
 ..\..\venv\Scripts\python.exe your_prices.py --compare rt\your_prices_trades.csv
 ```
 
-It ends `Python and RealTest: AGREE`, or `DISAGREE` with the units that differ. It checks days and prices, not costs. If a unit is only in Python,
+It ends `Python and RealTest: AGREE`, or `DISAGREE` with the first 20 differences. The number beside either word is how many units Python lists, not how many differ. It checks days and prices, not costs. If a unit is only in Python,
 the market's share of the account may have been too small for one share: raise `AccountSize`. If it prints two different
 returns for a unit, look for a column named `Split` or `RealClose`.
 
@@ -71,6 +74,12 @@ A trade still open on the last day of your prices has no sale yet. Python's list
 ## Change the rule
 
 The sell line is `rsi4 > 55` in `rt/your_prices.rts`, and `exit_=55` in `rules.py` for Python. The review shows what 50 to 65 did on SPY.
+
+1. Work on a copy of this whole folder, beside it in `replications`: our own scripts use `rules.py` too.
+2. Change both lines. The notes in the scripts will still say 55.
+3. Run Python, then Import and Test again in RealTest, and compare. A trade list left over from the old rule gives `DISAGREE`.
+
+An RSI(4) that closes exactly on your new line can split the two engines, as at 55.000.
 
 The rest of this page repeats our own study, which needs the series below. The `data/` paths start from the `cat-reviews` folder; make the folders yourself.
 
