@@ -51,6 +51,7 @@
   "true_edge": 0.007,
   "edge_close": 0.006179206837492286,
   "edge_worst": -0.009694532729387164,
+  "trade_worst": -0.008472591060794303,
   "mean_range": 0.01658943160813325
  },
  "concentration": {

@@ -1,10 +1,12 @@
 """Each teaching simulation must find the answer we built into it (learn/sims.py)."""
 import importlib.util
+import re
 from pathlib import Path
 
 import pytest
 
-_spec = importlib.util.spec_from_file_location("sims", Path(__file__).resolve().parents[1] / "learn" / "sims.py")
+ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("sims", ROOT / "learn" / "sims.py")
 sims = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sims)
 
@@ -47,6 +49,30 @@ def test_worst_fills_cost_about_the_average_bar_range():
 def test_one_lucky_trade_carries_the_profit():
     r = sims.concentration()
     assert r["share_best_1"] > 0.5 and r["t_without_best"] < r["t_all"]
+
+
+def test_no_profit_has_no_share():
+    with pytest.raises(ValueError, match="no profit"):
+        sims.concentration(lucky=-0.5)
+
+
+def test_tools_page_and_its_guide_quote_what_each_try_it_gives():
+    flat = lambda *path: re.sub(r"\s+", " ", ROOT.joinpath(*path).read_text(encoding="utf-8"))  # noqa: E731
+    page, guide = flat("docs", "learn", "quant", "tools.md"), flat("learn", "README.md")
+    tv, oos, base, pw = (sims.t_value(trades=800), sims.out_of_sample(rules=50), sims.baseline(drift=0), sims.power(trades=436))
+    ov, wf, co = (sims.overlap(hold=1), sims.worst_fills(sd=0.005, gap=0.001, wick=0.001), sims.concentration(lucky=0.10))
+    rb = sims.rising_bar(ideas=100)
+    in_ten = lambda share: round(share * 10)  # noqa: E731
+    on_page = ["still about 1 in 44",
+               f"about {in_ten(oos['share_t2_in'])} times in 10", f"1 run in {round(1 / base['share_t2_vs_zero'])}",
+               f"about {in_ten(pw['share_clears'])} times in 10", f"about {in_ten(rb['share_best_t2'])} times in 10. The bar rises to {rb['bar']:.2f}",
+               f"about 1 batch in {round(1 / rb['share_best_bar'])}", f"honest again, at 1 in {round(1 / ov['share_naive'])}",
+               f"move {wf['mean_range']:.2%} a day", f"just: {wf['edge_worst']:+.2%}", f"still {co['share_best_1']:.0%} of the story"]
+    in_guide = [f"`share_t2` {tv['share_t2']:.4f}", f"`share_t2_in` {oos['share_t2_in']:.3f}", f"`share_t2_vs_zero` {base['share_t2_vs_zero']:.3f}",
+                f"`share_best_t2` {rb['share_best_t2']:.4f}", f"`share_clears` {pw['share_clears']:.3f}", f"`share_naive` {ov['share_naive']:.3f}", f"`edge_worst` {wf['edge_worst']:.4f}",
+                f"`share_best_1` {co['share_best_1']:.3f}"]
+    assert abs(1 / tv["share_t2"] - 44) < 1
+    assert [x for x in on_page if x not in page] + [x for x in in_guide if x not in guide] == []
 
 
 def test_the_simulations_repeat_exactly():

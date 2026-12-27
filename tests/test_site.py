@@ -535,7 +535,7 @@ def test_tools_page_quotes_the_simulations_own_numbers():
                 f"{round(rb['share_best_bar'] * rb['runs'])} batches of", one_in(rb["share_best_bar"]),
                 f"t ≥ {pw['bar']:.2f}", one_in(pw["share_clears"]), one_in(pw["formula"]), pct(pw["detectable_edge"]), f"**{pw['cases_needed']}**",
                 pct(pw["edge"]), one_in(ov["known"]),
-                pct(wf["true_edge"]), pct(wf["edge_close"]), f"loses {pct(-wf['edge_worst'])}", pct(wf["mean_range"]),
+                pct(wf["true_edge"]), pct(wf["edge_close"]), f"loses {pct(-wf['trade_worst'])}", f"{pct(-wf['edge_worst'])} worse", pct(wf["mean_range"]),
                 f"**{co['share_best_1'] * 100:.0f}%**", pct(co["edge_all"]), pct(co["edge_without_best"]),
                 f"{co['t_all']:.2f}", f"{co['t_without_best']:.2f}"]
     assert [x for x in expected if x not in page] == []

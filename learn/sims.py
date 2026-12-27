@@ -1,10 +1,11 @@
-"""The simulations behind "The tools behind every verdict" (docs/learn/quant/tools.md).
+"""The simulations behind "Eight ways a backtest lies to you" (docs/learn/quant/tools.md).
 
 Each one builds data where we set the true answer, then lets a tool find it. Seeded, so anyone re-running gets the
-same numbers. Prints each against its known answer; --live also writes learn/numbers.json, which the page quotes.
+same numbers. Prints each one's result; --live also writes learn/numbers.json, which the page quotes.
+From the learn folder (README.md there has the set-up and every "Try it"):
 
-    C:\\Python311\\python.exe learn\\sims.py          # prints
-    C:\\Python311\\python.exe learn\\sims.py --live   # also writes learn/numbers.json
+    python sims.py          # prints
+    python sims.py --live   # also writes numbers.json
 """
 import importlib.util
 import json
@@ -16,7 +17,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 2026
-K_NOW = 12          # ideas tested when this page was written: the bar was t >= 2.64
+K_NOW = 12          # the test whose bar section 5 uses: t >= 2.64
 
 
 def _load(name, path):
@@ -94,7 +95,7 @@ def rising_bar(runs=4000, ideas=50, **kw):
 
 
 def power(runs=10_000, edge=0.005, sd=0.03, trades=80, k=K_NOW):
-    """A real edge of 0.5% a trade. How often does it clear today's bar with 80 trades?"""
+    """A real edge of 0.5% a trade. How often does it clear the k-th test's bar with 80 trades?"""
     rng = np.random.default_rng(SEED)
     b = bar.tradeable_t(k)
     ts = one_sample_t(rng.normal(edge, sd, (runs, trades)))
@@ -132,16 +133,18 @@ def worst_fills(runs=1, days=7560, trades=1000, hold=4, true_edge=0.007, sd=0.01
     at_worst = low[exit_] / high[entry] - 1 + true_edge
     base = close[hold:] / close[:-hold] - 1
     return {"trades": trades, "true_edge": true_edge, "edge_close": float(at_close.mean() - base.mean()),
-            "edge_worst": float(at_worst.mean() - base.mean()),
+            "edge_worst": float(at_worst.mean() - base.mean()), "trade_worst": float(at_worst.mean()),
             "mean_range": float((high / low - 1).mean())}
 
 
 def concentration(trades=79, mean=0.0005, sd=0.02, lucky=0.25):
-    """79 ordinary trades and one lucky one. Where does the profit come from?"""
+    """79 ordinary trades and one lucky one. Where does the profit come from? Raises ValueError when there is none."""
     rng = np.random.default_rng(SEED)
     ordinary = rng.normal(mean, sd, trades)
     allt = np.r_[ordinary, lucky]
     logs = np.sort(np.log1p(allt))[::-1]
+    if logs.sum() <= 0:
+        raise ValueError(f"no profit to share out: summed log return {logs.sum():+.4f} on {len(allt)} trades")
     return {"trades": trades + 1, "lucky": lucky, "share_best_1": float(logs[0] / logs.sum()),
             "t_all": float(one_sample_t(allt)), "t_without_best": float(one_sample_t(ordinary)),
             "edge_all": float(allt.mean()), "edge_without_best": float(ordinary.mean())}
