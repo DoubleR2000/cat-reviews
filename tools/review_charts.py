@@ -1,11 +1,12 @@
 """One chart per review, from the Python trades each study writes (data/rt/..., not in the repo).
 
-    C:\\Python311\\python.exe tools\\review_charts.py          # says what it would write
-    C:\\Python311\\python.exe tools\\review_charts.py --live   # writes docs/img/<idea>/*.png
+    python tools/review_charts.py          # says what it would write
+    python tools/review_charts.py --live   # writes docs/img/<idea>/*.png
 
 Growth of 1 from compounding every trade after costs, against the same trades each earning the
 baseline's average (the dashed line). The years the book tested are shaded: the claim is judged outside them.
 """
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -58,22 +59,23 @@ def autumn_chart(windows, base_short, path):
 
 
 def charts():
-    """(path, function, args) for every chart; numbers are the baselines from each study's numbers.json."""
-    om = pl.read_csv(RT / "outside_month_out" / "python_trades.csv", try_parse_dates=True)
-    ci = RT / "calendar_index_out"
-    read = lambda name: pl.read_csv(ci / name, try_parse_dates=True)
-    i033 = pl.concat([read("python_I-033_SPY.csv"), read("python_I-033_QQQ.csv")]).select("date", "net")
+    """(path, function, how to get its arguments) for every chart; each reads only its own study's files, when it is drawn."""
+    read = lambda study, name: pl.read_csv(RT / study / name, try_parse_dates=True)
+    ci = "calendar_index_out"
+    om_judged = lambda: json.loads((ROOT / "replications" / "outside_month" / "numbers.json").read_text(encoding="utf-8"))["windows"]["out of sample"]
+    i033 = lambda: pl.concat([read(ci, "python_I-033_SPY.csv"), read(ci, "python_I-033_QQQ.csv")]).select("date", "net")
     return [
         (IMG / "I-039" / "growth.png", growth_chart,
-         (om.select("date", "net"), 0.0067, (date(1993, 1, 1), date(2003, 12, 31)),
+         lambda: (read("outside_month_out", "python_trades.csv").select("date", "net"), om_judged()["all_months_mean"],
+                  (date(1993, 1, 1), date(2003, 12, 31)),
           "I-039 Outside month on the S&P 500, 1962-2026: buy for the next month")),
         (IMG / "I-029" / "growth.png", growth_chart,
-         (read("python_I-029_QQQ.csv").select("date", "net"), 0.00045, (date(1999, 3, 10), date(2003, 6, 30)),
+         lambda: (read(ci, "python_I-029_QQQ.csv").select("date", "net"), 0.00045, (date(1999, 3, 10), date(2003, 6, 30)),
           "I-029 QQQ after a month's last day falls 1% or more: close to next open")),
         (IMG / "I-033" / "growth.png", growth_chart,
-         (i033, 0.00048, (date(1993, 1, 1), date(2003, 12, 31)),
+         lambda: (i033(), 0.00048, (date(1993, 1, 1), date(2003, 12, 31)),
           "I-033 SPY and QQQ after the 4th straight down close: close to next close")),
-        (IMG / "I-037" / "years.png", autumn_chart, (read("python_I-037_autumn.csv"), -0.0062)),
+        (IMG / "I-037" / "years.png", autumn_chart, lambda: (read(ci, "python_I-037_autumn.csv"), -0.0062)),
     ]
 
 
@@ -85,7 +87,7 @@ def main(argv):
         return
     for path, draw, args in todo:
         path.parent.mkdir(parents=True, exist_ok=True)
-        draw(*args, path)
+        draw(*args(), path)
         print("wrote", path.relative_to(ROOT))
 
 

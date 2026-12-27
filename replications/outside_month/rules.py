@@ -3,7 +3,25 @@
 An outside month has a high strictly above the prior month's high and a low strictly below its low.
 The trade buys at that month's close and sells at the next month's close.
 """
+import sys
+from pathlib import Path
+
 import polars as pl
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from calendar_days import weekdays_left_in_month  # noqa: E402
+
+LATEST_FIRST_DAY = 4               # a month can open this late (1 January on a Friday); later, its start is missing
+
+
+def whole_months(daily):
+    """The daily bars without a first month whose start is missing, or a last month still in progress."""
+    month, first, last = pl.col("date").dt.truncate("1mo"), daily["date"].min(), daily["date"].max()
+    if first.day > LATEST_FIRST_DAY:
+        daily = daily.filter(month > first.replace(day=1))
+    if weekdays_left_in_month(last):
+        daily = daily.filter(month < last.replace(day=1))
+    return daily
 
 
 def months(daily):

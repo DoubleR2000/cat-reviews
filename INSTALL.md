@@ -25,7 +25,7 @@ py -3.11 -m venv venv
 .\venv\Scripts\python.exe -m pytest tests -q --ignore=tests/test_site.py
 ```
 
-The last line should say "passed". Run the tests before you move the made-up prices out, as some of them read those.
+The last line should say "passed" and no "failed". If a test failed for lack of memory, close other programs and run them again. Run the tests before you move the made-up prices out, as some of them read those.
 The tests left out check the website, which you don't need.
 Elsewhere in this repository, `python` means the one you just made: `venv\Scripts\python.exe` inside `cat-reviews`. On a
 Mac or Linux it is `venv/bin/python` (not tested here).
@@ -70,7 +70,7 @@ Date,Open,High,Low,Close,Volume
   also reads `AdjClose` (and, in our test, `Adj Close`), `RealClose`, `Split` and `Dividend`: delete those you don't mean it to use.
 - Dates as `2026-01-30`. For another order use `--dates DMY` or `--dates MDY` in Python, and `CSVDateFmt: DMY` in RealTest.
 - Commas between the columns and points in the numbers. Python also reads semicolons; RealTest needs `CSVDelim: Semicolon` under
-  `DataPath`. Without it, in our test, it skipped such a file with no message.
+  `DataPath`. Without it, in our test with a good file beside it, it skipped the semicolon file with no message.
 - **Dividends**, for the Santa Claus rally. Python uses the `Close` column and leaves `Adj Close` out; RealTest uses both, so its trades then
   differ. For dividends to count in both, put `Adj Close` in the `Close` column, then delete the `Adj Close` column. If your file has no `Adj Close`, ask your vendor whether its `Close` includes dividends. A sign that it does: for a fund that pays them and never split, an old close is lower than the price published that day.
 - The RealTest scripts also have a switch to read Yahoo's prices. We haven't tested it for the Santa Claus rally; another study's README says if we did.
@@ -122,4 +122,5 @@ Open the `cat-reviews` folder in your assistant and ask:
 | `no date column`, `no open column` and the like | Rename your column to `Date`, `Open` and so on. |
 | `only in Python` when comparing | If the script buys whole shares, the market's share of the account may be too small for one: raise `AccountSize`. If that isn't it, look for days or years missing from the file, and see the study's README. |
 | RealTest: `CSV DataPath does not exist` | Correct the `DataPath` line. If the script reads the study's own price files, first run the command its README gives to write them. |
-| RealTest: `No symbols were imported` | Check that the folder holds `.csv` files with a header row and commas between the columns. |
+| RealTest: `No files with .csv extension were found` | The folder is empty: put your price files in `data/my_prices/`, or move MADE_UP.csv back. |
+| RealTest: `No symbols were imported` | Check that the files have a header row and commas between the columns (or add `CSVDelim: Semicolon`, section 4). |
