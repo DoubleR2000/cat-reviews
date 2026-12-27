@@ -160,7 +160,7 @@ def main(argv):
         curves[k].write_csv(OUT / f"daily_{k}.csv")
         bars[k].select("date", "open", "high", "low", "close", "volume").write_csv(
             DATA / "rt" / f"{k}.csv", date_format="%Y-%m-%d")
-    # Total-return prices carry many decimals; without a TickSize RealTest rounds every fill to the cent.
+    # Total-return prices carry many decimals; without a TickSize our RealTest runs rounded fills to the cent.
     MARKETS.select(Symbol="ticker", Name="market", Type=pl.lit("Stock"), TickSize=pl.lit(0.000001)).write_csv(
         DATA / "rt" / "symbols.csv")
     print("Wrote numbers.json, trades, daily returns and RealTest CSVs.")
