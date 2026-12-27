@@ -80,18 +80,26 @@ def baseline(runs=2000, years=30, hold=5, trades=500, drift=0.0005, sd=0.01):
             "share_t2_vs_baseline": float((vs_base >= 2).mean())}
 
 
+def dead_idea_ts(runs=4000, ideas=50, trades=250, sd=0.03):
+    """The t of every dead idea: one row for each of `runs` batches of `ideas`."""
+    rng = np.random.default_rng(SEED)
+    return np.array([one_sample_t(rng.normal(0, sd, (ideas, trades))) for _ in range(runs)])
+
+
 def best_of_dead_ideas(runs=4000, ideas=50, trades=250, sd=0.03):
     """The best t in each of `runs` batches of `ideas` dead ideas."""
-    rng = np.random.default_rng(SEED)
-    return np.array([one_sample_t(rng.normal(0, sd, (ideas, trades))).max() for _ in range(runs)])
+    return dead_idea_ts(runs, ideas, trades, sd).max(axis=1)
 
 
 def rising_bar(runs=4000, ideas=50, trades=250, sd=0.03):
-    """Fifty dead ideas tested; the best t of the fifty, against t >= 2 and against the bar for the 50th idea."""
-    best = best_of_dead_ideas(runs, ideas, trades, sd)
+    """Fifty dead ideas tested; the best t of the fifty, against t >= 2 and against the bar for the 50th idea. Then as
+    the reviews do it: the first idea against the first bar, the second against the second, and so on."""
+    ts = dead_idea_ts(runs, ideas, trades, sd)
+    best, own_bars = ts.max(axis=1), np.array([bar.tradeable_t(k) for k in range(1, ideas + 1)])
     b = bar.tradeable_t(ideas)
     return {"runs": runs, "ideas": ideas, "bar": b, "share_best_t2": float((best >= 2).mean()),
-            "share_best_bar": float((best >= b).mean()), "median_best_t": float(np.median(best))}
+            "share_best_bar": float((best >= b).mean()),
+            "share_any_own_bar": float((ts >= own_bars).any(axis=1).mean()), "median_best_t": float(np.median(best))}
 
 
 def power(runs=10_000, edge=0.005, sd=0.03, trades=80, k=K_NOW):
@@ -107,21 +115,26 @@ def power(runs=10_000, edge=0.005, sd=0.03, trades=80, k=K_NOW):
 
 
 def overlap(runs=1000, days=2520, hold=20, sd=0.01):
-    """Pure noise, a 20-day hold entered every day: neighbouring trades share 19 of their 20 days."""
+    """Pure noise, a 20-day hold entered every day: neighbouring trades share 19 of their 20 days. Newey-West twice:
+    out to the last day two trades share (L = hold - 1), and about four times as far."""
     rng = np.random.default_rng(SEED)
-    naive, nw = [], []
+    naive, nw, nw_long = [], [], []
+    long_lags = 4 * hold - 1
     for _ in range(runs):
         r = np.convolve(rng.normal(0, sd, days), np.ones(hold), "valid")
         naive.append(one_sample_t(r))
         X = np.ones((len(r), 1))
         nw.append(r.mean() / newey_west_se(X, r - r.mean(), lags=hold - 1)[0])
-    naive, nw = np.abs(naive), np.abs(nw)
+        nw_long.append(r.mean() / newey_west_se(X, r - r.mean(), lags=long_lags)[0])
+    naive, nw, nw_long = np.abs(naive), np.abs(nw), np.abs(nw_long)
     return {"runs": runs, "hold": hold, "share_naive": float((naive >= 2).mean()),
-            "share_nw": float((nw >= 2).mean()), "known": 2 * (1 - NormalDist().cdf(2))}
+            "share_nw": float((nw >= 2).mean()), "long_lags": long_lags,
+            "share_nw_long": float((nw_long >= 2).mean()), "known": 2 * (1 - NormalDist().cdf(2))}
 
 
-def worst_fills(runs=1, days=7560, trades=1000, hold=4, true_edge=0.007, sd=0.01, gap=0.003, wick=0.005):
-    """Bars with an edge planted at the close; the same trades filled at the entry bar's high and the exit's low."""
+def worst_fills(days=7560, trades=1000, hold=4, true_edge=0.007, sd=0.01, gap=0.003, wick=0.005):
+    """Bars with no edge; `true_edge` is added to each trade's result. The same trades at the close, then filled at the
+    entry bar's high and the exit bar's low."""
     rng = np.random.default_rng(SEED)
     close = 100 * np.cumprod(1 + rng.normal(0.0003, sd, days))
     open_ = np.r_[close[0], close[:-1]] * (1 + rng.normal(0, gap, days))
