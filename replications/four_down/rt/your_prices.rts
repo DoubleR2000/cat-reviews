@@ -1,0 +1,63 @@
+{ To read prices from Yahoo instead of your own files, delete the two slashes on the next line. }
+//#define	yahoo
+
+Notes:
+	Altucher's four down closes on your own daily prices.
+	Buy a close after four straight down closes, sell at the next close. Two readings, each its own strategy:
+	fourth_only takes the 4th down close of a run and no later one; four_or_more takes the 4th and every further one.
+	Needs no Python. Import, then Test.
+	1. Your files: put them in data/my_prices, one CSV per market with a header row holding at least Date and Close.
+	   Until then it reads the made-up prices there, to check the script runs. Then move MADE_UP.csv out of the folder.
+	2. Yahoo: switch it on above and put your symbols in its IncludeList. Not tested.
+	Half the account is for each reading, split evenly between the markets that have a price that day. To change it, edit Quantity.
+	The trades are also saved in your_prices_trades.csv beside this script.
+	Dates written day first: add the line CSVDateFmt: DMY under DataPath.
+
+Import:
+#ifdef	yahoo
+	DataSource:	Yahoo
+	IncludeList:	SPY
+#else
+	DataSource:	CSV
+	DataPath:	?scriptpath?/../../../data/my_prices/
+#endif
+	StartDate:	1900-01-01
+	EndDate:	Latest
+	SaveAs:	four_down_your_prices.rtd
+
+Settings:
+	DataFile:	four_down_your_prices.rtd
+	StartDate:	Earliest
+	EndDate:	Latest
+	AccountSize:	100000
+	DateDisplay:	yyyy-MM-dd
+	SaveTradesAs:	?scriptpath?/your_prices_trades.csv
+
+Parameters:
+	// cost of each side, in % of the trade
+	costSide:	0.025
+
+Data:
+	down:	C < C[1]
+	four:	down and down[1] and down[2] and down[3]
+	// the close before the four was not a down close: this is the 4th, not the 5th or later
+	began:	C[4] >= C[5]
+	markets:	#Count C
+
+Template:	next_day
+	Side:	Long
+	QtyType:	Percent
+	Quantity:	50 / markets
+	Commission:	costSide / 100 * Shares * FillPrice
+	AllowNoVolume:	True
+	EntryTime:	ThisClose
+	ExitRule:	1
+	ExitTime:	NextClose
+
+Strategy:	fourth_only
+	Using:	next_day
+	EntrySetup:	four and began
+
+Strategy:	four_or_more
+	Using:	next_day
+	EntrySetup:	four

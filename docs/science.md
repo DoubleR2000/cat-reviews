@@ -68,20 +68,21 @@ prediction holds for short-term reversal in US stocks: its expected return rises
 
 [I-033](reviews/I-033.md) shows each stage on a real case.
 
-- **The claim.** *Trade Like a Hedge Fund* (Altucher, 2004): buy the index at the close of the fourth straight
-  down close, sell at the next close. The book showed +0.66% a trade on SPY, 1993–2003.
+- **The claim.** *Trade Like a Hedge Fund* (Altucher, 2004): buy the index at the close after four straight
+  down closes, sell at the next close. The book showed +0.66% a trade on SPY, 1993–2003.
 - **The why.** The usual reason short-term falls reverse: some sellers sell for reasons that have nothing to do
   with value, the price is pushed too far, and whoever buys from them is paid for providing that liquidity.
   Campbell, Grossman and Wang (1993) set out this explanation for daily index returns; Lehmann (1990) found the
   same kind of reversal in single stocks week to week.
 - **The prediction, set before the run.** From 2004, on SPY and QQQ pooled, after costs, the trade must beat an
-  ordinary day by at least +0.20 points with t ≥ 2 to be Tradeable. Above zero is Marginal; zero or below is Avoid.
-- **The experiment.** 243 trades from 2004 on, after the book's test years, 0.05% round trip, against every
+  ordinary day by at least +0.20% with t ≥ 2 to be Tradeable. Above zero is Marginal; zero or below is Avoid.
+- **The experiment.** We read the rule as the fourth down close and no later one: 243 trades from 2004 on, after the book's test years, 0.05% round trip, against every
   day's close to close.
-- **The evidence.** An edge of +0.03 points, t = 0.26. Above zero, indistinguishable from noise: **Marginal**.
-- **Back round the loop.** In the book's own years, on SPY, exactly the fourth down close gave +0.43% a trade
-  before costs, not the book's +0.66%. Counting "four *or more*" down closes came close: +0.61%. That changed our
-  reading of the rule, not the verdict: read that way, the edge from 2004 is +0.17 points, t = 1.74. Still short
+- **The evidence.** An edge of +0.03%, t = 0.26. Above zero, indistinguishable from noise: **Marginal**. Without its
+  best trade it is below zero.
+- **Back round the loop.** On that reading we couldn't rebuild the book's own figures. In its years SPY gave +0.43% a trade before
+  costs, not +0.66%, and QQQ lost. Buying the fourth *and every further* down close came close on SPY, +0.61%, and matched the book on QQQ: +0.94% on 42 trades. That
+  changed our reading of the rule, not the verdict: read that way, the edge from 2004 is +0.17%, t = 1.74. Still short
   of the bar.
 
 What we did **not** do: change the rule after seeing the result, keep the better-looking variant, or drop QQQ

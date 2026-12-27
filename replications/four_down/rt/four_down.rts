@@ -1,0 +1,46 @@
+Notes:
+	Altucher, Trade Like a Hedge Fund (Wiley, 2004), "All Good Things Come in Fours" -- ideas register I-033.
+	SPY and QQQ (our daily closes, copied 2026-12-05, split-adjusted, no dividends). The CSVs come from run.py --live.
+	Buy a close after four straight down closes, sell at the next close. fourth_only takes the 4th down close of a run and no later
+	one: the verdict was set on it. four_or_more takes the 4th and every further one: it gives the book's QQQ figure, and comes close to its SPY one.
+	0.025% a side (0.05% round trip), as the Python run.
+
+Import:
+	DataSource:	CSV
+	DataPath:	?scriptpath?/../../../data/rt/index_2026-12-05/four_down/
+	IncludeList:	SPY, QQQ
+	StartDate:	1993-01-01
+	EndDate:	Latest
+	SaveAs:	four_down_etfs.rtd
+
+Settings:
+	DataFile:	four_down_etfs.rtd
+	StartDate:	Earliest
+	EndDate:	Latest
+	AccountSize:	100000
+	DateDisplay:	yyyy-MM-dd
+	SaveTradesAs:	?scriptpath?/../../../data/rt/four_down_out/trades.csv
+
+Data:
+	down:	C < C[1]
+	four:	down and down[1] and down[2] and down[3]
+	// the close before the four was not a down close: this is the 4th, not the 5th or later
+	began:	C[4] >= C[5]
+
+Template:	next_day
+	Side:	Long
+	QtyType:	Value
+	Quantity:	20000
+	Commission:	0.00025 * Shares * FillPrice
+	AllowNoVolume:	True
+	EntryTime:	ThisClose
+	ExitRule:	1
+	ExitTime:	NextClose
+
+Strategy:	fourth_only
+	Using:	next_day
+	EntrySetup:	four and began
+
+Strategy:	four_or_more
+	Using:	next_day
+	EntrySetup:	four

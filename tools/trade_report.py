@@ -188,10 +188,17 @@ def _i029():
 
 
 def _i033():
-    t, closes = _calendar("I-033", ["SPY", "QQQ"])
-    return Study("I-033", "Four down closes", "SPY and QQQ, buy the 4th straight down close, sell the next close, "
-                 "after 0.05% round trip.", t, closes, _windows("I-033")["from 2004, pooled (judged)"]["baseline_mean"],
-                 (date(1993, 1, 1), date(2003, 12, 31)))
+    from_2004 = json.loads((REPL / "four_down" / "numbers.json").read_text(encoding="utf-8"))["windows"]["fourth_only"]["from 2004, both"]
+    t = pl.read_csv(RT / "four_down_out" / "python_fourth_only.csv", try_parse_dates=True).select("market", "entry", "exit", "net")
+    closes = {m: _closes(RT / "index_2026-12-05" / f"{m}.csv") for m in ("SPY", "QQQ")}
+    return Study("I-033", "Four down closes", "SPY and QQQ, buy the 4th down close in a row and no later one, sell the next close, "
+                 "after 0.05% round trip. This is the reading the verdict was set on; the review also gives the figures for 4 or more. "
+                 "SPY and QQQ often trade on the same day and move together, so the t values in Exhibit 3 and the band in Exhibit 4 are drawn too kindly. "
+                 "The trades include the 91 of 1993–2003, when an ordinary day made +0.03%: matched to each trade's own years, the baseline in Exhibit 3 would be +0.04% and not +0.05%. There the 200-day bars leave out the 6 trades made before a fund had 200 days of "
+                 "prices, and the volatility bars 1 made in its first 20. The best trade, SPY bought on 8 April 2025, lifts the last three "
+                 "years in Exhibit 4: without it their other 24 trades average −0.19%.",
+                 t, closes, from_2004["baseline_mean"], (date(1993, 1, 1), date(2003, 12, 31)), split_total=True,
+                 baseline_is="an ordinary day of SPY and QQQ from 2004, at no cost")
 
 
 def _i037():
