@@ -49,8 +49,8 @@ turned up a trap worth writing down.
 ## 7. The Tradeable bar rises with every test { #7-the-tradeable-bar-rises-with-every-idea-tested }
 
 Test enough ideas and some will look good by luck alone: at t ≥ 2 about one dead idea in forty clears the bar.
-So the t-stat an idea needs for Tradeable depends on how many tests we have run so far, this one included: a
-Bonferroni threshold at 5% over all of them, never below 2.
+So the t-stat an idea needs for Tradeable depends on how many tests we have run so far, this one included: luck
+alone must beat it no more than 5% ÷ that number of the time (Bonferroni's rule), and it is never below 2.
 
 | Tests run | Tradeable needs t ≥ |
 |---|---|
@@ -60,6 +60,11 @@ Bonferroni threshold at 5% over all of them, never below 2.
 | 50 | 3.09 |
 
 An idea judged on several lines counts once for each, so the count runs ahead of the number of reviews.
+
+The bar slows luck down; it doesn't stop it. Each idea is judged once, at the bar of its day, and the early ones faced
+lower bars. Test fifty dead ideas this way and, in our simulation, at least one gets through about 1 time in 6. With t ≥ 2 for all fifty it
+is about 2 times in 3 ([shown here](learn/quant/tools.md#4-test-enough-ideas-and-one-will-look-brilliant)). The chance keeps creeping up as we test more.
+
 By the fiftieth test the bar is close to the t > 3 that Harvey, Liu and Zhu (2016) proposed for new factors.
 Reviews from now on state the bar they were judged against. The code is
 [tools/bar.py](https://github.com/DoubleR2000/cat-reviews/blob/main/tools/bar.py).
