@@ -178,7 +178,7 @@ def test_the_rsis_length_and_the_morning_after():
     has(f"and t is {n['5']['t']:.2f} and {n['6']['t']:.2f}: Marginal", f"the edge is {pct(n['3']['edge'])}, t = {n['3']['t']:.2f}")
     assert n["5"]["verdict"] == n["6"]["verdict"] == "Marginal" and round(n["5"]["worst"], 3) == round(n["6"]["worst"], 3) == -0.173
     jump, gap = SPY["jump_after_a_buy"], SPY["gap"]
-    has(f"the average trade loses more, {jump['per trade']:.2%}", f"at once: {jump['one unit']:.2%} by the morning",
+    has(f"Waiting costs the average trade {jump['per trade']:.2%}", f"at once: {jump['one unit']:.2%} by the morning",
         f"opened {gap['sales']:.2%} higher on average, against {gap['uptrend days']:.2%} after any uptrend day", f"within luck (t = {SPY['sale_gap_t']:.2f})",
         f"the correlation is −{abs(SPY['next_trade_correlation']):.2f}")
 
