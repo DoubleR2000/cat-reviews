@@ -34,6 +34,7 @@ def test_the_summary_keeps_the_books_years_apart_and_says_where_the_rule_stands(
     out = run(MADE_UP).stdout
     assert re.search(r"^MADE_UP from 2018 +49 ", out, re.M) and re.search(r"^MADE_UP to 2017 +86 ", out, re.M), out[-900:]
     assert "Judge the rule on the years from 2018" in out
+    assert "MADE_UP from 2018: t of the edge 1.84" in out and "MADE_UP to 2017: t of the edge 1.02" in out
     assert "MADE_UP, 2026-01-30: no trade open. RSI(4) is 10.5 and the close is not above its 200-day average." in out
 
 

@@ -34,7 +34,8 @@ On the made-up prices it prints 135 trades, 87 of them with a second unit. The R
 In the summary, Won and Average are after costs.
 The summary has one line for the years to 2017, which the book's test covers, and one for the years from 2018. Judge the rule on the later ones, once there are 30 trades.
 "Ordinary" is the same market bought on any day it closed above its 200-day average and held as long as the median trade, at no cost.
-"Edge" is Average minus Ordinary.
+"Edge" is Average minus Ordinary. Under the summary comes the edge's t: how large it is against the trades' own scatter. The review asked for 2.39. Under that,
+luck can't be ruled out (the Russell 2000 in the review: edge +0.33%, t = 0.61).
 The last lines say where the rule stands on the last day of each file: a trade open or not, how many units, RSI(4), and which side of its average the close is.
 Add `--help` for the options. `--cost` is for the round trip (0.10 as shipped); its twin in the RealTest script, `costSide`, is
 for each side (0.05). Change both.
@@ -65,8 +66,8 @@ It ends `Python and RealTest: AGREE`, or `DISAGREE` with the first 20 difference
 the market's share of the account may have been too small for one share: raise `AccountSize`. If it prints two different
 returns for a unit, look for a column named `Split` or `RealClose`.
 
-If one engine sells a day or more after the other and everything else matches, look at RSI(4) on the earlier day. At 55.000 the two can round to different sides of the line. It
-happened on 6 of our 17,407 trades. Neither is wrong; the rule has no answer for an exact tie.
+If one engine sells a day or more after the other and everything else matches, look at RSI(4) on the earlier day. Within about 0.0001 of 55 the two can round to different sides of the line. It
+happened on 4 of our 17,407 trades. Neither is wrong; the rule has no answer for an exact tie.
 
 A trade still open on the last day of your prices has no sale yet. Python's list and this check leave it out. RealTest's own list may still show it, with the reason
 "end of test" or "end of data".
@@ -79,7 +80,7 @@ The sell line is `rsi4 > 55` in `rt/your_prices.rts`, and `exit_=55` in `rules.p
 2. Change both lines. The notes in the scripts will still say 55.
 3. Run Python, then Import and Test again in RealTest, and compare. A trade list left over from the old rule gives `DISAGREE`.
 
-An RSI(4) that closes exactly on your new line can split the two engines, as at 55.000.
+An RSI(4) that closes within about 0.0001 of your new line can split the two engines, as at 55.
 
 The rest of this page repeats our own study, which needs the series below. The `data/` paths start from the `cat-reviews` folder; make the folders yourself.
 
@@ -91,6 +92,7 @@ For each of the 55 ETFs in [markets.csv](markets.csv) (ticker, ISIN, currency, g
   `close` adjusted for splits only, `RealClose` as traded. Ours end on 1 December 2026.
 - `dividends/<ISIN>.csv`, columns `type,ex_date,pay_date,value,currency,...`, one row
   per dividend (`type` = `div`), amounts as paid. A fund that pays none (GLD) has a header-only file.
+  A missing file is not reported: that market runs as if it paid nothing. We hold none for the FTSE 100 and DAX funds.
 
 `checks.py` also needs Kenneth French's daily factors file, for the T-bill rate:
 `data/french/2026-10-27/F-F_Research_Data_Factors_daily_CSV.zip`.
@@ -110,7 +112,7 @@ lines (MIDD) take GBP dividends × 100. The stored files are never changed.
    (a fine TickSize, so that small prices aren't rounded to the cent).
 2. In RealTest: import and test `rt/rsi_powerzones.rts` (each unit is its own strategy).
 3. `python compare.py` checks Python and RealTest list the same trades, second units and exits (exit 0 = agree; exits
-   on a day RSI(4) closed at 55.000 are counted as ties and set aside).
+   on a day RSI(4) closed within 0.001 of 55 are counted as ties and set aside).
 4. `python checks.py` prints what the review reports beside the verdict; `--live` also writes `checks.json`.
 5. `python no_future.py` checks that no trade changes when later prices are taken away; `--live` also writes `no_future.json`.
 6. `python charts.py --live` draws the review's charts into `docs/img/I-041/` and writes the downloadable trade

@@ -130,7 +130,7 @@ def fills(k, n, path):
     cost = n[k]["cost_side"]
     rows = [("close in, close out\n(the book)", t["net"].mean()),
             ("next open in,\nnext open out", next_open(b, t, cost)["net"].mean()),
-            ("bar high in, bar low out\n(worst possible)", worst_fills(b, t, cost)["net"].mean())]
+            ("bar high in, bar low out\n(worst of the day)", worst_fills(b, t, cost)["net"].mean())]
     base = n[k]["verdict"]["baseline_mean"]
     fig, ax = plt.subplots(figsize=(9, 4), dpi=110)
     ax.bar([r[0] for r in rows], [r[1] * 100 for r in rows], color=[STRAT, STRAT, LOSS], width=0.55)

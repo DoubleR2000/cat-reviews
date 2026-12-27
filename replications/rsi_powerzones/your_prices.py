@@ -14,7 +14,7 @@ from pathlib import Path
 
 import polars as pl
 
-from rules import forward, trades, with_indicators
+from rules import forward, trades, welch_t, with_indicators
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import reader  # noqa: E402
@@ -41,7 +41,7 @@ def show_trades(listed):
 
 
 def by_period(markets, listed):
-    """The trades named by market and period, and what each market returned from any uptrend day over the median hold."""
+    """The trades named by market and period, and each market's returns from every uptrend day over the median hold."""
     parts, ordinary = [], {}
     for m, d in markets.items():
         for name, years in PERIODS.items():
@@ -49,8 +49,16 @@ def by_period(markets, listed):
             if part.height:
                 hold = int(round(part["bars"].median()))
                 parts.append(part.with_columns(market=pl.lit(f"{m} {name}")))
-                ordinary[(f"{m} {name}",)] = forward(d, hold).filter(years & pl.col("uptrend"))["ret"].mean()
+                ordinary[(f"{m} {name}",)] = forward(d, hold).filter(years & pl.col("uptrend"))["ret"]
     return pl.concat(parts), ordinary
+
+
+def show_t(named, ordinary, cost):
+    """The edge's t for every line of the summary with enough trades to have one."""
+    for (name,), holds in ordinary.items():
+        net = named.filter(pl.col("market") == name)["ret"] - cost
+        if net.len() > 1 and holds.len() > 1:
+            print(f"{name}: t of the edge {welch_t(net, holds):.2f}")
 
 
 def show_last_day(daily, market):
@@ -71,9 +79,11 @@ def body(a, markets):
         raise reader.BadPrices("No finished trade in these prices. The rule needs 200 days before the first one.")
     show_trades(listed)
     named, ordinary = by_period(markets, listed)
-    reader.show_summary(named, a.cost / 100, ordinary)
+    reader.show_summary(named, a.cost / 100, {k: v.mean() for k, v in ordinary.items()})
+    print()
+    show_t(named, ordinary, a.cost / 100)
     print(f"\nJudge the rule on the years from {BOOK_LAST_YEAR + 1}: the book's test covers the earlier ones. \"Ordinary\" is the same market bought on any day it "
-          "closed above\nits 200-day average and held as long as the median trade, at no cost. Under 30 trades is too few to judge.\n\n"
+          "closed above\nits 200-day average and held as long as the median trade, at no cost. Under 30 trades is too few to judge, and an edge with a t under the review's 2.39 may be luck.\n\n"
           "Where the rule stands on the last day of each file:")
     for m, d in markets.items():
         show_last_day(d, m)

@@ -1,6 +1,7 @@
 """The I-041 page prints the figures the scripts wrote: numbers.json (run.py), checks.json (checks.py) and no_future.json."""
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -31,7 +32,8 @@ def has(*words):
 def test_the_verdict_paragraph():
     has(f"the average trade made {V['trade_mean']:.2%} after costs", f"An ordinary four-day hold in an uptrend made {V['baseline_mean']:.2%}",
         f"The edge is {V['edge']:.2%} on {V['trades']} trades, t = {V['welch_t']:.2f}",
-        f"At the next open the edge is {EACH['SPY']['next_open']['edge']:.2%}, t = {EACH['SPY']['next_open']['t']:.2f}",
+        f"The next open was tested afterwards: the edge is {EACH['SPY']['next_open']['edge']:.2%}, t = {EACH['SPY']['next_open']['t']:.2f}",
+        f"every dollar once instead of every trade and the edge is {SPY['per_dollar']['edge']:.2%}, t = {SPY['per_dollar']['t']:.2f}: under the line",
         f"bought one unit made {SPY['by_units']['one unit']['mean']:.2%} on average", f"made {SPY['by_units']['two units']['mean']:.2%}.",
         f"SPY earns {pct(EACH['SPY']['next_open']['mean'])} a trade, not {pct(V['trade_mean'])}")
     assert V["hold_bars"] == 4 and V["verdict"] == "Tradeable" and EACH["SPY"]["next_open"]["t"] >= 2.39
@@ -54,9 +56,12 @@ def test_the_judged_tables():
     for name, p in (("to 2017", OLD["30/25"]), ("2018 on", NEW["30/25"])):
         has(f"| {name} | {p['trades']} | {p['net_win_rate']:.1%} | {pct(p['avg_net'])} | {pct(p['avg_win'])} | {pct(p['avg_loss'])} | {p['profit_factor']:.1f} | "
             f"{pct(p['worst_trade'])} | {p['max_losing_streak']} |")
+    low = SPY["levels_25_20"]
+    assert 0.3 < SPY["chance_to_clear"]["0.004"] < 0.4 and low["verdict"] == "Tradeable" and low["trades"] == NEW["25/20"]["trades"]
     plain, best = NUMBERS["SPY"]["verdict_price_only"], V["concentration"]
     has(f"{plain['trades']} trades, {pct(plain['trade_mean'])}, edge {pct(plain['edge'])}, t = {plain['welch_t']:.2f}",
-        f"a true edge of {SPY['smallest_edge']:.2%} would clear the line eight times in ten", f"runs from {pct(SPY['edge_low'])} to {pct(SPY['edge_high'])}",
+        f"a true edge of {SPY['smallest_edge']:.2%} would clear the line eight times in ten, one of 0.40% about one time in three", f"Allow for that and t is {SPY['t_with_overlap']:.2f}",
+        f"since 2018: {low['trades']} trades, {pct(low['mean'])} on average, edge {pct(low['edge'])}, t = {low['t']:.2f}", f"runs from {pct(SPY['edge_low'])} to {pct(SPY['edge_high'])}",
         f"The average trade lasts {SPY['mean_days']:.1f}", f"the edge is {pct(SPY['own_length']['edge'])}, t = {SPY['own_length']['t']:.2f}",
         *(f"best {n} {words} {best['best_share'][n]:.0%}" for n, words in (("3", "of the 80 trades made"), ("5", "made"), ("10", "made"))),
         f"the edge is still {pct(best['without_best_5']['edge'])}, t = {best['without_best_5']['welch_t']:.2f}")
@@ -65,7 +70,7 @@ def test_the_judged_tables():
 def test_how_close_it_was():
     c = SPY["crash"]
     has(f"RSI(4) closed at {c['rsi']:.2f}, for a loss of {loss(c['net'], 2)}", f"Had SPY closed {c['room']:.2%} lower that day", f"for a loss of {loss(c['missed_net'])}",
-        f"SPY's edge is {pct(c['missed']['edge'])} and t = {c['missed']['t']:.2f}: {c['missed']['verdict']}",
+        f"SPY's edge is then {pct(c['missed']['edge'])} and t = {c['missed']['t']:.2f}: {c['missed']['verdict']}",
         f"They lost {loss(EACH['MDY']['worst'])} and {loss(EACH['IWM']['worst'])}")
     assert c["missed_exit"] == "2020-03-25"
     lines = SPY["sell_line"]
@@ -79,8 +84,11 @@ def test_one_unit_or_two():
         u = SPY["by_units"][name]
         has(f"| {name.capitalize()} bought | {u['trades']} | {u['won']:.0%} | {pct(u['mean'])} | {u['days']:.1f} |")
     p, f = SPY["per_dollar"], SPY["first_unit_only"]
-    has(f"the average is {pct(p['mean'])}, the edge {pct(p['edge'])} and t = {p['t']:.2f}", f"account it is {pct(SPY['on_account'])} a trade",
-        f"An ordinary seven-day hold in an uptrend made {SPY['by_units']['two units']['usual_hold_as_long']:.2%}",
+    twice, before_costs = SPY["both_at_once"], SPY["by_units"]["two units"]["mean"] + 2 * NUMBERS["SPY"]["cost_side"]
+    has(f"| {pct(V['trade_mean'])} | {pct(V['edge'])} | {V['welch_t']:.2f} |", f"| Each dollar put in once | {pct(p['mean'])} | {pct(p['edge'])} | {p['t']:.2f} |",
+        f"| Each trade's gain on the whole account | {pct(SPY['on_account'])} |", f"The two-unit trades made {before_costs:.2%} before costs",
+        f"the edge is {pct(twice['edge'])}, t = {twice['t']:.2f}: just over the line", f"the other {twice['book_won']:.1%} and {pct(twice['book_units_added'])}",
+        f"an ordinary seven-day hold in an uptrend made {SPY['by_units']['two units']['usual_hold_as_long']:.2%}",
         f"makes {pct(f['mean'])} a trade, edge {pct(f['edge'])}, t = {f['t']:.2f}: {f['verdict']}", f"on {SPY['entries_under_25']} of the 80 days SPY was bought")
     assert round(SPY["by_units"]["two units"]["days"]) == 7
 
@@ -93,7 +101,7 @@ def test_the_portfolio_table_and_cash():
                 f"| {pct(r['worst_year'])} | {period['portfolio']['strategy']['invested'] if who != 'buy_and_hold' else 1:.0%} |")
     d = SPY["days_in_a_trade"]
     has(f"It holds a position on {d['to 2017']:.0%} of days up to 2017 and {d['2018 on']:.0%} since", f"bills paid {CASH['bills_a_year']:.1%} a year",
-        f"makes {CASH['strategy_cagr_with_bills']:.1%} a year instead of {CASH['strategy_cagr']:.1%}",
+        f"makes {CASH['strategy_cagr_with_bills']:.1%} a year instead of {CASH['strategy_cagr']:.1%} (the table's {NEW['portfolio']['strategy']['cagr']:.2%} runs", f"with the rest in bills, makes {CASH['same_capital_with_bills']:.1%}",
         f"it scores {CASH['strategy']['over_bills']:.2f} and SPY {CASH['hold']['over_bills']:.2f} (over zero, on the same days: {CASH['strategy']['at_zero']:.2f} and {CASH['hold']['at_zero']:.2f})",
         f"Of the {CASH['us_funds']} US-listed funds the strategy then beats holding in {CASH['strategy_ahead']['over_bills']}, not {CASH['strategy_ahead']['at_zero']}")
     assert CASH["last_day"] == "2026-09-30"
@@ -119,8 +127,8 @@ def test_the_55_markets():
     has(f"positive in {sum(x > 0 for x in after.values())} of 55 markets, and lower than before 2018 in {sum(after[k] < before[k] for k in after)} of them")
     ahead = {p: sum(v["periods"][p]["portfolio"]["strategy"]["sharpe"] > v["periods"][p]["portfolio"]["buy_and_hold"]["sharpe"] for v in NUMBERS.values()) for p in ("to 2017", "2018 on")}
     has(f"on Sharpe in {ahead['to 2017']} of 55 markets; since then in {ahead['2018 on']}", f"in {55 - ahead['2018 on']} of 55 markets (47 US funds")
-    deep = sum(p["strategy"]["max_dd"] - p["buy_and_hold"]["max_dd"] < 0.05 for p in (v["periods"]["2018 on"]["portfolio"] for v in NUMBERS.values()))
-    has(f"in {deep} of the 55 markets the maximum drawdown", f"in {deep} markets it is as deep or nearly so")
+    deep = sum(p["strategy"]["max_dd"] / p["buy_and_hold"]["max_dd"] >= 0.85 for p in (v["periods"]["2018 on"]["portfolio"] for v in NUMBERS.values()))
+    has(f"in {deep} of the 55 markets the maximum drawdown", f"in {deep} markets it is nearly as deep")
 
 
 @pytest.mark.parametrize("k", NUMBERS)
@@ -140,7 +148,8 @@ def test_the_fills():
                       "high to low": "| the signal bar's high (worst) | the exit bar's low (worst) |"}.items():
         has(f"{name} {pct(a[key])} | {pct(b[key])} |")
     has(f"SPY opened {gap['all buys']:.2%} higher on average the next morning, against {gap['uptrend days']:.2%} after an ordinary uptrend day", f"SPY opened {gap['sales']:.2%} higher on average",
-        f"SPY {pct(EACH['SPY']['next_open']['edge'])} (t = {EACH['SPY']['next_open']['t']:.2f}), FTSE 100 {pct(EACH['L100']['next_open']['edge'])} (t = {EACH['L100']['next_open']['t']:.2f})",
+        f"SPY's {pct(EACH['SPY']['next_open']['mean'])} against {pct(EACH['SPY']['next_open']['mean'] - EACH['SPY']['next_open']['edge'])} is an edge of "
+        f"{pct(EACH['SPY']['next_open']['edge'])} (t = {EACH['SPY']['next_open']['t']:.2f}); for the FTSE 100 the edge is {pct(EACH['L100']['next_open']['edge'])} (t = {EACH['L100']['next_open']['t']:.2f})",
         f"is {V['break_even_slip']:.2%} on SPY ({EACH['SPY']['break_even_side']:.2%} to break even outright)")
 
 
@@ -154,5 +163,11 @@ def test_what_was_checked_after_the_run():
     for days, f in table.items():
         has(f"| {days} | {f['win_rate']:.0%} | {pct(f['avg_win'])} | {pct(f['avg_loss'])} | {f['win_loss']:.2f} | {pct(f['mean'])} | {f['std']:.2%} | {pct(f['base_mean'])} | "
             f"{f['welch_t']:.2f} | {f['perm_p']:.3f} |")
+    s = SPY["after_signal"]
+    has(f"({s['1']['signal_sd']:.2%} against {s['1']['uptrend_sd']:.2%} at one day)", "p is " + ", ".join(f"{s[h]['spacing_kept_p']:.3f}" for h in ("1", "5")) + f" and {s['10']['spacing_kept_p']:.3f}")
+    five = [v["periods"]["2018 on"]["forward"]["5"] for v in NUMBERS.values() if v["group"] != "US broad"]
+    has(f"in {sum(f['mean'] > f['base_mean'] for f in five)} of {len(five)} markets")
+    assert all(f["perm_p"] >= 0.05 for f in five) and all(f["welch_t"] < 2 for f in table.values())
+    weeks = (date(2026, 12, 1) - date(2018, 1, 1)).days // 7 + 1          # calendar weeks, 1 January 2018 was a Monday
     others = NUMBERS["SPY"]["others_overlap_2018_on"]
-    has(f"{others['trades']:,} trades start in only {others['weeks']} different weeks, and {others['in_anchor_weeks']:.0%} of them")
+    has(f"{others['trades']:,} trades start in {others['weeks']} of the period's {weeks} weeks, about nine a week, and {others['in_anchor_weeks']:.0%} of them")

@@ -50,6 +50,30 @@ def test_the_first_unit_alone_uses_the_first_buy_and_the_sale(study):
     assert study["checks"].first_unit_only(d, t, 0.0005)["net"][0] == pytest.approx(-0.01 - 0.001)
 
 
+def test_two_units_at_once_when_the_first_signal_is_already_deep(study):
+    d = bars(RISING + [345, 335, 320, 360])
+    every = study["rules"].trades(d)
+    assert every.height == 1 and study["rules"].wilder_rsi(d["close"])[-2] < 25
+    first = every["entry"][0]
+    deep = study["rules"].wilder_rsi(d["close"])[d["date"].to_list().index(first)] < 25
+    got = study["checks"].both_units_at_once(d, every, 0.0).row(0, named=True)
+    alone = study["checks"].first_unit_only(d, every, 0.0)["net"][0]
+    assert got["units"] == 2 and got["net"] == pytest.approx(alone if deep else every["ret"][0])
+
+
+def test_overlap_widens_the_t_and_one_day_holds_leave_it_alone(study):
+    pool, sample = np.repeat([0.01, -0.01, 0.02, -0.02], 10), np.array([0.03, 0.01, 0.02])
+    t = study["checks"].t_with_overlap
+    plain = (sample.mean() - pool.mean()) / np.sqrt(sample.var(ddof=1) / 3 + pool.var() / len(pool))
+    assert t(sample, pool, 1) == pytest.approx(plain) and 0 < t(sample, pool, 5) < plain
+
+
+def test_the_shifts_keep_the_signals_spacing(study):
+    p = study["checks"].spacing_kept_p
+    assert p([True, True, False, False], [2.0, 2.0, 0.0, 0.0]) == pytest.approx(1 / 4)
+    assert p([True, False, True, False], [1.0, 0.0, 1.0, 0.0]) == pytest.approx(2 / 4)
+
+
 def test_mixed_fills_take_the_next_days_open(study):
     d = bars([100, 90, 99, 99]).with_columns(open=pl.Series([100.0, 102.0, 91.0, 97.0]))
     t = pl.DataFrame({"entry": [d["date"][0]], "added": [d["date"][1]], "exit": [d["date"][2]]})

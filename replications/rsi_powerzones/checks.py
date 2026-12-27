@@ -18,6 +18,7 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from math import fsum
 from pathlib import Path
+from statistics import NormalDist
 
 import numpy as np
 import polars as pl
@@ -84,6 +85,32 @@ def same_exit(daily, lo, hi, cost, exit_=55):
 def first_unit_only(daily, t, cost):
     price = dict(zip(daily["date"], daily["close"]))
     return t.with_columns(net=pl.Series([price[r["exit"]] / price[r["entry"]] - 1 - 2 * cost for r in t.iter_rows(named=True)]))
+
+
+def both_units_at_once(daily, t, cost):
+    """The other reading of the second unit: when the first signal is already under 25, both units are bought at that close.
+    The entries and exits stay the same, since the sale doesn't depend on the units held."""
+    rsi = dict(with_indicators(daily).select("date", "rsi").iter_rows())
+    one = first_unit_only(daily, t, cost)["net"]
+    deep = pl.Series([rsi[x] < 25 for x in t["entry"]])
+    both = pl.DataFrame({"deep": deep, "one": one, "ours": t["net"], "units": t["units"]})
+    return t.with_columns(net=both.select(pl.when("deep").then("one").otherwise("ours")).to_series(),
+                          units=both.select(pl.when("deep").then(2).otherwise("units")).to_series())
+
+
+def t_with_overlap(sample, pool, hold):
+    """Welch's t with the standard error of the pool's mean widened for holds of `hold` days that start one day apart
+    (Newey and West, hold - 1 lags)."""
+    pool, sample = np.asarray(pool), np.asarray(sample)
+    x = pool - pool.mean()
+    spread = (x @ x + 2 * sum((1 - k / hold) * (x[k:] @ x[:-k]) for k in range(1, hold))) / len(x) ** 2
+    return float((sample.mean() - pool.mean()) / np.sqrt(sample.var(ddof=1) / len(sample) + spread))
+
+
+def spacing_kept_p(chosen, returns):
+    """Share of all shifts of the signal days along the uptrend days, their spacing kept, whose mean is at least theirs."""
+    at, x = np.flatnonzero(np.asarray(chosen)), np.asarray(returns)
+    return float(np.mean([x[(at + k) % len(x)].mean() >= x[at].mean() - 1e-12 for k in range(len(x))]))
 
 
 def mixed_fill(daily, t, cost, buy, sell):
@@ -158,6 +185,13 @@ def spy(tr, cost):
     d = with_indicators(tr).with_columns(gap=pl.col("open").shift(-1) / pl.col("close") - 1).filter(pl.col("date") >= SPLIT)
     gap = lambda days: float(d.filter(pl.col("date").is_in(list(days)))["gap"].mean())  # noqa: E731
     first = first_unit_only(tr, t, cost)
+    lower = between(trades(tr, 25, 20, cost_side=cost), SPLIT, END)
+    twice, twice_book = both_units_at_once(tr, t, cost), both_units_at_once(tr, between(trades(tr), START, SPLIT), 0.0)
+    after = {}
+    for h in (1, 5, 10):
+        u = forward(tr, h).filter(pl.col("uptrend") & (pl.col("date") >= SPLIT))
+        signal = u["date"].is_in(t["entry"].to_list())
+        after[str(h)] = {"signal_sd": float(u.filter(signal)["ret"].std()), "uptrend_sd": float(u["ret"].std()), "spacing_kept_p": spacing_kept_p(signal, u["ret"])}
     sized = {}
     for name, n in (("one unit", 1), ("two units", 2)):
         p = t.filter(pl.col("units") == n)
@@ -175,6 +209,11 @@ def spy(tr, cost):
     return {"crash": how_close(tr, cost), "sell_line": sweep, "by_units": sized,
             "per_dollar": per_dollar(t["net"], t["units"], base[v["hold_bars"]]), "on_account": float((t["net"] * t["units"] / 2).mean()),
             "first_unit_only": short(judge(tr, first, SPLIT), first), "entries_under_25": int((rsi_at_entry < 25).sum()),
+            "levels_25_20": short(judge(tr, lower, SPLIT), lower) | {"won": float((lower["net"] > 0).mean())},
+            "both_at_once": short(judge(tr, twice, SPLIT), twice)
+            | {"book_won": float((twice_book["net"] > 0).mean()), "book_units_added": float((twice_book["net"] * twice_book["units"]).mean())},
+            "t_with_overlap": t_with_overlap(t["net"], base[v["hold_bars"]], v["hold_bars"]),
+            "after_signal": after, "chance_to_clear": {str(e): 1 - NormalDist().cdf(TRADEABLE_T - e / se) for e in (0.002, 0.004)},
             "smallest_edge": (TRADEABLE_T + POWER_Z) * se, "edge_low": v["edge"] - 1.96 * se, "edge_high": v["edge"] + 1.96 * se,
             "own_length": own_length(tr, t, SPLIT), "mean_days": float(t["bars"].mean()),
             "since_the_book_t": float(welch_t(before["net"], t["net"])),
@@ -243,7 +282,8 @@ def cash(bars, bills):
         if row["ticker"] == "SPY":
             years = (ours["date"][-1] - ours["date"][0]).days / 365.25
             grow = lambda x: float((1 + x).product() ** (1 / years) - 1)  # noqa: E731
-            out = s | {"last_day": str(ours["date"][-1]), "bills_a_year": grow(ours["rf"]), "strategy_cagr_with_bills": grow(ours["with_cash"]), "strategy_cagr": grow(ours["ret"])}
+            out = s | {"last_day": str(ours["date"][-1]), "bills_a_year": grow(ours["rf"]), "strategy_cagr_with_bills": grow(ours["with_cash"]), "strategy_cagr": grow(ours["ret"]),
+                       "same_capital_with_bills": grow(ours["invested"].mean() * hold["ret"] + (1 - ours["invested"].mean()) * hold["rf"])}
     return out | {"us_funds": MARKETS.filter(pl.col("currency") == "USD").height, "strategy_ahead": ahead}
 
 
