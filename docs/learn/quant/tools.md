@@ -18,10 +18,10 @@ get the numbers we print. You need no prices. Each section ends with something t
 
 You test a rule. It beats the market, and its t value is 2.1. The textbooks call that significant.
 
-Dice built **10,000 strategies with no edge at all**: trades and market drawn from the very same returns.
+Dice built **10,000 strategies with no edge at all**, each of 80 trades: trades and market drawn from the very same returns.
 **223 of them reached t ≥ 2**, about 1 in 45, just where theory says (1 in 44). The luckiest reached **t = 3.73**,
-the kind of number that gets a paper published. (We count one side only, t ≥ 2, because a rule claims to make
-money, not to lose it. Counting either side, t ≥ 2 or t ≤ −2, doubles it to 1 in 22. Sections 1 to 5 count one
+far past the mark. (We count one side only, t ≥ 2, because a rule claims to make
+money, not to lose it, and says which way it trades before the run. Pick the better direction afterwards, and you have run two tests. Counting either side, t ≥ 2 or t ≤ −2, doubles it to 1 in 22. Sections 1 to 5 count one
 side; section 6 says when it counts both.)
 
 ![The t values of 10,000 strategies with no edge](../../img/learn/dead_strategies.png)
@@ -46,7 +46,7 @@ edges easier to see. It doesn't make luck any rarer.
 You try five versions of a rule (a different lookback, a filter) and keep the best one. Everyone does this.
 
 Dice did the same with five worthless rules, 4,000 times. On the years used to choose, the winner reached t ≥ 2
-in **about 1 in 8** runs, five times the honest rate. That is because choosing *is* testing, and you just ran five
+in **about 1 in 8** runs, about five times the honest rate. That is because choosing *is* testing, and you just ran five
 tests. Then the winner traded years it had never seen. It reached t ≥ 2 in **1 in 41** runs, which is luck again,
 and its typical t was **−0.01**. In this game the edge didn't fade. It was never there.
 
@@ -65,25 +65,28 @@ A rule that buys stocks makes money. Of course it does: stocks went up.
 We built a strong market, rising 0.05% a day (**12.6%** a year before compounding), and Dice picked 500 five-day trades at random. Judged against
 zero, Dice looks gifted: about **2 runs in 3** come out "significant". Judged against simply holding that same market
 for any five days of the same years, only **28 runs in 2,000** do, about 1 in 71. Luck alone would give 1 in 44, so in this game
-the test is a little strict. Two things pull on it: Dice's own trades are part of the baseline, which makes it harder to pass, and
-some of the 500 trades share days, which makes it easier (section 6). Here the first one wins.
+the test is a little strict: Dice's own trades are part of the baseline they are compared with, which makes it harder to pass. Some of
+the 500 trades share days, but that doesn't loosen this test, because Dice picks its days at random and the baseline shares them too. A rule
+whose signals bunch together is another matter (section 6).
 
 !!! quote "The baseline"
     **edge = average trade − average of every window of the same length, same market, same years**
 
     The only thing left to differ is the rule's choice of days.
 
-Every review names its baseline before the run. Beating zero proves nothing.
+[How we test](../../method.md) asks each review to name its baseline before the run. Beating zero proves nothing.
 
 **Try it.** `baseline(drift=0.0002)`: a slower market, about 5% a year. Against zero, Dice still looks gifted in 1 run in 6. Then
-`baseline(drift=0)`: a flat market, and the "gift" shrinks to 68 runs in 2,000, about 1 run in 29.
+`baseline(drift=0)`: a flat market, with nothing to gain. Against zero, 68 runs in 2,000 still pass, about 1 run in 29 and not
+1 in 44, because some of the 500 trades share days (section 6). Last, `baseline(runs=20000)`: ten times the runs, and the test against the
+baseline settles at 1 in 61.
 
 ## 4. Test enough ideas, and one will look brilliant
 
 Back to section 1's 1 in 44. A site like this one tests idea after idea. What happens by the fiftieth?
 
-Dice tested fifty dead ideas at a time, in 4,000 batches. In **2,711 of the 4,000 batches**, about two in three,
-the best of the fifty reached t ≥ 2. A site that tested fifty dead ideas and published every t ≥ 2 would announce a
+Dice tested fifty dead ideas at a time, each of 250 trades, in 4,000 batches. In **2,711 of the 4,000 batches**, about two in three,
+the best of the fifty reached t ≥ 2. A site that tested fifty unrelated dead ideas and published every t ≥ 2 would announce a
 discovery made of noise two times in three. Hold all fifty to **t ≥ 3.09**, our bar for the fiftieth test, and Dice gets through
 in **200 batches of 4,000**, about 1 in 20.
 
@@ -95,14 +98,14 @@ in **200 batches of 4,000**, about 1 in 20.
     *k* counts the tests run so far, this one included (Bonferroni's rule): 2.58 at the tenth, 3.09 at the
     fiftieth.
 
-    The bar is read from the bell curve, which fits when there are a few hundred trades. With 20 or 30, luck beats it two to
-    three times as often.
+    The bar is read from the bell curve, which fits when there are a few hundred trades. With 20 or 30, luck beats it
+    more often than it should: about one and a half to two times as often at the twelfth bar, two to three times at the fiftieth.
 
 So our bar rises with every test ([How we test, section 7](../../method.md)). It makes Tradeable harder to earn
 each time. That is deliberate.
 
 But know what it does not do. We judge each idea once, at the bar of its day, and the early ones faced lower bars. Give fifty dead ideas
-each its own bar, in turn, and at least one gets through in **715 batches of 4,000**, about 1 in 6. A rising bar slows luck
+each its own bar, in turn, and at least one gets through in **715 batches of 4,000**, about 1 in 6. (Our own first few were held to a flat t ≥ 2, so our odds are a little worse than that.) A rising bar slows luck
 down a lot, from two in three to one in six. It doesn't hold it at 1 in 20 for the whole site, and the chance keeps creeping up as we
 test more.
 
@@ -122,7 +125,7 @@ Section 4 protects you from Dice. It also makes real edges harder to see.
 This time we planted a **real** edge: 0.50% a trade, 80 trades, with results that spread by 3% around it (their standard deviation). The bar here is the one for
 our twelfth test, t ≥ 2.64; later tests face a higher one. Out of 10,000 tries, the real edge cleared it only **about 1 in 7** times (the formula says 1 in 8). That real
 edge was missed six times in seven. With 80 trades, a test like this sees an edge of **1.17%** eight times in ten. To see
-the 0.50% edge that often, it needs **436** trades.
+the 0.50% edge that often, it needs **436** trades, and that means trades that don't overlap.
 
 !!! quote "The smallest edge a test can see"
     **edge seen 8 times in 10 = (bar + 0.84) × spread ÷ √trades**
@@ -130,10 +133,11 @@ the 0.50% edge that often, it needs **436** trades.
     0.84 is how far the typical t must sit above the bar for 8 tests in 10 to clear it.
 
     An approximation: it treats the trades as independent and the baseline as known exactly. Overlapping trades
-    (section 6), a small baseline, or fat tails all make the real smallest edge larger than this.
+    (section 6) or a small baseline make the real smallest edge larger than this. Real returns also have fat and lopsided tails, and we haven't
+    measured what those do to it.
 
 So "Avoid" can mean *no edge worth having*, or *too little data to tell*. [How we test](../../method.md) asks each new
-review to state, before the run, the smallest edge it can see. Take [I-037](../../reviews/I-037.md). Its test could see an edge
+review to state, before the run, the smallest edge it can see. Take [I-037](../../reviews/I-037.md). Its test, judged at t ≥ 2, could see an edge
 of 1.47% a trade eight times in ten, and the author's years showed 2.18%. It measured 0.00%, give or take about 1%. So an
 edge as big as the author's is unlikely, and a smaller one could still hide.
 
@@ -161,7 +165,7 @@ neighbours up to 79 days away in place of 19, and it falls to **1 in 16** on ten
 
 When trades overlap, correct for it, keep one trade at a time, or compare with random draws that bunch together the way the trades
 do. The last part matters: [I-041](../../reviews/I-041.md) compares its 5- and 10-day windows with 10,000 sets of random days, but those days are
-scattered and its signals come in clusters, so read those chances as a little kind. Its verdict doesn't rest on them.
+scattered and its signals come in clusters, so those chances are too kind, and this page hasn't measured by how much. Its verdict doesn't rest on them.
 
 **Try it.** `overlap(hold=1)`: no overlap. The plain t is honest again, at 1 in 22. Then `overlap(days=25200)`, a hundred years: 19 days
 still gives about 1 in 10, and 79 days gives 1 in 21. It takes about 20 seconds.
@@ -183,10 +187,10 @@ such fills are. Real fills run from normal (spread, commission, a little slippag
 own order moving the market) to extreme ones like these. Even these are not a limit: an order filled a day late can do worse. An
 edge that survives them has some room for slippage. It doesn't show that it survives commissions, or an order large enough to move the price. One that doesn't
 survive depends on how well you place your orders. [I-041](../../reviews/I-041.md) runs this test on all 55 of its markets,
-and none survives.
+and every one of them loses money.
 
 **Try it.** A quieter market, `worst_fills(sd=0.005, gap=0.001, wick=0.001)`. The bars now move 0.58% a day,
-and even at the worst fills the average trade beats an ordinary four days, just: +0.11%. What matters is the edge set against the range.
+and even at the worst fills the average trade beats an ordinary four days, just: +0.11%, before any costs. What matters is the edge set against the range.
 
 ## 8. One trade did all the work
 
@@ -194,7 +198,7 @@ An average doesn't tell you who earned it.
 
 We built 79 ordinary trades and **one lucky +25% trade**. That one trade made **50%** of the summed log
 return (the box says why we count it that way). Take it out, and the average trade halves, from **0.61%** to **0.30%**, and t drops
-from 1.59 to 1.30. Neither reaches 2, so this "strategy" had proved nothing to begin with. And half of it was one trade.
+from 1.59 to 1.30. Neither reaches 2, so this "strategy" had proved nothing to begin with. And half of its summed log return was one trade.
 
 !!! quote "Where the profit comes from"
     **share of the best k trades = sum of their log returns ÷ sum of all log returns**

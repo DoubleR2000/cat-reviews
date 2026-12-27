@@ -30,6 +30,7 @@ Each line is one section of the page, in order. It ends with "Would write learn/
 How to read the names:
 
 - `share_...` is how often something happened, as a part of 1: `share_t2` 0.0223 is 223 in 10,000, or 1 in 45. `t2` means t of 2 or more.
+  Except `share_best_1`: that is the best trade's part of the summed log return, so 0.303 is 30%.
 - `edge_...`, `trade_worst`, `detectable_edge` and `mean_range` are returns, also as parts of 1: 0.0062 is 0.62%.
 - `known` and `formula` are what theory says the share should be. In `t_value` it counts one side, in `overlap` both.
 - `_in` is on the years used to choose, `_out` on the years after. `naive` is the plain t, `nw` the Newey-West one.
@@ -46,6 +47,7 @@ python -c "import sims; print(sims.t_value(trades=800, days=2500))"
 python -c "import sims; print(sims.out_of_sample(rules=50))"
 python -c "import sims; print(sims.baseline(drift=0.0002))"
 python -c "import sims; print(sims.baseline(drift=0))"
+python -c "import sims; print(sims.baseline(runs=20000))"
 python -c "import sims; print(sims.rising_bar(ideas=100))"
 python -c "import sims; print(sims.rising_bar(trades=20))"
 python -c "import sims; print(sims.power(trades=436))"
@@ -63,6 +65,7 @@ What to look at, in the same order:
 | 2 | `share_t2_in` 0.719 |
 | 3, slower market | `share_t2_vs_zero` 0.1805 |
 | 3, flat market | `share_t2_vs_zero` 0.034 |
+| 3, more runs | `share_t2_vs_baseline` 0.0165 |
 | 4, a hundred ideas | `share_best_t2` 0.8985, `bar` 3.29, `share_best_bar` 0.0525 |
 | 4, 20 trades each | `share_best_bar` 0.142 |
 | 5 | `share_clears` 0.805 |
