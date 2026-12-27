@@ -1,8 +1,8 @@
-"""I-041 RSI(4) PowerZones (Connors & Alvarez, Buy the Fear), on daily bars sorted by date.
+"""I-041 RSI(4) PowerZones (Connors, Buy the Fear, Sell the Greed), on daily bars sorted by date.
 
 Above its 200-day SMA, buy on the close when RSI(4) closes under `entry`; while in the trade, buy a second,
 equal unit on the close the first time RSI(4) closes under `add` on a later bar; sell all on the close when
-RSI(4) closes above `exit_`. A trade still open on the last bar is left out.
+RSI(4) closes above `exit_`. A trade still open on the last bar is left out unless asked for.
 """
 import numpy as np
 import polars as pl
@@ -33,10 +33,17 @@ def with_indicators(daily, sma=200, n=4):
                               uptrend=(pl.col("close") > pl.col("close").rolling_mean(sma)).fill_null(False))
 
 
-def trades(daily, entry=30, add=25, exit_=55, cost_side=0.0):
+def _trade(dates, close, start, end, added, buys, cost_side):
+    units = [close[end] / b - 1 for b in buys]
+    return {"entry": dates[start], "added": added, "exit": dates[end], "bars": end - start, "units": len(buys),
+            "ret": float(np.mean(units)), "unit_sum": float(np.sum(units)), "net": float(np.mean(units)) - 2 * cost_side}
+
+
+def trades(daily, entry=30, add=25, exit_=55, cost_side=0.0, still_open=False):
     """One row per closed trade: entry, second-unit (or null) and exit dates, bars held, units, return, net.
 
     ret = the average of the units' returns (per cash invested); unit_sum = their sum (per unit of size).
+    still_open: also the trade open on the last bar, valued at its close, with no exit date.
     """
     d = with_indicators(daily)
     dates, close, rsi, up = d["date"].to_list(), d["close"].to_numpy(), d["rsi"].to_numpy(), d["uptrend"].to_numpy()
@@ -51,11 +58,10 @@ def trades(daily, entry=30, add=25, exit_=55, cost_side=0.0):
             buys.append(close[i])
             added = dates[i]
         elif rsi[i] > exit_:
-            units = [close[i] / b - 1 for b in buys]
-            rows.append({"entry": dates[start], "added": added, "exit": dates[i], "bars": i - start, "units": len(buys),
-                         "ret": float(np.mean(units)), "unit_sum": float(np.sum(units)),
-                         "net": float(np.mean(units)) - 2 * cost_side})
+            rows.append(_trade(dates, close, start, i, added, buys, cost_side))
             buys = []
+    if buys and still_open:
+        rows.append(_trade(dates, close, start, len(close) - 1, added, buys, cost_side) | {"exit": None})
     schema = {"entry": pl.Date, "added": pl.Date, "exit": pl.Date, "bars": pl.Int64, "units": pl.Int64,
               "ret": pl.Float64, "unit_sum": pl.Float64, "net": pl.Float64}
     return pl.DataFrame(rows, schema=schema)

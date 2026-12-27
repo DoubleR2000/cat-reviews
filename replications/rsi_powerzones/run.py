@@ -4,9 +4,8 @@
     C:\\Python311\\python.exe run.py --live   # also writes numbers.json, trades, daily returns and RealTest's CSVs
 
 Markets: markets.csv (Connors' 47 US ETFs from The Alpha Formula, tables 5.1 and 8.1, and eight European/UK
-listings). Reads only the dated copies in data/rt/rsi_2026-12-05/ (Chronos ETF store, copied 2026-12-05):
-prices as traded, dividends in dividends/<ISIN>.csv. Each series starts where its history is clean
-(prices.clean_start). Dividends are added back here (prices.total_return); the stored files are never changed.
+listings). Reads only the dated copies in data/rt/rsi_2026-12-05/ (copied 2026-12-05): prices as traded, dividends in
+dividends/<ISIN>.csv. Each series starts where its history is clean (prices.clean_start). Dividends are added back here (prices.total_return); the stored files are never changed.
 """
 import json
 import os
@@ -31,11 +30,11 @@ PERIODS = {"to 2017": (START, SPLIT), "2018 on": (SPLIT, END)}
 BOOK = {"book 1993-2017": (date(1993, 1, 1), SPLIT), "book 2009-2017": (date(2009, 1, 1), SPLIT)}
 
 
-def load(row):
-    """(as-traded bars, total-return bars), both from the series' clean start."""
+def read(row):
+    """(as-traded bars from the series' clean start, its dividends in the price's unit)."""
     if os.environ.get("RESEARCH_TESTS"):
         raise RuntimeError("real data is never read inside the tests")
-    d = (pl.read_csv(DATA / f"{row['ticker']}_{row['isin']}.csv", try_parse_dates=True, infer_schema_length=None)
+    d = (pl.read_csv(prices.need(DATA / f"{row['ticker']}_{row['isin']}.csv"), try_parse_dates=True, infer_schema_length=None)
          .select("date", "open", "high", "low", "close", "volume", "RealClose").sort("date"))
     d = d.filter(pl.col("date") >= prices.clean_start(d))
     path = DATA / "dividends" / f"{row['isin']}.csv"
@@ -45,6 +44,12 @@ def load(row):
         raw = (pl.read_csv(path, schema_overrides={"ex_date": pl.Date, "value": pl.Float64, "currency": pl.String})
                .filter(pl.col("type") == "div").rename({"ex_date": "date"}))
         divs = prices.dividends_in_price_units(raw, row["currency"])
+    return d, divs
+
+
+def load(row):
+    """(as-traded bars, total-return bars), both from the series' clean start."""
+    d, divs = read(row)
     return d, prices.total_return(d, divs)
 
 

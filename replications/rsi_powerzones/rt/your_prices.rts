@@ -1,0 +1,61 @@
+{ To read prices from Yahoo instead of your own files, delete the two slashes on the next line. }
+//#define	yahoo
+
+Notes:
+	Connors' RSI(4) PowerZones on your own daily prices.
+	Above the 200-day average, buy at the close when RSI(4) closes under 30. Buy a second, equal unit at a later close under 25
+	while the first is held. Sell both at the close when RSI(4) closes above 55. Each unit is its own strategy.
+	Needs no Python. Import, then Test.
+	1. Your files: put them in data/my_prices, one CSV per market with a header row holding at least Date and Close.
+	   Until then it reads the made-up prices there, to check the script runs. Then move MADE_UP.csv out of the folder.
+	2. Yahoo: switch it on above and put your symbols in its IncludeList. Not tested.
+	Half the account is for each unit, split evenly between the markets that have a price that day. To change it, edit Quantity.
+	The trades are also saved in your_prices_trades.csv beside this script.
+	Dates written day first: add the line CSVDateFmt: DMY under DataPath.
+
+Import:
+#ifdef	yahoo
+	DataSource:	Yahoo
+	IncludeList:	SPY
+#else
+	DataSource:	CSV
+	DataPath:	?scriptpath?/../../../data/my_prices/
+#endif
+	StartDate:	1900-01-01
+	EndDate:	Latest
+	SaveAs:	rsi_powerzones_your_prices.rtd
+
+Settings:
+	DataFile:	rsi_powerzones_your_prices.rtd
+	StartDate:	Earliest
+	EndDate:	Latest
+	AccountSize:	100000
+	DateDisplay:	yyyy-MM-dd
+	SaveTradesAs:	?scriptpath?/your_prices_trades.csv
+
+Parameters:
+	// cost of each side, in % of the trade
+	costSide:	0.05
+
+Data:
+	rsi4:	RSI(4)
+	up:	C > MA(C, 200)
+	markets:	#Count C
+
+Template:	unit
+	Side:	Long
+	QtyType:	Percent
+	Quantity:	50 / markets
+	Commission:	costSide / 100 * Shares * FillPrice
+	AllowNoVolume:	True
+	EntryTime:	ThisClose
+	ExitRule:	rsi4 > 55
+	ExitTime:	ThisClose
+
+Strategy:	first_unit
+	Using:	unit
+	EntrySetup:	up and rsi4 < 30
+
+Strategy:	second_unit
+	Using:	unit
+	EntrySetup:	Extern(@first_unit, Shares) > 0 and Extern(@first_unit, BarsHeld) >= 1 and rsi4 < 25

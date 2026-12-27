@@ -1,8 +1,9 @@
 Notes:
-	I-041 RSI(4) PowerZones (Connors & Alvarez, Buy the Fear), the RealTest twin of run.py.
-	The 55 ETFs of markets.csv (Connors' 47 US ETFs, SPY first, and eight European/UK ETFs) from the
-	Chronos ETF store, copied 2026-12-05. Total-return prices (dividends added back by run.py, the
-	last close as printed). CSVs written by run.py --live, each already cut to its clean start.
+	I-041 RSI(4) PowerZones (Connors, Buy the Fear, Sell the Greed), the RealTest twin of run.py.
+	It checks the trade list against Python and needs the price files run.py --live writes. To run the rule
+	on your own prices, with no Python, use your_prices.rts.
+	The 55 ETFs of markets.csv (Connors' 47 US ETFs, SPY first, and eight European/UK ETFs), copied 2026-12-05.
+	Total-return prices (dividends added back, the last close as printed), each already cut to its clean start.
 	Each unit is its own strategy: u1 buys on the close when above the 200-day SMA and RSI(4) < entry;
 	u2 buys the second unit on a later close while u1 holds and RSI(4) < add; both sell on the close when
 	RSI(4) > 55. Fixed $1m a unit on a large account, so units never compete for capital; returns are

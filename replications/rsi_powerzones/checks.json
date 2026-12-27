@@ -1,0 +1,1505 @@
+{
+ "book": {
+  "1993-2017, 30/25, with dividends": {
+   "trades": 200,
+   "won": 0.9,
+   "units_added": 0.017238465095335928,
+   "per_cash": 0.012368669451494623,
+   "days": 4.995
+  },
+  "1993-2017, 30/25, as traded": {
+   "trades": 195,
+   "won": 0.8871794871794871,
+   "units_added": 0.017198766169132677,
+   "per_cash": 0.012154231880341303,
+   "days": 5.01025641025641
+  },
+  "1993-2017, 25/20, with dividends": {
+   "trades": 146,
+   "won": 0.9246575342465754,
+   "units_added": 0.018631079039349543,
+   "per_cash": 0.014197123955210516,
+   "days": 4.924657534246576
+  },
+  "1993-2017, 25/20, as traded": {
+   "trades": 142,
+   "won": 0.9154929577464789,
+   "units_added": 0.018287902014204768,
+   "per_cash": 0.013997555932127037,
+   "days": 4.971830985915493
+  },
+  "1993-2008, 25/20, with dividends": {
+   "trades": 84,
+   "won": 0.8928571428571429,
+   "units_added": 0.01810271490709229,
+   "per_cash": 0.014920830077987099,
+   "days": 5.214285714285714
+  },
+  "1993-2008, 25/20, as traded": {
+   "trades": 82,
+   "won": 0.8902439024390244,
+   "units_added": 0.018586420426463357,
+   "per_cash": 0.015090064762512878,
+   "days": 5.134146341463414
+  },
+  "2009-2017, 25/20, with dividends": {
+   "trades": 62,
+   "won": 0.967741935483871,
+   "units_added": 0.01934692721853679,
+   "per_cash": 0.013216618885642241,
+   "days": 4.532258064516129
+  },
+  "2009-2017, 25/20, as traded": {
+   "trades": 60,
+   "won": 0.95,
+   "units_added": 0.0178799268507847,
+   "per_cash": 0.012504460530599722,
+   "days": 4.75
+  }
+ },
+ "spy": {
+  "crash": {
+   "rsi": 56.25051537657885,
+   "room": 0.0031682760946678545,
+   "net": -0.015489544243377174,
+   "missed_net": -0.2188347091155341,
+   "missed_exit": "2020-03-25",
+   "missed": {
+    "edge": 0.004367543910506346,
+    "t": 1.267500743598811,
+    "verdict": "Marginal",
+    "trades": 80,
+    "mean": 0.006139557549128617,
+    "worst": -0.2188347091155341
+   }
+  },
+  "sell_line": {
+   "50": {
+    "edge": 0.005987179567154494,
+    "t": 3.914529804061223,
+    "verdict": "Tradeable",
+    "trades": 87,
+    "mean": 0.007293231981469428,
+    "worst": -0.0534947594473118
+   },
+   "52": {
+    "edge": 0.006546633799341655,
+    "t": 4.108008798416989,
+    "verdict": "Tradeable",
+    "trades": 84,
+    "mean": 0.00785268621365659,
+    "worst": -0.0534947594473118
+   },
+   "54": {
+    "edge": 0.00688448289938042,
+    "t": 3.599734142289013,
+    "verdict": "Tradeable",
+    "trades": 82,
+    "mean": 0.008654892112168099,
+    "worst": -0.06335619510328289
+   },
+   "55": {
+    "edge": 0.006910962897242899,
+    "t": 3.518769796594038,
+    "verdict": "Tradeable",
+    "trades": 80,
+    "mean": 0.008681372110030578,
+    "worst": -0.06335619510328289
+   },
+   "56": {
+    "edge": 0.007292953839802656,
+    "t": 3.7720618657330713,
+    "verdict": "Tradeable",
+    "trades": 80,
+    "mean": 0.009063363052590334,
+    "worst": -0.06335619510328289
+   },
+   "57": {
+    "edge": 0.006286808951115197,
+    "t": 2.165395087127733,
+    "verdict": "Marginal",
+    "trades": 80,
+    "mean": 0.008057218163902875,
+    "worst": -0.17316429361391267
+   },
+   "58": {
+    "edge": 0.006306575183577554,
+    "t": 2.1303724527423538,
+    "verdict": "Marginal",
+    "trades": 79,
+    "mean": 0.008572343259027518,
+    "worst": -0.17316429361391267
+   },
+   "60": {
+    "edge": 0.006535645945930278,
+    "t": 2.080433740671689,
+    "verdict": "Marginal",
+    "trades": 76,
+    "mean": 0.008801414021380242,
+    "worst": -0.17316429361391267
+   },
+   "65": {
+    "edge": 0.006468366750176123,
+    "t": 1.744286364383958,
+    "verdict": "Marginal",
+    "trades": 66,
+    "mean": 0.009261448707891097,
+    "worst": -0.17316429361391267
+   }
+  },
+  "by_units": {
+   "one unit": {
+    "trades": 36,
+    "won": 1.0,
+    "mean": 0.016887072900947535,
+    "days": 2.611111111111111,
+    "usual_hold_as_long": null
+   },
+   "two units": {
+    "trades": 44,
+    "won": 0.6136363636363636,
+    "mean": 0.00196761691746216,
+    "days": 7.363636363636363,
+    "usual_hold_as_long": 0.003338504885724253
+   }
+  },
+  "per_dollar": {
+   "mean": 0.006299071880409527,
+   "edge": 0.004528662667621849,
+   "t": 1.9891363348784525
+  },
+  "on_account": 0.004881780707317383,
+  "first_unit_only": {
+   "edge": 0.003947731142134189,
+   "t": 1.834917170710391,
+   "verdict": "Marginal",
+   "trades": 80,
+   "mean": 0.005718140354921868,
+   "worst": -0.06598756218905477
+  },
+  "entries_under_25": 39,
+  "smallest_edge": 0.006346995039227165,
+  "edge_low": 0.003061467743650494,
+  "edge_high": 0.010760458050835305,
+  "own_length": {
+   "edge": 0.006329684415456109,
+   "t": 3.0465164906126403
+  },
+  "mean_days": 5.225,
+  "since_the_book_t": 1.2540219078020698,
+  "from_2009": {
+   "trades": 82,
+   "mean": 0.010497636634569811,
+   "won": 0.9512195121951219
+  },
+  "days_in_a_trade": {
+   "to 2017": 0.159152461366895,
+   "2018 on": 0.18652387327086123
+  },
+  "gap": {
+   "first buys": 0.002068329895551324,
+   "all buys": 0.0016125388731273583,
+   "sales": 0.0009284470881127715,
+   "uptrend days": 0.0005252732822338418
+  }
+ },
+ "markets": {
+  "verdicts": {
+   "Tradeable": 10,
+   "Marginal": 37,
+   "Avoid": 8
+  },
+  "pass": [
+   "SPY",
+   "XLK",
+   "EWA",
+   "EWN",
+   "EWP",
+   "EWU",
+   "EWT",
+   "EZU",
+   "EPP",
+   "EFA"
+  ],
+  "trades": 3472,
+  "big_losses": {
+   "trades": 114,
+   "sum": -11.695650084526408,
+   "the_rest": 28.245945930851583,
+   "two_units": 114
+  },
+  "two_units": 0.6201036866359447,
+  "second_unit_next_day": 0.695308871342313,
+  "volatility_fifths": {
+   "all years": [
+    0.0031154251612096006,
+    0.006036903622236837,
+    0.006907409273036613,
+    0.0075196555407686565,
+    0.014037549213936613
+   ],
+   "2018 on": [
+    0.0017817400629802063,
+    0.0046638705484695515,
+    0.004989138910428261,
+    0.005256208360859085,
+    0.007147443033276911
+   ]
+  },
+  "markets_where_the_volatile_end_won": 46,
+  "signal_beats_any_entry": {
+   "US broad": 3,
+   "US sectors": 3,
+   "Countries and regions (US-listed)": 11,
+   "Bonds, gold, property": 4,
+   "Europe and UK (local listings)": 1
+  },
+  "his_equity_etfs": {
+   "all": {
+    "trades": 7761,
+    "won": 0.8091740755057338
+   },
+   "to 2017": {
+    "trades": 5221,
+    "won": 0.8310668454319096
+   },
+   "2018 on": {
+    "trades": 2540,
+    "won": 0.7641732283464567
+   }
+  },
+  "next_open_positive": 49,
+  "median_break_even_side": 0.002453134332333601
+ },
+ "cash": {
+  "strategy": {
+   "over_bills": 0.5239164287633228,
+   "at_zero": 0.5823358447678628
+  },
+  "hold": {
+   "over_bills": 0.6619519579035539,
+   "at_zero": 0.8095809965686284
+  },
+  "last_day": "2026-09-30",
+  "bills_a_year": 0.028372699265826196,
+  "strategy_cagr_with_bills": 0.06524525914636325,
+  "strategy_cagr": 0.040265917497780856,
+  "us_funds": 47,
+  "strategy_ahead": {
+   "over_bills": 13,
+   "at_zero": 5
+  }
+ },
+ "each": {
+  "SPY": {
+   "group": "US broad",
+   "edge": 0.006910962897242899,
+   "t": 3.518769796594038,
+   "verdict": "Tradeable",
+   "signal_over_any_entry_t": 3.9837291272646946,
+   "any_entry_same_exit": 0.0009261955140941141,
+   "break_even_side": 0.004340686055015289,
+   "worst": -0.06335619510328289,
+   "next_open": {
+    "mean": 0.007520020729559544,
+    "edge": 0.005757014253317592,
+    "t": 2.882631431001696
+   },
+   "fills": {
+    "close to close": 0.008681372110030578,
+    "close to open": 0.009623112553664668,
+    "open to close": 0.006579172584492055,
+    "open to open": 0.007520020729559542,
+    "high to low": -0.015162201938470992
+   }
+  },
+  "MDY": {
+   "group": "US broad",
+   "edge": 0.0005578607302895223,
+   "t": 0.10990166302782955,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.308371763350307,
+   "any_entry_same_exit": 7.338632123305054e-05,
+   "break_even_side": 0.0008186655908752917,
+   "worst": -0.29928922659149754,
+   "next_open": {
+    "mean": 0.0030090928032199403,
+    "edge": 0.0018933444600719282,
+    "t": 0.3730971251199024
+   },
+   "fills": {
+    "close to close": 0.0016373311817505834,
+    "close to open": 0.0033434160657024744,
+    "open to close": 0.0013054770704066488,
+    "open to open": 0.0030090928032199403,
+    "high to low": -0.02207031647810994
+   }
+  },
+  "DIA": {
+   "group": "US broad",
+   "edge": 0.0045978589632078215,
+   "t": 2.371119389550319,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 2.973903201322949,
+   "any_entry_same_exit": 0.0003224162340552049,
+   "break_even_side": 0.002988673672163408,
+   "worst": -0.0490356743085012,
+   "next_open": {
+    "mean": 0.006983831048303218,
+    "edge": 0.005574341992570531,
+    "t": 2.653572743354949
+   },
+   "fills": {
+    "close to close": 0.005977347344326816,
+    "close to open": 0.00746971519168944,
+    "open to close": 0.005493834394610905,
+    "open to open": 0.006983831048303218,
+    "high to low": -0.014330731222783872
+   }
+  },
+  "QQQ": {
+   "group": "US broad",
+   "edge": 0.005059210492773471,
+   "t": 2.0567231037094014,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 2.696319914996944,
+   "any_entry_same_exit": 0.002365597984661296,
+   "break_even_side": 0.00443510817193767,
+   "worst": -0.0613890593368136,
+   "next_open": {
+    "mean": 0.008017406212912607,
+    "edge": 0.004260856836177272,
+    "t": 1.6052033665736658
+   },
+   "fills": {
+    "close to close": 0.00887021634387534,
+    "close to open": 0.010082684709580373,
+    "open to close": 0.006817234249422134,
+    "open to open": 0.00801740621291261,
+    "high to low": -0.01849584858395751
+   }
+  },
+  "IWM": {
+   "group": "US broad",
+   "edge": 0.0032919243393481103,
+   "t": 0.6133202717553855,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.8386361736756297,
+   "any_entry_same_exit": 0.00046283681906507347,
+   "break_even_side": 0.0024787140228097826,
+   "worst": -0.3073256294140338,
+   "next_open": {
+    "mean": 0.00692287235852884,
+    "edge": 0.005215081934156911,
+    "t": 0.961322909520975
+   },
+   "fills": {
+    "close to close": 0.004957428045619565,
+    "close to open": 0.007705687684520537,
+    "open to close": 0.004180466349179154,
+    "open to open": 0.00692287235852884,
+    "high to low": -0.02329627532230299
+   }
+  },
+  "XLB": {
+   "group": "US sectors",
+   "edge": 0.00408319198769996,
+   "t": 1.5811150542017638,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.4993000042268374,
+   "any_entry_same_exit": 0.0005505472438845754,
+   "break_even_side": 0.002181186038926997,
+   "worst": -0.08233478762158469,
+   "next_open": {
+    "mean": 0.0036333895889596158,
+    "edge": 0.003413609631605348,
+    "t": 1.2192800682485119
+   },
+   "fills": {
+    "close to close": 0.004362372077853994,
+    "close to open": 0.004374952752181161,
+    "open to close": 0.0036202370990183735,
+    "open to open": 0.0036333895889596158,
+    "high to low": -0.018920297201032627
+   }
+  },
+  "XLE": {
+   "group": "US sectors",
+   "edge": 0.0036965253781760642,
+   "t": 0.8521851470440608,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.0422797859326478,
+   "any_entry_same_exit": 0.002204271963925737,
+   "break_even_side": 0.0033189553318437163,
+   "worst": -0.09217126403785819,
+   "next_open": {
+    "mean": 0.008576499842446442,
+    "edge": 0.005653883248880636,
+    "t": 1.2833877101377202
+   },
+   "fills": {
+    "close to close": 0.006637910663687433,
+    "close to open": 0.008366755972295584,
+    "open to close": 0.00685165560931705,
+    "open to open": 0.008576499842446442,
+    "high to low": -0.02835004368630642
+   }
+  },
+  "XLF": {
+   "group": "US sectors",
+   "edge": 0.0007642611964940576,
+   "t": 0.14311899266453312,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.4608759041417209,
+   "any_entry_same_exit": 0.00028781137346783295,
+   "break_even_side": 0.001374495450383634,
+   "worst": -0.29776920480973257,
+   "next_open": {
+    "mean": 0.003403494001589954,
+    "edge": 0.0015142153165790724,
+    "t": 0.28716177932474013
+   },
+   "fills": {
+    "close to close": 0.002748990900767268,
+    "close to open": 0.00354029122332685,
+    "open to close": 0.002620998559905759,
+    "open to open": 0.003403494001589954,
+    "high to low": -0.023885476296039744
+   }
+  },
+  "XLI": {
+   "group": "US sectors",
+   "edge": 0.0006556885305515421,
+   "t": 0.13513759379560852,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.4713664753740346,
+   "any_entry_same_exit": 0.0003362720692325885,
+   "break_even_side": 0.0013123953639369123,
+   "worst": -0.2933366964112295,
+   "next_open": {
+    "mean": 0.004003429749771772,
+    "edge": 0.002050677292805521,
+    "t": 0.4473294578467002
+   },
+   "fills": {
+    "close to close": 0.0026247907278738247,
+    "close to open": 0.004590805879331952,
+    "open to close": 0.002035304602947663,
+    "open to open": 0.004003429749771772,
+    "high to low": -0.023038356151956277
+   }
+  },
+  "XLK": {
+   "group": "US sectors",
+   "edge": 0.008281620339828861,
+   "t": 2.7845086276902764,
+   "verdict": "Tradeable",
+   "signal_over_any_entry_t": 2.81250699458555,
+   "any_entry_same_exit": 0.003256833614418059,
+   "break_even_side": 0.005761013722945644,
+   "worst": -0.07711311717996833,
+   "next_open": {
+    "mean": 0.01114303900058175,
+    "edge": 0.007738307632131548,
+    "t": 2.5024770092464297
+   },
+   "fills": {
+    "close to close": 0.011522027445891288,
+    "close to open": 0.012195777317047143,
+    "open to close": 0.010473779079432104,
+    "open to open": 0.01114303900058175,
+    "high to low": -0.01934542706916607
+   }
+  },
+  "XLP": {
+   "group": "US sectors",
+   "edge": 0.0034998060624206245,
+   "t": 1.795421124405017,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 2.1152727511678653,
+   "any_entry_same_exit": 1.7137653429694757e-06,
+   "break_even_side": 0.0020375130911928336,
+   "worst": -0.046504100178559604,
+   "next_open": {
+    "mean": 0.0030892774824085615,
+    "edge": 0.0024947610677338184,
+    "t": 1.350937232262739
+   },
+   "fills": {
+    "close to close": 0.004075026182385667,
+    "close to open": 0.0038322222479372325,
+    "open to close": 0.003333325449757291,
+    "open to open": 0.0030892774824085615,
+    "high to low": -0.01692481491559423
+   }
+  },
+  "XLU": {
+   "group": "US sectors",
+   "edge": 0.001832542995749673,
+   "t": 0.5475747829967176,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.7276005944836093,
+   "any_entry_same_exit": 0.0002594690062792394,
+   "break_even_side": 0.0013439972119623853,
+   "worst": -0.11932693251462873,
+   "next_open": {
+    "mean": 0.0016308537914104548,
+    "edge": 0.0007286834879979942,
+    "t": 0.2126704803172736
+   },
+   "fills": {
+    "close to close": 0.0026879944239247707,
+    "close to open": 0.002637091443530882,
+    "open to close": 0.0016948715816022812,
+    "open to open": 0.0016308537914104548,
+    "high to low": -0.024801099704535763
+   }
+  },
+  "XLV": {
+   "group": "US sectors",
+   "edge": 0.003923803504956144,
+   "t": 1.9353738571750256,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 2.3539089076750237,
+   "any_entry_same_exit": 0.00021378480345151562,
+   "break_even_side": 0.002453134332333601,
+   "worst": -0.04934318071173466,
+   "next_open": {
+    "mean": 0.005049129287961246,
+    "edge": 0.004078216743793144,
+    "t": 1.9779120323120911
+   },
+   "fills": {
+    "close to close": 0.004906268664667202,
+    "close to open": 0.00559899109201593,
+    "open to close": 0.0043516730581046464,
+    "open to open": 0.005049129287961246,
+    "high to low": -0.017935126083380208
+   }
+  },
+  "XLY": {
+   "group": "US sectors",
+   "edge": 0.004622959890176555,
+   "t": 1.0645243842556553,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.4048797129331536,
+   "any_entry_same_exit": 3.5029806457852016e-05,
+   "break_even_side": 0.003068084819132412,
+   "worst": -0.22589914461472305,
+   "next_open": {
+    "mean": 0.004441199785322644,
+    "edge": 0.0030016142574500974,
+    "t": 0.7263652580926471
+   },
+   "fills": {
+    "close to close": 0.006136169638264824,
+    "close to open": 0.006934049144228013,
+    "open to close": 0.0036468389048488798,
+    "open to open": 0.004441199785322644,
+    "high to low": -0.01961153397374187
+   }
+  },
+  "EWA": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.0061858952358755295,
+   "t": 2.7203002626653565,
+   "verdict": "Tradeable",
+   "signal_over_any_entry_t": 2.980512071198465,
+   "any_entry_same_exit": 0.00017112093629299528,
+   "break_even_side": 0.0034591499262042265,
+   "worst": -0.04305126172403084,
+   "next_open": {
+    "mean": 0.0046334727520246435,
+    "edge": 0.003849330403832329,
+    "t": 1.7753560740127738
+   },
+   "fills": {
+    "close to close": 0.006918299852408453,
+    "close to open": 0.00583702820792533,
+    "open to close": 0.005720911306675932,
+    "open to open": 0.0046334727520246435,
+    "high to low": -0.0095660923235377
+   }
+  },
+  "EWC": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.0021452369315910222,
+   "t": 0.46299215790277104,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.7870082705318606,
+   "any_entry_same_exit": 0.00026863068667550797,
+   "break_even_side": 0.0019558415889099597,
+   "worst": -0.2888774946460161,
+   "next_open": {
+    "mean": 0.003659603633139936,
+    "edge": 0.0019121611340773316,
+    "t": 0.41897015136573074
+   },
+   "fills": {
+    "close to close": 0.003911683177819919,
+    "close to open": 0.004099107371040073,
+    "open to close": 0.0034735405646287073,
+    "open to open": 0.003659603633139936,
+    "high to low": -0.017192369685977385
+   }
+  },
+  "EWD": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.004196407822225103,
+   "t": 1.2638907622652382,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.4134167707265695,
+   "any_entry_same_exit": 0.0006787828875962189,
+   "break_even_side": 0.0026614931697782796,
+   "worst": -0.08959940314845455,
+   "next_open": {
+    "mean": 0.006194356300238814,
+    "edge": 0.005288892967818292,
+    "t": 1.5419009720338783
+   },
+   "fills": {
+    "close to close": 0.005322986339556559,
+    "close to open": 0.006828300394363477,
+    "open to close": 0.0046895254857067855,
+    "open to open": 0.006194356300238814,
+    "high to low": -0.011381924473494086
+   }
+  },
+  "EWG": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.005428419946584992,
+   "t": 2.291651897945747,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 2.6877552376774316,
+   "any_entry_same_exit": 0.0002958096268498031,
+   "break_even_side": 0.003307856364567492,
+   "worst": -0.061606456431262446,
+   "next_open": {
+    "mean": 0.0036938844983876967,
+    "edge": 0.0026791426769061334,
+    "t": 1.1781213760587923
+   },
+   "fills": {
+    "close to close": 0.006615712729134984,
+    "close to open": 0.006209433095308324,
+    "open to close": 0.004085061124822707,
+    "open to open": 0.0036938844983876967,
+    "high to low": -0.0075742021908680015
+   }
+  },
+  "EWH": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.0028791171444969427,
+   "t": 0.7623166295198934,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.2435177942709976,
+   "any_entry_same_exit": -0.001347274299248928,
+   "break_even_side": 0.0016574347050303632,
+   "worst": -0.10157542520871549,
+   "next_open": {
+    "mean": 0.00015168689161736566,
+    "edge": -0.0001468336174936045,
+    "t": -0.04080208132338918
+   },
+   "fills": {
+    "close to close": 0.0033148694100607265,
+    "close to open": 0.0037173822547530186,
+    "open to close": -8.975072547851537e-05,
+    "open to open": 0.00015168689161736566,
+    "high to low": -0.009178333642380614
+   }
+  },
+  "EWI": {
+   "group": "Countries and regions (US-listed)",
+   "edge": -0.001173857374454365,
+   "t": -0.22622041158808154,
+   "verdict": "Avoid",
+   "signal_over_any_entry_t": 0.34463750844425606,
+   "any_entry_same_exit": -0.0008139968660393727,
+   "break_even_side": 0.0004867000556586644,
+   "worst": -0.27860212522336164,
+   "next_open": {
+    "mean": -0.002301426870030491,
+    "edge": -0.004267537963052981,
+    "t": -0.8087375795543028
+   },
+   "fills": {
+    "close to close": 0.0009734001113173288,
+    "close to open": -0.00020768584950004235,
+    "open to close": -0.0011164976197069769,
+    "open to open": -0.002301426870030491,
+    "high to low": -0.015143448960550688
+   }
+  },
+  "EWJ": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.0034599343077972504,
+   "t": 0.8297739750905841,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.8852307786329263,
+   "any_entry_same_exit": 0.0008144736742488303,
+   "break_even_side": 0.0022487921348007837,
+   "worst": -0.17806310200023678,
+   "next_open": {
+    "mean": 0.0024927431430002696,
+    "edge": 0.0014695223576320123,
+    "t": 0.36487129003974017
+   },
+   "fills": {
+    "close to close": 0.004497584269601567,
+    "close to open": 0.004184288406506628,
+    "open to close": 0.002825468801255132,
+    "open to open": 0.0024927431430002696,
+    "high to low": -0.010399409845465083
+   }
+  },
+  "EWK": {
+   "group": "Countries and regions (US-listed)",
+   "edge": -0.0006109494608096045,
+   "t": -0.11058433232349836,
+   "verdict": "Avoid",
+   "signal_over_any_entry_t": 0.18857146385788082,
+   "any_entry_same_exit": -0.0008715995978744302,
+   "break_even_side": 8.560913697410003e-05,
+   "worst": -0.27766572881032564,
+   "next_open": {
+    "mean": -0.002090521587154569,
+    "edge": -0.0027813876769713043,
+    "t": -0.5513029250033255
+   },
+   "fills": {
+    "close to close": 0.00017121827394820006,
+    "close to open": -0.00021284733999595481,
+    "open to close": -0.0017288782614419758,
+    "open to open": -0.002090521587154569,
+    "high to low": -0.012265076619997742
+   }
+  },
+  "EWL": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.0044038093992334135,
+   "t": 1.895199673902588,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 2.272992744558616,
+   "any_entry_same_exit": 0.0004069078952289918,
+   "break_even_side": 0.0028173269024348723,
+   "worst": -0.07561042258567541,
+   "next_open": {
+    "mean": 0.004646968492071666,
+    "edge": 0.0034455435782594713,
+    "t": 1.516722421663813
+   },
+   "fills": {
+    "close to close": 0.0056346538048697445,
+    "close to open": 0.005806840578908737,
+    "open to close": 0.004478353639974869,
+    "open to open": 0.004646968492071666,
+    "high to low": -0.008069880781808238
+   }
+  },
+  "EWM": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.0010139539306832177,
+   "t": 0.2683819360053755,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.41603314850326983,
+   "any_entry_same_exit": -0.0015258593052868588,
+   "break_even_side": 1.7644840911122974e-05,
+   "worst": -0.08835412846676721,
+   "next_open": {
+    "mean": -0.0017731752152057132,
+    "edge": -0.0009122733219028683,
+    "t": -0.2670551053866562
+   },
+   "fills": {
+    "close to close": 3.528968182224595e-05,
+    "close to open": -0.0006357406186732268,
+    "open to close": -0.00110274583128839,
+    "open to open": -0.0017731752152057132,
+    "high to low": -0.012275365012024987
+   }
+  },
+  "EWN": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.007164869921898244,
+   "t": 3.1170117689761563,
+   "verdict": "Tradeable",
+   "signal_over_any_entry_t": 3.100749148827666,
+   "any_entry_same_exit": 0.002214340379618655,
+   "break_even_side": 0.0046204110871630125,
+   "worst": -0.03371050727913838,
+   "next_open": {
+    "mean": 0.007727319005293165,
+    "edge": 0.005622778940189284,
+    "t": 2.3239554325303007
+   },
+   "fills": {
+    "close to close": 0.009240822174326025,
+    "close to open": 0.00952352624695122,
+    "open to close": 0.007465027420176374,
+    "open to open": 0.007727319005293164,
+    "high to low": -0.01030847939592101
+   }
+  },
+  "EWO": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.00020157384800968247,
+   "t": 0.0481578739525462,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.038372604985955,
+   "any_entry_same_exit": -0.0009358097944748854,
+   "break_even_side": 0.0017150330226070288,
+   "worst": -0.165387483733882,
+   "next_open": {
+    "mean": 0.002077048012042754,
+    "edge": -0.0009775606191392283,
+    "t": -0.22219741693119913
+   },
+   "fills": {
+    "close to close": 0.0034300660452140576,
+    "close to open": 0.0026256129022982637,
+    "open to close": 0.0028912905265074218,
+    "open to open": 0.002077048012042754,
+    "high to low": -0.010719517509233913
+   }
+  },
+  "EWP": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.007527992221374645,
+   "t": 3.0485683185225225,
+   "verdict": "Tradeable",
+   "signal_over_any_entry_t": 3.4806234023336207,
+   "any_entry_same_exit": 0.0012742159253535245,
+   "break_even_side": 0.004883560227523402,
+   "worst": -0.06293871660578448,
+   "next_open": {
+    "mean": 0.006022059887698581,
+    "edge": 0.0038433600979298874,
+    "t": 1.6084794063245547
+   },
+   "fills": {
+    "close to close": 0.009767120455046805,
+    "close to open": 0.008211581375059668,
+    "open to close": 0.007568583349391069,
+    "open to open": 0.006022059887698581,
+    "high to low": -0.0071290700045005375
+   }
+  },
+  "EWQ": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.004050184235785775,
+   "t": 1.5115502637755172,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.9606935923328357,
+   "any_entry_same_exit": -0.00022571728421837584,
+   "break_even_side": 0.002484787385266914,
+   "worst": -0.0909680628217624,
+   "next_open": {
+    "mean": 0.005519757195015005,
+    "edge": 0.0046160439231438845,
+    "t": 1.5542638949528995
+   },
+   "fills": {
+    "close to close": 0.004969574770533828,
+    "close to open": 0.00551946957124697,
+    "open to close": 0.004962646038824811,
+    "open to open": 0.005519757195015005,
+    "high to low": -0.0097476927836706
+   }
+  },
+  "EWS": {
+   "group": "Countries and regions (US-listed)",
+   "edge": -0.0013727933909406034,
+   "t": -0.3832323665551844,
+   "verdict": "Avoid",
+   "signal_over_any_entry_t": 0.38177464077309753,
+   "any_entry_same_exit": -0.0008113678677815141,
+   "break_even_side": 0.00027371749668950906,
+   "worst": -0.07419651752249018,
+   "next_open": {
+    "mean": 0.0001969674555722054,
+    "edge": -0.001737465430809063,
+    "t": -0.4898037879356558
+   },
+   "fills": {
+    "close to close": 0.0005474349933790181,
+    "close to open": -0.0005983632623788702,
+    "open to close": 0.001337295680807699,
+    "open to open": 0.0001969674555722054,
+    "high to low": -0.011669002996324807
+   }
+  },
+  "EWU": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.006319227300121383,
+   "t": 3.4770159145422843,
+   "verdict": "Tradeable",
+   "signal_over_any_entry_t": 3.962761285209888,
+   "any_entry_same_exit": 4.300211495676404e-05,
+   "break_even_side": 0.003551730514706851,
+   "worst": -0.04386254994142036,
+   "next_open": {
+    "mean": 0.007000157377698435,
+    "edge": 0.006346416608501936,
+    "t": 3.3217627599115414
+   },
+   "fills": {
+    "close to close": 0.007103461029413702,
+    "close to open": 0.006708511482386706,
+    "open to close": 0.0073832355830429795,
+    "open to open": 0.007000157377698435,
+    "high to low": -0.0071299038266474084
+   }
+  },
+  "EWW": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.003557164496274675,
+   "t": 0.7990652118574483,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.9837889103845668,
+   "any_entry_same_exit": 0.0003773184613743718,
+   "break_even_side": 0.0023655956850790654,
+   "worst": -0.13980099816671804,
+   "next_open": {
+    "mean": 0.0035176323222187627,
+    "edge": 0.0026172052566590305,
+    "t": 0.5982117163808246
+   },
+   "fills": {
+    "close to close": 0.004731191370158131,
+    "close to open": 0.004380511297511904,
+    "open to close": 0.003870527855890974,
+    "open to open": 0.0035176323222187627,
+    "high to low": -0.025374725049209897
+   }
+  },
+  "EWZ": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.0001512872585668428,
+   "t": 0.015840040289058402,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.6227336630513415,
+   "any_entry_same_exit": -0.006478110972981201,
+   "break_even_side": -0.00024424768089324175,
+   "worst": -0.4351174307803862,
+   "next_open": {
+    "mean": -0.0031413298342196526,
+    "edge": -0.002390412183182372,
+    "t": -0.2560269179243896
+   },
+   "fills": {
+    "close to close": -0.0004884953617864845,
+    "close to open": -0.0005302678832089953,
+    "open to close": -0.003103745495626677,
+    "open to open": -0.003141329834219651,
+    "high to low": -0.03464222921016123
+   }
+  },
+  "EWT": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.010091468960070116,
+   "t": 3.8447212807308055,
+   "verdict": "Tradeable",
+   "signal_over_any_entry_t": 3.831487795133384,
+   "any_entry_same_exit": 0.002980734737414788,
+   "break_even_side": 0.006421702205121384,
+   "worst": -0.03530191148355494,
+   "next_open": {
+    "mean": 0.011686557144920513,
+    "edge": 0.00880220079961504,
+    "t": 2.615459024827479
+   },
+   "fills": {
+    "close to close": 0.012843404410242768,
+    "close to open": 0.012820056312991079,
+    "open to close": 0.011724109859458983,
+    "open to open": 0.011686557144920513,
+    "high to low": -0.004785630025540421
+   }
+  },
+  "EWY": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.009254523846251158,
+   "t": 1.4120105117053814,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.7852028296732463,
+   "any_entry_same_exit": 0.0021096504692860786,
+   "break_even_side": 0.006849135842750784,
+   "worst": -0.09158814265920023,
+   "next_open": {
+    "mean": 0.006896373253472355,
+    "edge": 0.002532291095340501,
+    "t": 0.47423683241291076
+   },
+   "fills": {
+    "close to close": 0.013698271685501567,
+    "close to open": 0.011765024115866708,
+    "open to close": 0.008751741791644514,
+    "open to open": 0.006896373253472355,
+    "high to low": -0.012412491205718494
+   }
+  },
+  "EZA": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.007782958176890021,
+   "t": 1.3241746314868954,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.1484001584545194,
+   "any_entry_same_exit": -0.00025988349008520335,
+   "break_even_side": 0.003236452706025002,
+   "worst": -0.1131092212933742,
+   "next_open": {
+    "mean": 0.0014821458489444423,
+    "edge": 0.002728350734773916,
+    "t": 0.45212091631550827
+   },
+   "fills": {
+    "close to close": 0.006472905412050004,
+    "close to open": 0.004309700780924376,
+    "open to close": 0.003642423420597627,
+    "open to open": 0.0014821458489444423,
+    "high to low": -0.020230869272741495
+   }
+  },
+  "FXI": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.0030548548777801386,
+   "t": 0.6586433451019393,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.690401261981833,
+   "any_entry_same_exit": -0.0007873920180195302,
+   "break_even_side": 0.0011650017837969034,
+   "worst": -0.08993718884466861,
+   "next_open": {
+    "mean": 0.00021567782898709097,
+    "edge": 0.0009382250619697276,
+    "t": 0.19590581295000314
+   },
+   "fills": {
+    "close to close": 0.002330003567593807,
+    "close to open": 0.0030433081340162293,
+    "open to close": -0.0004920226483373965,
+    "open to open": 0.00021567782898709097,
+    "high to low": -0.013994810600956453
+   }
+  },
+  "EZU": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.005652187314370581,
+   "t": 3.1219664409666628,
+   "verdict": "Tradeable",
+   "signal_over_any_entry_t": 3.4667660084477743,
+   "any_entry_same_exit": 0.0010549794460148888,
+   "break_even_side": 0.003571142471552128,
+   "worst": -0.046817167870393195,
+   "next_open": {
+    "mean": 0.004631819628322557,
+    "edge": 0.003197836825782452,
+    "t": 1.5769998045516194
+   },
+   "fills": {
+    "close to close": 0.007142284943104256,
+    "close to open": 0.006983714285549866,
+    "open to close": 0.004785581431734288,
+    "open to open": 0.004631819628322557,
+    "high to low": -0.007966191677083925
+   }
+  },
+  "EPP": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.005302481214624685,
+   "t": 2.6377526192684466,
+   "verdict": "Tradeable",
+   "signal_over_any_entry_t": 2.926351312099654,
+   "any_entry_same_exit": 0.00019764895793472913,
+   "break_even_side": 0.0030016969283964967,
+   "worst": -0.06279790693053683,
+   "next_open": {
+    "mean": 0.003929838448343027,
+    "edge": 0.003139417395773449,
+    "t": 1.5898105195165784
+   },
+   "fills": {
+    "close to close": 0.006003393856792993,
+    "close to open": 0.004906210838412536,
+    "open to close": 0.00501720846877118,
+    "open to open": 0.003929838448343027,
+    "high to low": -0.007343115184141424
+   }
+  },
+  "EFA": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.004771476002928457,
+   "t": 2.7632891320096364,
+   "verdict": "Tradeable",
+   "signal_over_any_entry_t": 3.2581810859731264,
+   "any_entry_same_exit": 0.0008693188548785913,
+   "break_even_side": 0.0031853441485071065,
+   "worst": -0.045651164387675525,
+   "next_open": {
+    "mean": 0.006142164605600006,
+    "edge": 0.004562260671204595,
+    "t": 2.4944759353296773
+   },
+   "fills": {
+    "close to close": 0.006370688297014213,
+    "close to open": 0.006328015420698213,
+    "open to close": 0.006188517670371692,
+    "open to open": 0.006142164605600006,
+    "high to low": -0.007751282297864485
+   }
+  },
+  "EEM": {
+   "group": "Countries and regions (US-listed)",
+   "edge": 0.005634415701799041,
+   "t": 2.0098332162424604,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 2.3129575494862253,
+   "any_entry_same_exit": 0.0009513638088082824,
+   "break_even_side": 0.003646181660265152,
+   "worst": -0.06388421344357986,
+   "next_open": {
+    "mean": 0.006523613159424732,
+    "edge": 0.004745263790169395,
+    "t": 1.6591275075303944
+   },
+   "fills": {
+    "close to close": 0.007292363320530304,
+    "close to open": 0.007749587975344898,
+    "open to close": 0.006072010146189678,
+    "open to open": 0.006523613159424732,
+    "high to low": -0.010739775670228484
+   }
+  },
+  "VNQ": {
+   "group": "Bonds, gold, property",
+   "edge": 0.004762289061589169,
+   "t": 1.6208994901774025,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 2.0775724445814543,
+   "any_entry_same_exit": -0.0009210916650771368,
+   "break_even_side": 0.002574551355149198,
+   "worst": -0.09272078700045178,
+   "next_open": {
+    "mean": 0.0035421440156318,
+    "edge": 0.0031100429419174194,
+    "t": 1.044749576239166
+   },
+   "fills": {
+    "close to close": 0.005149102710298396,
+    "close to open": 0.004953361889916412,
+    "open to close": 0.0037415043834626493,
+    "open to open": 0.0035421440156318,
+    "high to low": -0.02001102329222027
+   }
+  },
+  "LQD": {
+   "group": "Bonds, gold, property",
+   "edge": -4.6440219985931675e-05,
+   "t": -0.025074136891791762,
+   "verdict": "Avoid",
+   "signal_over_any_entry_t": 0.44606530436093933,
+   "any_entry_same_exit": -0.00041407735919135683,
+   "break_even_side": 0.00020465959747328682,
+   "worst": -0.07199613492388612,
+   "next_open": {
+    "mean": 0.0007784874260614699,
+    "edge": 0.00040786473110687163,
+    "t": 0.24181521708214215
+   },
+   "fills": {
+    "close to close": 0.00040931919494657337,
+    "close to open": 0.0008481481200958255,
+    "open to close": 0.0003390862304780706,
+    "open to open": 0.0007784874260614696,
+    "high to low": -0.00752757701119601
+   }
+  },
+  "GLD": {
+   "group": "Bonds, gold, property",
+   "edge": 0.005860429212032156,
+   "t": 2.1088056396402926,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 2.4891513548730675,
+   "any_entry_same_exit": 0.002092886466937086,
+   "break_even_side": 0.004452310626493468,
+   "worst": -0.06687626814575237,
+   "next_open": {
+    "mean": 0.009192872571763244,
+    "edge": 0.006071591903780821,
+    "t": 2.330618914291008
+   },
+   "fills": {
+    "close to close": 0.008904621252986937,
+    "close to open": 0.011537604322251916,
+    "open to close": 0.006558798907694472,
+    "open to open": 0.00919287257176324,
+    "high to low": -0.0064844698088386546
+   }
+  },
+  "SHY": {
+   "group": "Bonds, gold, property",
+   "edge": -0.0006333274381604178,
+   "t": -3.327728292328979,
+   "verdict": "Avoid",
+   "signal_over_any_entry_t": 3.2809090118489688,
+   "any_entry_same_exit": -0.0006625902890757018,
+   "break_even_side": -2.5288130728799787e-05,
+   "worst": -0.005214284294465076,
+   "next_open": {
+    "mean": -0.0001831016487553185,
+    "edge": -0.0007617770891899748,
+    "t": -5.448033072157795
+   },
+   "fills": {
+    "close to close": -5.057626145759923e-05,
+    "close to open": 0.00013786798124514372,
+    "open to close": -0.00037153936726997083,
+    "open to open": -0.00018310164875531804,
+    "high to low": -0.00151955136594602
+   }
+  },
+  "IEF": {
+   "group": "Bonds, gold, property",
+   "edge": 0.000814155093619422,
+   "t": 0.8840037008891897,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.7136226294011587,
+   "any_entry_same_exit": -0.00011034062763840343,
+   "break_even_side": 0.0007137685590223854,
+   "worst": -0.017802898067486306,
+   "next_open": {
+    "mean": 0.0012330819640708837,
+    "edge": 0.0006062654073106661,
+    "t": 0.6688104960457008
+   },
+   "fills": {
+    "close to close": 0.0014275371180447708,
+    "close to open": 0.0013826796982558498,
+    "open to close": 0.0012776622879852862,
+    "open to open": 0.001233081964070884,
+    "high to low": -0.004203445279721225
+   }
+  },
+  "TLT": {
+   "group": "Bonds, gold, property",
+   "edge": 0.006482910025529275,
+   "t": 2.061102953024893,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.9539765894420478,
+   "any_entry_same_exit": -0.00030517088954161003,
+   "break_even_side": 0.0028918776856765877,
+   "worst": -0.05048891655760501,
+   "next_open": {
+    "mean": 0.004890014732818771,
+    "edge": 0.00536889880855556,
+    "t": 2.143960382555879
+   },
+   "fills": {
+    "close to close": 0.0057837553713531754,
+    "close to open": 0.0057110094626101945,
+    "open to close": 0.004953314715167288,
+    "open to open": 0.004890014732818771,
+    "high to low": -0.009103775761502314
+   }
+  },
+  "AGG": {
+   "group": "Bonds, gold, property",
+   "edge": 0.0006011438291002814,
+   "t": 0.8668476733293347,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 2.4178113084732744,
+   "any_entry_same_exit": -0.0006283519633998984,
+   "break_even_side": 0.0005075872402689889,
+   "worst": -0.018609916766486823,
+   "next_open": {
+    "mean": 0.0011373005600828184,
+    "edge": 0.0007093229170077296,
+    "t": 0.8772607013650181
+   },
+   "fills": {
+    "close to close": 0.001015174480537978,
+    "close to open": 0.0012272944932193498,
+    "open to close": 0.0009252227962313403,
+    "open to open": 0.0011373005600828186,
+    "high to low": -0.004826385254758431
+   }
+  },
+  "L100": {
+   "group": "Europe and UK (local listings)",
+   "edge": 0.004126197192183113,
+   "t": 2.2246415726392303,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 3.183291128830908,
+   "any_entry_same_exit": -0.0005077680030773279,
+   "break_even_side": 0.002660362226570622,
+   "worst": -0.05339901281745402,
+   "next_open": {
+    "mean": 0.005164138239719373,
+    "edge": 0.003969499823063029,
+    "t": 2.3099213972047514
+   },
+   "fills": {
+    "close to close": 0.005320724453141245,
+    "close to open": 0.006536996746593069,
+    "open to close": 0.0039515230537504826,
+    "open to open": 0.005164138239719374,
+    "high to low": -0.009026010780205202
+   }
+  },
+  "MIDD": {
+   "group": "Europe and UK (local listings)",
+   "edge": -0.0027808476112493687,
+   "t": -0.548442786093229,
+   "verdict": "Avoid",
+   "signal_over_any_entry_t": -0.03823043034651881,
+   "any_entry_same_exit": -0.0018678879524031925,
+   "break_even_side": -0.0010309933816009553,
+   "worst": -0.2878637191677095,
+   "next_open": {
+    "mean": -0.0030036698519563423,
+    "edge": -0.003741672836927002,
+    "t": -0.7010335847525434
+   },
+   "fills": {
+    "close to close": -0.00206198676320191,
+    "close to open": -0.0019081406391014458,
+    "open to close": -0.0031587679560698273,
+    "open to open": -0.003003669851956342,
+    "high to low": -0.02061482085248784
+   }
+  },
+  "DBXD": {
+   "group": "Europe and UK (local listings)",
+   "edge": 0.0007690628028566764,
+   "t": 0.17034877066100956,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.6057633315875646,
+   "any_entry_same_exit": -0.0005561636722269466,
+   "break_even_side": 0.0010878650674517156,
+   "worst": -0.2525921572475724,
+   "next_open": {
+    "mean": 0.0013914044106915545,
+    "edge": -0.00011086241706549324,
+    "t": -0.02632901671153095
+   },
+   "fills": {
+    "close to close": 0.002175730134903431,
+    "close to open": 0.0026159045936832758,
+    "open to close": 0.0009513061325960613,
+    "open to open": 0.0013914044106915547,
+    "high to low": -0.018761613179999064
+   }
+  },
+  "DX2G": {
+   "group": "Europe and UK (local listings)",
+   "edge": -0.0007741669804932987,
+   "t": -0.1627271553136904,
+   "verdict": "Avoid",
+   "signal_over_any_entry_t": 0.3452128847831872,
+   "any_entry_same_exit": -0.0012620668576776393,
+   "break_even_side": 0.00019017732025147275,
+   "worst": -0.25943295094333024,
+   "next_open": {
+    "mean": 0.0002196921856804299,
+    "edge": -0.000950331464112112,
+    "t": -0.21213490659817974
+   },
+   "fills": {
+    "close to close": 0.00038035464050294605,
+    "close to open": 0.0021618255152741086,
+    "open to close": -0.0015537203798031052,
+    "open to open": 0.00021969218568043,
+    "high to low": -0.017754662598096663
+   }
+  },
+  "EXW1": {
+   "group": "Europe and UK (local listings)",
+   "edge": 0.003629997147847624,
+   "t": 0.8616030697395382,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.2502741597555231,
+   "any_entry_same_exit": -0.00041177386310565996,
+   "break_even_side": 0.00242881729017819,
+   "worst": -0.24830489673317763,
+   "next_open": {
+    "mean": 0.002554449210668721,
+    "edge": 0.0012767684582519726,
+    "t": 0.3243276507999259
+   },
+   "fills": {
+    "close to close": 0.004857634580356379,
+    "close to open": 0.005741104264176338,
+    "open to close": 0.0016740709682536012,
+    "open to open": 0.002554449210668721,
+    "high to low": -0.0163363460281153
+   }
+  },
+  "TDT": {
+   "group": "Europe and UK (local listings)",
+   "edge": 0.0015846603840400314,
+   "t": 0.4230579611072774,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 0.9811722939210838,
+   "any_entry_same_exit": -0.0006522589862723294,
+   "break_even_side": 0.0015105018800863834,
+   "worst": -0.23569603708824005,
+   "next_open": {
+    "mean": 0.0019467583979033253,
+    "edge": 0.0005224764674257676,
+    "t": 0.15423636235295815
+   },
+   "fills": {
+    "close to close": 0.0030210037601727667,
+    "close to open": 0.0038958787973280887,
+    "open to close": 0.0010682567832849233,
+    "open to open": 0.0019467583979033253,
+    "high to low": -0.015531481395694435
+   }
+  },
+  "LYXIB": {
+   "group": "Europe and UK (local listings)",
+   "edge": 0.002625819656982036,
+   "t": 0.5961721420683533,
+   "verdict": "Marginal",
+   "signal_over_any_entry_t": 1.1089243840799359,
+   "any_entry_same_exit": 0.00023707486199252045,
+   "break_even_side": 0.0025600860894954983,
+   "worst": -0.2581853265098704,
+   "next_open": {
+    "mean": 0.0032875254485195907,
+    "edge": 0.0007470516512091906,
+    "t": 0.16033606498913325
+   },
+   "fills": {
+    "close to close": 0.005120172178990997,
+    "close to open": 0.004899634180480279,
+    "open to close": 0.003506162482504737,
+    "open to open": 0.0032875254485195907,
+    "high to low": -0.015462713487546046
+   }
+  },
+  "DBXI": {
+   "group": "Europe and UK (local listings)",
+   "edge": -0.0011740643866402045,
+   "t": -0.24749704421616292,
+   "verdict": "Avoid",
+   "signal_over_any_entry_t": 0.5682414010234451,
+   "any_entry_same_exit": -0.0011386507808040542,
+   "break_even_side": 0.0007817561727345482,
+   "worst": -0.2732305127241334,
+   "next_open": {
+    "mean": 0.0014762986605486317,
+    "edge": -0.0012777297038125293,
+    "t": -0.28425644911459214
+   },
+   "fills": {
+    "close to close": 0.0015635123454690964,
+    "close to open": 0.0029797282057666408,
+    "open to close": 6.18714211816323e-05,
+    "open to open": 0.0014762986605486314,
+    "high to low": -0.018860764872529665
+   }
+  }
+ }
+}

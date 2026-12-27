@@ -28,8 +28,8 @@ How an idea travels to other markets is a separate test, for later.
 
 ## 4. After costs, against a baseline
 
-A trade has to beat an ordinary day, month or window of the same market, not zero. Costs are stated on each page
-(0.05% round trip for liquid index ETFs). The statistic is the edge (idea minus baseline) and its Welch t.
+A trade has to beat an ordinary day, month or window of the same market, not zero. Costs are stated on each page.
+The statistic is the edge (idea minus baseline) and its Welch t.
 
 ## 5. Two engines must agree
 

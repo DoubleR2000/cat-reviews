@@ -1,35 +1,111 @@
-# I-041 RSI(4) PowerZones
+# I-041 RSI(4) PowerZones (Connors, *Buy the Fear, Sell the Greed*)
 
-Review: [I-041 RSI(4) PowerZones](https://doubler2000.github.io/cat-reviews/reviews/I-041/) **Tradeable** ·
-verdict lines set first: [PLAN.md](PLAN.md).
+Review: https://doubler2000.github.io/cat-reviews/reviews/I-041/ — verdict **Tradeable**, on SPY, and narrowly. Verdict lines, set first: [PLAN.md](PLAN.md).
+
+Above the 200-day average, buy at the close when the 4-day RSI closes under 30. Buy a second, equal unit at a later close under 25 while the first is held.
+Sell everything at the close when RSI(4) closes above 55. A first signal already under 25 is still one unit.
+
+## Your prices
+
+[INSTALL.md](../../INSTALL.md) sets up Python and RealTest. Either engine works alone, and neither needs our data. Put your prices in
+`data/my_prices/`, one CSV per market. Until you do, both engines read the made-up prices there, which only check your install; then
+move the MADE_UP file to any other folder. What this study needs beyond that guide:
+
+- `Date` and `Close`, with these names; capitals don't matter. Dates as `2026-01-30`, or see INSTALL.md, section 4.
+- At least 200 days before the first trade: the rule needs a 200-day average.
+- RealTest also uses columns named `AdjClose` (and, in our test, `Adj Close`), `RealClose`, `Split` or `Dividend`: delete those you don't mean it to use. Delete a
+  `Symbol` column too: the file's name says which market it is.
+- **Splits.** `Close` must be adjusted for splits, and there should be no `Split` column: our Python script never adjusts for one, so the day of a split would look like a crash.
+- **Dividends.** The review counts them. For the same here, put `Adj Close` in the `Close` column and delete the `Adj Close` column. With both columns in the file, Python uses
+  `Close` and RealTest uses both, so some trades differ.
+- End all the files on the same day. If one stops earlier, exactly on the day a trade is sold, RealTest marks that trade "end of data"
+  and the comparison shows it as only in Python.
+
+## Run it in Python
+
+From this folder (`python` here means the one you made with INSTALL.md: `..\..\venv\Scripts\python.exe`):
+
+```
+python your_prices.py
+```
+
+On the made-up prices it prints 135 trades, 87 of them with a second unit. The Return column is the average of the units bought, before costs.
+The summary has one line for the years to 2017, which the book's test covers, and one for the years from 2018. Judge the rule on the later ones, once there are 30 trades.
+"Ordinary" is the same market bought on any day it closed above its 200-day average and held as long as the median trade, at no cost.
+The last lines say where the rule stands on the last day of each file: a trade open or not, how many units, RSI(4), and which side of its average the close is.
+Add `--help` for the options. `--cost` is for the round trip (0.10 as shipped); its twin in the RealTest script, `costSide`, is
+for each side (0.05). Change both.
+
+## Run it in RealTest
+
+Open this script, then Import and Test (INSTALL.md, section 3, also gives a line for PowerShell, to run from the `cat-reviews` folder):
+
+```
+rt/your_prices.rts
+```
+
+RealTest lists each unit as a trade of its own, so on the made-up prices it lists 222: 135 for `first_unit` and 87 for `second_unit`. It saves them in
+`your_prices_trades.csv` beside it. Its percentages are after costs; Python's Return column is before.
+The account is $100,000: half of it is for each unit, split evenly between the markets that have a price that day. So with several markets a second unit can be larger or
+smaller than the first, if a market joined or left in between. The ordinary hold and the edge we worked out in Python.
+The script's notes say how to use Yahoo's prices instead of files. We haven't tested that.
+
+## Do both engines agree?
+
+After the RealTest run, this checks every unit, again from this folder. RealTest must have read the same files, not Yahoo.
+
+```
+..\..\venv\Scripts\python.exe your_prices.py --compare rt\your_prices_trades.csv
+```
+
+It ends `Python and RealTest: AGREE`, or `DISAGREE` with the units that differ. It checks days and prices, not costs. If a unit is only in Python,
+the market's share of the account may have been too small for one share: raise `AccountSize`. If it prints two different
+returns for a unit, look for a column named `Split` or `RealClose`.
+
+If one engine sells a day or more after the other and everything else matches, look at RSI(4) on the earlier day. At 55.000 the two can round to different sides of the line. It
+happened on 6 of our 17,407 trades. Neither is wrong; the rule has no answer for an exact tie.
+
+A trade still open on the last day of your prices has no sale yet. Python's list and this check leave it out. RealTest's own list may still show it, with the reason
+"end of test" or "end of data".
+
+## Change the rule
+
+The sell line is `rsi4 > 55` in `rt/your_prices.rts`, and `exit_=55` in `rules.py` for Python. The review shows what 50 to 65 did on SPY.
+
+The rest of this page repeats our own study, which needs the series below. The `data/` paths start from the `cat-reviews` folder; make the folders yourself.
 
 ## Data you need (not included)
 
-For each of the 55 ETFs in [markets.csv](markets.csv) (ticker, ISIN, currency, group):
+For each of the 55 ETFs in [markets.csv](markets.csv) (ticker, ISIN, currency, group), in `data/rt/rsi_2026-12-05/`:
 
-- `data/rt/rsi_2026-12-05/<TICKER>_<ISIN>.csv`, daily, columns `date,open,high,low,close,volume,RealClose`:
-  `close` split-adjusted, `RealClose` as traded.
-- `data/rt/rsi_2026-12-05/dividends/<ISIN>.csv`, columns `type,ex_date,pay_date,value,currency,...`, one row
+- `<TICKER>_<ISIN>.csv`, daily, columns `date,open,high,low,close,volume,RealClose`:
+  `close` adjusted for splits only, `RealClose` as traded. Ours end on 1 December 2026.
+- `dividends/<ISIN>.csv`, columns `type,ex_date,pay_date,value,currency,...`, one row
   per dividend (`type` = `div`), amounts as paid. A fund that pays none (GLD) has a header-only file.
 
-Ours come from our ETF store, copied 2026-12-05, to 2026-12-01. The 47 US ETFs are Connors' lists in *The Alpha
-Formula* (tables 5.1 and 8.1); the eight European and UK listings are the longest-history ETF we hold for each
-index (SMI and OMX 30: none held).
+`checks.py` also needs Kenneth French's daily factors file, for the T-bill rate:
+`data/french/2026-10-27/F-F_Research_Data_Factors_daily_CSV.zip`.
+
+The 47 US ETFs are Connors' lists in *The Alpha Formula* (tables 5.1 and 8.1); the eight European and UK listings are the longest-history ETF we hold for each
+index (SMI and OMX 30: none held). Any vendor works; the numbers will differ slightly from ours.
 
 Each series starts where its history is clean (`prices.clean_start`): after the last gap over 10 calendar days
 and the last full year under 225 bars. That trims, for example, the CAC 40 ETF to 2013, IBEX 35 to 2009,
 FTSE MIB to 2011 and Belgium (EWK) to 2003. Dividends are added back in the run (`prices.total_return`); pence
 lines (MIDD) take GBP dividends × 100. The stored files are never changed.
 
-## Steps (from this folder)
+## Steps (from this folder; `python` is the one in `venv`)
 
-1. `python run.py` prints every market and period; `python run.py --live` also writes `numbers.json`, the
-   Python trades and daily returns (`data/rt/rsi_out/`), and RealTest's total-return CSVs plus `symbols.csv`
-   (a fine TickSize: without it RealTest rounds fills to the cent).
+1. `python run.py` prints every market and period. The next steps need `python run.py --live` (about 20 minutes), which also writes `numbers.json`, the
+   Python trades and daily returns (`data/rt/rsi_out/`), and RealTest's CSVs with dividends in, plus `symbols.csv`
+   (a fine TickSize, so that small prices aren't rounded to the cent).
 2. In RealTest: import and test `rt/rsi_powerzones.rts` (each unit is its own strategy).
-3. `python compare.py` checks Python and RealTest list the same trades, adds and exits (exit 0 = agree; exits
+3. `python compare.py` checks Python and RealTest list the same trades, second units and exits (exit 0 = agree; exits
    on a day RSI(4) closed at 55.000 are counted as ties and set aside).
-4. `python charts.py --live` draws the review's charts into `docs/img/I-041/` and writes the downloadable trade
-   list `docs/files/I-041/trades.csv`.
+4. `python checks.py` prints what the review reports beside the verdict; `--live` also writes `checks.json`.
+5. `python no_future.py` checks that no trade changes when later prices are taken away; `--live` also writes `no_future.json`.
+6. `python charts.py --live` draws the review's charts into `docs/img/I-041/` and writes the downloadable trade
+   list `docs/files/I-041/trades.csv`. From the `cat-reviews` folder, `python tools/trade_report.py I-041 --live` writes the page of trades.
 
-Tests: `tests/test_rsi_powerzones.py` (rule, statistics, total return, fills, and the no-future-data check).
+Files: `your_prices.py` and `rt/your_prices.rts` (your prices), `rules.py` (the rule), `run.py` (55 markets and the verdict), `checks.py` (what is reported beside it),
+`no_future.py`, `compare.py`, `charts.py`, `rt/rsi_powerzones.rts`.

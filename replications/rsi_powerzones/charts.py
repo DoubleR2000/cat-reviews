@@ -53,7 +53,7 @@ def _style(ax):
 
 
 def equity(k, n, path):
-    """Growth of 1 (log) for the strategy, buy-and-hold, and buy-and-hold at the strategy's time invested; drawdowns."""
+    """Growth of 1 (log) for the strategy, buy-and-hold, and buy-and-hold at the strategy's average capital; drawdowns."""
     d = pl.read_csv(OUT / f"daily_{k}.csv", try_parse_dates=True)
     exposure = float(perf.strategy_returns(bars(k), trades(k), n[k]["cost_side"])["invested"].mean())   # whole period
     d = d.with_columns(scaled=pl.col("buy_and_hold") * exposure)
@@ -105,7 +105,7 @@ def risk(n, path):
     p = lambda k, who, m: (n[k]["periods"]["2018 on"]["portfolio"] or {}).get(who, {}).get(m, np.nan)
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(9, 12), dpi=110, sharey=True)
     y = np.arange(len(order))
-    for ax, m, scale, label in [(a1, "sharpe", 1, "Sharpe ratio"), (a2, "max_dd", 100, "maximum drawdown, %")]:
+    for ax, m, scale, label in [(a1, "sharpe", 1, "Sharpe ratio (cash earns nothing)"), (a2, "max_dd", 100, "maximum drawdown, %")]:
         s = [p(k, "strategy", m) * scale for k in order]
         b = [p(k, "buy_and_hold", m) * scale for k in order]
         ax.hlines(y, s, b, color="#cccccc", lw=1)
@@ -136,7 +136,7 @@ def fills(k, n, path):
     ax.bar([r[0] for r in rows], [r[1] * 100 for r in rows], color=[STRAT, STRAT, LOSS], width=0.55)
     for i, r in enumerate(rows):
         ax.text(i, r[1] * 100, f"{r[1]:+.2%}", ha="center", va="bottom" if r[1] > 0 else "top", fontsize=9)
-    ax.axhline(base * 100, color=SCALED, ls="--", lw=1.2, label=f"baseline: any uptrend day held as long ({base:+.2%})")
+    ax.axhline(base * 100, color=SCALED, ls="--", lw=1.2, label=f"baseline: an ordinary four-day uptrend hold ({base:+.2%})")
     ax.axhline(0, color="black", lw=0.5)
     ax.set_ylabel("average trade after costs, %")
     ax.set_title(f"I-041 on {k}, 2018 on: how the fill changes the result", fontsize=11)
