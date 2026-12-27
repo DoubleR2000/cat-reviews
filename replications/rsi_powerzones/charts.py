@@ -92,7 +92,7 @@ def markets(n, path):
     ax.set_title("I-041 RSI(4) PowerZones 30/25 on 55 ETFs, with dividends", fontsize=11)
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in GROUPS.values()]
     ax.legend(handles + [ax.collections[0]], list(GROUPS) + ["to 2017 (the book's years)"], frameon=False,
-              fontsize=8, loc="lower right")
+              fontsize=8, loc="lower right", bbox_to_anchor=(1, 0.085))      # above Brazil's dot
     _style(ax)
     fig.tight_layout()
     fig.savefig(path)

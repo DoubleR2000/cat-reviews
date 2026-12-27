@@ -105,7 +105,7 @@ def test_the_55_markets():
         f"the {big['trades']} trades that lost 5% or more ({big['trades'] / MARKETS['trades']:.1%} of {MARKETS['trades']:,}) summed to −{-big['sum']:.1f}; the other "
         f"{MARKETS['trades'] - big['trades']:,} summed to +{big['the_rest']:.1f}", f"held two units (against {MARKETS['two_units']:.0%} of all trades)",
         f"({MARKETS['second_unit_next_day']:.0%} of the trades that take one, across the 55 markets)",
-        f"earned {pct(fifths['all years'][0])}, in the most volatile fifth {pct(fifths['all years'][-1])}", f"the volatile end won in {MARKETS['markets_where_the_volatile_end_won']} of 55",
+        f"earned {pct(fifths['all years'][0])}, the fifth at the highest {pct(fifths['all years'][-1])}", f"the volatile end won in {MARKETS['markets_where_the_volatile_end_won']} of 55",
         f"the gap is smaller: {pct(fifths['2018 on'][0])} and {pct(fifths['2018 on'][-1])}", f"The next-open trade is positive in {MARKETS['next_open_positive']}".replace("The", "the"),
         f"has {MARKETS['median_break_even_side']:.2%} a side before its average trade reaches zero")
     assert MARKETS["pass"] == ["SPY", "XLK", "EWA", "EWN", "EWP", "EWU", "EWT", "EZU", "EPP", "EFA"] and big["two_units"] == big["trades"]
