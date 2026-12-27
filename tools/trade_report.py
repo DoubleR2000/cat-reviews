@@ -163,9 +163,9 @@ def _i041():
                      for k, c in closes.items()])
     with_rsi = lambda t: t.join(rsi, left_on=["market", "entry"], right_on=["market", "date"], how="left")["rsi"]
     return Study("I-041", "RSI(4) PowerZones",
-                 "SPY, 30/25, every trade since 1993, dividends in, after 0.05% a side. Exhibit 3 pools all 55 ETFs, all years.",
+                 "SPY, 30/25, every trade since 1993, dividends in, after 0.05% a side. Exhibit 3 pools all 55 ETFs.",
                  spy, closes, n["SPY"]["verdict"]["baseline_mean"], (date(1993, 1, 29), date(2017, 12, 31)),
-                 extra={"RSI(4) at entry": with_rsi(every)}, pooled=("all 55 ETFs, all years", every, closes))
+                 extra={"RSI(4) at entry": with_rsi(every)}, pooled=("all 55 ETFs", every, closes))
 
 
 def _calendar(idea, markets):
