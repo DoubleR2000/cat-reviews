@@ -131,11 +131,12 @@ class Study:
     starts: str = "the entry close"                  # the price exhibit 2's path starts from
     extra: dict = field(default_factory=dict)       # name -> per-trade values for exhibit 3
     baseline_is: str = ""     # which trades the baseline averages, when they are not all of this page's years
+    split_total: bool = False  # exhibit 1's total also apart: the author's sample, and the other years
     pooled: tuple | None = None                     # (label, trades, closes) for exhibit 3 instead of `trades`
 
 
 def _closes(path, since=None):
-    d = pl.read_csv(path, try_parse_dates=True, infer_schema_length=None).select("date", "close").sort("date")
+    d = pl.read_csv(path, try_parse_dates=True, infer_schema_length=None).rename(str.lower).select("date", "close").sort("date")
     return d if since is None else d.filter(pl.col("date") >= since)
 
 
@@ -194,13 +195,14 @@ def _i033():
 
 
 def _i037():
-    spx = _closes(RT / "sp500_2026-12-05" / "SP500.csv", date(1950, 1, 1))
-    a = pl.read_csv(RT / "calendar_index_out" / "python_I-037_autumn.csv", try_parse_dates=True)
-    t = a.select(market=pl.lit("S&P 500"), entry="entry", exit="exit", net=-pl.col("ret") - 0.0005)
+    spx = _closes(RT / "sp500_2026-12-05" / "SP500.csv", date(1949, 1, 1))      # a year early: the 1950 trade needs its 200-day average
+    judged = json.loads((REPL / "autumn_seasonal" / "numbers.json").read_text(encoding="utf-8"))["windows"]["judged: outside 1990-2020"]
+    t = pl.read_csv(RT / "autumn_seasonal_out" / "python_autumn.csv", try_parse_dates=True).select(
+        market=pl.lit("S&P 500"), entry="entry", exit="exit", net="net")
     return Study("I-037", "Autumn seasonal", "S&P 500, short from the last close before 16 September to the last "
                  "close on or before 9 October, every year since 1950, after 0.05% round trip.", t, {"S&P 500": spx},
-                 _windows("I-037")["1950-1989 + 2021 -> (judged, short)"]["baseline_mean"],
-                 (date(1990, 1, 1), date(2020, 12, 31)), side=-1)
+                 judged["baseline_mean"], (date(1990, 1, 1), date(2020, 12, 31)), side=-1, split_total=True,
+                 baseline_is="a short of any 17-day stretch in the judged years, at no cost")
 
 
 def _i039():
@@ -291,7 +293,12 @@ def exhibit1(s, out):
     plt.close(fig)
     win = float((c["sorted"] > 0).mean())
     worst = float(c["sorted"][:c["worst_n"]].sum())
-    return (f"{c['n']} trades, {win:.0%} winners, adding up to {_pct(c['total'], 1)} (returns added, not compounded). "
+    split = ""
+    if s.split_total:
+        inside = pl.col("entry").is_between(*s.sample)
+        a, b = s.trades.filter(inside)["net"], s.trades.filter(~inside)["net"]
+        split = f": {_pct(a.sum(), 1)} from the {a.len()} trades of the author's sample and {_pct(b.sum(), 1)} from the other {b.len()}"
+    return (f"{c['n']} trades, {win:.0%} winners, adding up to {_pct(c['total'], 1)} (returns added, not compounded){split}. "
             f"The best {c['top_n']} (a fifth) make {_pct(best, 1)} between them, so the other {c['n'] - c['top_n']} add "
             f"up to {_pct(rest, 1)}, with every losing trade among them; the best single trade made {_pct(c['sorted'][-1], 1)}. The worst {c['worst_n']} (a twentieth) cost {_pct(worst, 1)}.")
 

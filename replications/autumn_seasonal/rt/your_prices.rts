@@ -1,0 +1,67 @@
+{ To read prices from Yahoo instead of your own files, delete the two slashes on the next line. }
+//#define	yahoo
+
+Notes:
+	Donnelly's autumn short on your own daily prices.
+	Each year: short at the last close before 16 September, out at the last close on or before 9 October.
+	The day is found from the next bar's date, never from a price. A year whose prices don't reach both ends of the window
+	is left out.
+	Needs no Python. Import, then Test.
+	1. Your files: put them in data/my_prices, one CSV per market with a header row holding at least Date and Close.
+	   Until then it reads the made-up prices there, to check the script runs. Then move MADE_UP.csv out of the folder.
+	2. Yahoo: switch it on above and put your symbols in its IncludeList. Not tested.
+	The account is split evenly between the markets that have a price that day. To change it, edit Quantity.
+	The trades are also saved in your_prices_trades.csv beside this script.
+	HolidayList dates the days after your last price: us_auto is New York, au_auto Sydney, ca_auto Toronto; for another market
+	give a text file of its holidays. Python knows New York's calendar only, so on another market the two can differ on a
+	window that ends with your file.
+	Dates written day first: add the line CSVDateFmt: DMY under DataPath.
+
+Import:
+#ifdef	yahoo
+	DataSource:	Yahoo
+	IncludeList:	SPY
+#else
+	DataSource:	CSV
+	DataPath:	?scriptpath?/../../../data/my_prices/
+#endif
+	StartDate:	1900-01-01
+	EndDate:	Latest
+	SaveAs:	autumn_seasonal_your_prices.rtd
+
+Settings:
+	DataFile:	autumn_seasonal_your_prices.rtd
+	StartDate:	Earliest
+	EndDate:	Latest
+	AccountSize:	100000
+	HolidayList:	us_auto
+	DateDisplay:	yyyy-MM-dd
+	SaveTradesAs:	?scriptpath?/your_prices_trades.csv
+
+Parameters:
+	// cost of each side, in % of the trade
+	costSide:	0.025
+
+Data:
+	md:	Month * 100 + Day
+	nextMd:	IF(Year[-1] > Year, 1300, Month[-1] * 100 + Day[-1])
+	// the last close before 16 September, no earlier than the 9th
+	autumnIn:	md >= 909 and md <= 915 and nextMd >= 916
+	// the last close on or before 9 October, no earlier than the 3rd
+	autumnOut:	md >= 1003 and md <= 1009 and nextMd > 1009
+	// A year with no such last close is left out. This looks ahead at dates, never at prices: is there one in the next
+	// 31 bars, enough for a market open every day, or does the file end before the window does?
+	stillOpen:	BarDate[-BarsLeft] < Year * 10000 + 1009
+	whole:	stillOpen or Highest(autumnOut, 31)[-Min(31, BarsLeft)]
+	markets:	#Count C
+
+Strategy:	autumn_short
+	Side:	Short
+	QtyType:	Percent
+	Quantity:	100 / markets
+	Commission:	costSide / 100 * Shares * FillPrice
+	AllowNoVolume:	True
+	EntrySetup:	autumnIn and whole
+	EntryTime:	ThisClose
+	ExitRule:	autumnOut
+	ExitTime:	ThisClose

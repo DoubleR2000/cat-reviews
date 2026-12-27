@@ -1,0 +1,59 @@
+Notes:
+	Donnelly, Alpha Trader (2021), chapter 12: stocks trade poorly from 16 September to 9 October -- ideas register I-037.
+	S&P 500 index (our daily closes, copied 2026-12-05, from 1950). The CSV comes from run.py --live.
+	Short at the last close before 16 September, out at the last close on or before 9 October. The year-end trade, long to the
+	last close of December, is reported and not judged. 0.025% a side (0.05% round trip), as the Python run.
+	The day is found from the next bar's date (a negative offset is for dates, never for prices), which steps over holidays
+	and closures such as the Wednesdays of 1968 and September 2001.
+
+Import:
+	DataSource:	CSV
+	DataPath:	?scriptpath?/../../../data/rt/sp500_2026-12-05/autumn_seasonal/
+	IncludeList:	SPX
+	StartDate:	1950-01-01
+	EndDate:	Latest
+	SaveAs:	autumn_seasonal_spx.rtd
+
+Settings:
+	DataFile:	autumn_seasonal_spx.rtd
+	StartDate:	1950-01-01
+	EndDate:	Latest
+	AccountSize:	100000
+	HolidayList:	us_auto
+	DateDisplay:	yyyy-MM-dd
+	SaveTradesAs:	?scriptpath?/../../../data/rt/autumn_seasonal_out/trades.csv
+	SaveStatsAs:	?scriptpath?/../../../data/rt/autumn_seasonal_out/stats.csv
+
+Data:
+	md:	Month * 100 + Day
+	nextMd:	IF(Year[-1] > Year, 1300, Month[-1] * 100 + Day[-1])
+	// the last close before 16 September, no earlier than the 9th
+	autumnIn:	md >= 909 and md <= 915 and nextMd >= 916
+	// the last close on or before 9 October, no earlier than the 3rd
+	autumnOut:	md >= 1003 and md <= 1009 and nextMd > 1009
+	// A year with no such last close is left out. This looks ahead at dates, never at prices: is there one in the next
+	// 31 bars, enough for a market open every day, or does the file end before the window does?
+	stillOpen:	BarDate[-BarsLeft] < Year * 10000 + 1009
+	whole:	stillOpen or Highest(autumnOut, 31)[-Min(31, BarsLeft)]
+
+Template:	sizing
+	QtyType:	Value
+	Quantity:	20000
+	Commission:	0.00025 * Shares * FillPrice
+	AllowNoVolume:	True
+
+Strategy:	autumn_short
+	Using:	sizing
+	Side:	Short
+	EntrySetup:	autumnIn and whole
+	EntryTime:	ThisClose
+	ExitRule:	autumnOut
+	ExitTime:	ThisClose
+
+Strategy:	year_end_long
+	Using:	sizing
+	Side:	Long
+	EntrySetup:	autumnOut
+	EntryTime:	ThisClose
+	ExitRule:	EndOfYear
+	ExitTime:	ThisClose

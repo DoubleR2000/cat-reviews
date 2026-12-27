@@ -1,0 +1,4 @@
+Trade,Strategy,Symbol,Side,DateIn,TimeIn,QtyIn,PriceIn,DateOut,TimeOut,QtyOut,PriceOut,Reason,Bars,PctGain,Profit,PctMFE,PctMAE,Fraction,Size,Dividends
+00001,autumn_short,ENDS_FRIDAY,Short,2014-09-15,close,363,275.31,2014-10-09,close,363,282.03,exit rule,18,-2.49%,($2489.93),2.09%,-3.83%,99.94%,$99938,$0.00
+00002,autumn_short,ENDS_FRIDAY,Short,2015-09-15,close,407,239.20,2015-10-09,close,407,240.73,exit rule,18,-0.69%,($671.54),1.50%,-1.82%,99.84%,$97354,$0.00
+00003,autumn_short,ENDS_FRIDAY,Short,2016-09-15,close,457,211.55,2016-10-07,close,457,214.89,exit rule,16,-1.63%,($1575.10),0.44%,-3.12%,99.83%,$96678,$0.00

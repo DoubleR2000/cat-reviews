@@ -68,7 +68,8 @@ Date,Open,High,Low,Close,Volume
 - It comes with made-up prices, named MADE_UP, to check your install. Move that file out of the folder once your own files are in, or RealTest trades it beside them. Keep it: some of the tests read it, and need it back in the folder.
 - For the Santa Claus rally only `Date` and `Close` are needed, and capitals don't matter. Python trades on `Close` alone. RealTest
   also reads `AdjClose` (and, in our test, `Adj Close`), `RealClose`, `Split` and `Dividend`: delete those you don't mean it to use.
-- Dates as `2026-01-30`. For another order use `--dates DMY` or `--dates MDY` in Python, and `CSVDateFmt: DMY` in RealTest.
+- Dates as `2026-01-30`. Day first (30/01/2026): `--dates DMY` in Python, and `CSVDateFmt: DMY` under `DataPath` in RealTest. Month first
+  (01/30/2026): `--dates MDY` in Python; RealTest needs nothing, as that is its default.
 - Commas between the columns and points in the numbers. Python also reads semicolons; RealTest needs `CSVDelim: Semicolon` under
   `DataPath`. Without it, in our test with a good file beside it, it skipped the semicolon file with no message.
 - **Dividends**, for the Santa Claus rally. Python uses the `Close` column and leaves `Adj Close` out; RealTest uses both, so its trades then

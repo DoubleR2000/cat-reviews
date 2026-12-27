@@ -1,0 +1,47 @@
+{
+  "first_day": "1950-01-03",
+  "last_day": "2026-12-04",
+  "cost_round_trip": 0.0005,
+  "window_bars": 17,
+  "year_end_bars": 57,
+  "trades": 77,
+  "windows": {
+    "judged: outside 1990-2020": {
+      "cases": 46,
+      "trade_mean": -0.006183941714066829,
+      "baseline_mean": -0.006147716761827723,
+      "edge": -3.6224952239105775e-05,
+      "welch_t": -0.007007544899996528,
+      "wins": 19,
+      "standard_error": 0.005169421353136635,
+      "edge_low": -0.010168290804386911,
+      "edge_high": 0.010095840899908698,
+      "smallest_detectable": 0.014681156642908042,
+      "verdict": "Avoid"
+    },
+    "the author's 1990-2020": {
+      "cases": 31,
+      "trade_mean": 0.01564663785413182,
+      "baseline_mean": -0.006168554393490523,
+      "edge": 0.021815192247622343,
+      "welch_t": 2.2070960313183137,
+      "wins": 18,
+      "standard_error": 0.009884115569992656,
+      "edge_low": 0.0024423257304367375,
+      "edge_high": 0.04118805876480795,
+      "smallest_detectable": 0.028070888218779143
+    },
+    "year end, outside 1990-2020": {
+      "cases": 45,
+      "trade_mean": 0.026453118665115117,
+      "baseline_mean": 0.02039006450958715,
+      "edge": 0.006063054155527967,
+      "welch_t": 0.6545272166044431,
+      "wins": 34,
+      "standard_error": 0.009263257511248936,
+      "edge_low": -0.012092930566519947,
+      "edge_high": 0.024219038877575882,
+      "smallest_detectable": 0.026307651331946978
+    }
+  }
+}
