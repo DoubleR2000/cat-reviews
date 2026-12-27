@@ -69,7 +69,7 @@ def test_tools_page_and_its_guide_quote_what_each_try_it_gives():
                f"about 1 batch in {round(1 / rb['share_best_bar'])}", f"honest again, at 1 in {round(1 / ov['share_naive'])}",
                f"move {wf['mean_range']:.2%} a day", f"just: {wf['edge_worst']:+.2%}", f"still {co['share_best_1']:.0%} of the story"]
     in_guide = [f"`share_t2` {tv['share_t2']:.4f}", f"`share_t2_in` {oos['share_t2_in']:.3f}", f"`share_t2_vs_zero` {base['share_t2_vs_zero']:.3f}",
-                f"`share_best_t2` {rb['share_best_t2']:.4f}", f"`share_clears` {pw['share_clears']:.3f}", f"`share_naive` {ov['share_naive']:.3f}", f"`edge_worst` {wf['edge_worst']:.4f}",
+                f"`share_best_t2` {rb['share_best_t2']:.4f}, `bar` {rb['bar']:.2f}, `share_best_bar` {rb['share_best_bar']:.4f}", f"`share_clears` {pw['share_clears']:.3f}", f"`share_naive` {ov['share_naive']:.3f}", f"`edge_worst` {wf['edge_worst']:.4f}, `mean_range` {wf['mean_range']:.4f}",
                 f"`share_best_1` {co['share_best_1']:.3f}"]
     assert abs(1 / tv["share_t2"] - 44) < 1
     assert [x for x in on_page if x not in page] + [x for x in in_guide if x not in guide] == []

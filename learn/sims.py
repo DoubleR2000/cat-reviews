@@ -46,9 +46,9 @@ def dead_strategy_ts(runs=10_000, trades=80, days=250, sd=0.03):
     return np.array([welch_t(rng.normal(0, sd, trades), rng.normal(0, sd, days)) for _ in range(runs)])
 
 
-def t_value(runs=10_000, trades=80, **kw):
+def t_value(runs=10_000, trades=80, days=250, sd=0.03):
     """How often does a strategy with no edge reach t >= 2?"""
-    ts = dead_strategy_ts(runs, trades, **kw)
+    ts = dead_strategy_ts(runs, trades, days, sd)
     return {"runs": runs, "trades": trades, "share_t2": float((ts >= 2).mean()),
             "known": 1 - NormalDist().cdf(2), "largest_t": float(ts.max())}
 
@@ -86,9 +86,9 @@ def best_of_dead_ideas(runs=4000, ideas=50, trades=250, sd=0.03):
     return np.array([one_sample_t(rng.normal(0, sd, (ideas, trades))).max() for _ in range(runs)])
 
 
-def rising_bar(runs=4000, ideas=50, **kw):
+def rising_bar(runs=4000, ideas=50, trades=250, sd=0.03):
     """Fifty dead ideas tested; the best t of the fifty, against t >= 2 and against the bar for the 50th idea."""
-    best = best_of_dead_ideas(runs, ideas, **kw)
+    best = best_of_dead_ideas(runs, ideas, trades, sd)
     b = bar.tradeable_t(ideas)
     return {"runs": runs, "ideas": ideas, "bar": b, "share_best_t2": float((best >= 2).mean()),
             "share_best_bar": float((best >= b).mean()), "median_best_t": float(np.median(best))}
@@ -102,7 +102,7 @@ def power(runs=10_000, edge=0.005, sd=0.03, trades=80, k=K_NOW):
     return {"runs": runs, "edge": edge, "sd": sd, "trades": trades, "bar": b,
             "share_clears": float((ts >= b).mean()),
             "formula": 1 - NormalDist().cdf(b - edge / sd * np.sqrt(trades)),
-            "detectable_edge": bar.detectable_edge(sd / np.sqrt(trades), k),
+            "detectable_edge": float(bar.detectable_edge(sd / np.sqrt(trades), k)),
             "cases_needed": bar.cases_needed(sd, edge, k)}
 
 

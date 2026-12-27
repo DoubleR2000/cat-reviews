@@ -1,7 +1,7 @@
 # Quant notes 1 · Eight ways a backtest lies to you
 
 Meet Dice. Dice is our worst analyst. Dice has never had an idea, never read a chart, and picks every trade at
-random. We have used Dice to build tens of thousands of strategies, and hundreds of them reach the mark the
+random. For this page Dice built more than 200,000 strategies, and thousands of them reach the mark the
 textbooks call significant.
 
 That is the trouble with backtests. Noise can look like an edge, and the mistakes that flatter a result are the
@@ -130,7 +130,7 @@ and a smaller one could still hide. Estimate less; measure more.
 
 A 20-day hold entered every day for ten years gives 2,500 trades. That feels like a mountain of evidence.
 
-It isn't. Monday's trade and Tuesday's share 19 of their 20 days. On pure noise, the plain t of section 1 called
+It isn't. Monday's trade and Tuesday's share 19 of their 20 days. On pure noise, the plain t, against zero, called
 **2 runs in 3** significant, where the honest rate is 1 in 22. (Here we count either side, t ≥ 2 or t ≤ −2:
 overlap inflates both, and 1 in 22 is the two-sided rate.) The Newey–West correction, which counts how much
 neighbouring trades move together, brings it to **about 1 in 10**. That's far better, though still not perfect on
@@ -152,7 +152,7 @@ random days.
 
 ## 7. The backtest fills at the close. You won't.
 
-A backtest buys at the close, every time, to the cent. Your broker won't.
+Many backtests buy at the close, every time, to the cent. Your broker won't.
 
 We planted an edge of **0.70%** a trade in fake daily bars, on 1,000 trades of four days. Measured close to close, the
 average trade beats an ordinary four days by **0.62%** (the difference is noise). Then we filled the same trades at the
@@ -190,13 +190,14 @@ is a fragility check, not a test: the best trades are picked after seeing the re
 judged. On SPY since 2018, [I-041](../../reviews/I-041.md)'s best 3 of 80 made 15% of its summed log return, and it stays
 Tradeable without its best 5.
 
-**Try it.** `concentration(lucky=0.10)`. A +10% trade is still 30% of the story. How big must it be to make half?
+**Try it.** `concentration(lucky=0.10)`. A +10% trade is still 30% of the story. Raise it until it makes half: you should land near the +25%
+above.
 
 ## The ninth lie isn't statistical
 
-A backtest can also lie because of a bug, and no t value can catch that. So we run every review twice, in Python and in
-RealTest, and compare the two trade by trade: the entry and exit dates, and the return of each trade. When they
-disagree, we find out why, and the review says what is left. That
+A backtest can also lie because of a bug, and no t value can catch that. So we write each rule twice, in Python and in
+RealTest, run both, and match their trades. How closely they were matched differs from review to review, and a few lines
+were run in Python only; each review says what it did. A match
 checks the trades. It does not by itself check the accounting around them (position sizes, cash, daily equity), and
 a portfolio review has to reconcile those too. The RealTest notes will show how *(coming)*.
 
