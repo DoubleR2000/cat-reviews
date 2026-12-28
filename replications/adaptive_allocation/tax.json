@@ -17,11 +17,11 @@
  },
  "ten funds equally, monthly": {
   "book": {
-   "before_tax_a_year": 0.04049167707567558,
-   "after_tax_a_year": 0.03652620823228636,
-   "drag_a_year": 0.003965468843389219,
-   "short_term_share": 0.11906087759637354,
-   "tax_paid": 0.03083050021247705
+   "before_tax_a_year": 0.042630538837052034,
+   "after_tax_a_year": 0.037731149845347645,
+   "drag_a_year": 0.00489938899170439,
+   "short_term_share": 0.23422479815804664,
+   "tax_paid": 0.03669982336777719
   },
   "after": {
    "before_tax_a_year": 0.06196626306800912,
@@ -33,11 +33,11 @@
  },
  "ten funds equally, yearly": {
   "book": {
-   "before_tax_a_year": 0.03915534249025154,
-   "after_tax_a_year": 0.03810641976281581,
-   "drag_a_year": 0.0010489227274357305,
-   "short_term_share": 0.0,
-   "tax_paid": 0.007759659626603872
+   "before_tax_a_year": 0.043871342024895954,
+   "after_tax_a_year": 0.04175375218560795,
+   "drag_a_year": 0.0021175898392880033,
+   "short_term_share": 0.20611011820617015,
+   "tax_paid": 0.014852994404976248
   },
   "after": {
    "before_tax_a_year": 0.06095672051247636,

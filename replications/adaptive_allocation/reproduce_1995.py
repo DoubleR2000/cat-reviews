@@ -83,6 +83,14 @@ def book_basis(closes, top_n, weigher, cov_days=60, vol_days=None, mom_days=126,
     return rules.backtest(closes, targets, cost, lag, cash=cash)
 
 
+def legs(daily, days=(date(2009, 12, 2), date(2009, 12, 31), date(2010, 2, 8))):
+    """The second of the two worst falls, cut at the month end inside it: each leg, then the whole."""
+    def fall(a, b):
+        return float((1 + daily.filter((pl.col("date") > a) & (pl.col("date") <= b))["ret"]).product() - 1)
+    top, middle, low = days
+    return {"to the month end": fall(top, middle), "after it": fall(middle, low), "whole": fall(top, low)}
+
+
 def main(live):
     closes = closes_1995()
     print(f"Data {closes['date'][0]} -> {closes['date'][-1]}; RWX from "
@@ -95,6 +103,8 @@ def main(live):
         out["ladder_month_end"][name] = {p: run.month_end_stats(daily, per) for p, per in PERIODS.items()}
         paid = book_basis(closes, top_n, w, cash=bills)
         out["ladder_with_cash"][name] = {p: run.stats(paid, per) for p, per in PERIODS.items()}
+    out["fall_of_2009_10"] = legs(book_basis(closes, 5, "min_variance"))
+    print(f"\nFALL of 2009-10, daily closes: {out['fall_of_2009_10']}")
     print("\nLADDER, book's basis: ours (CAGR / Sharpe / worst fall) beside the book's 1995-2014")
     for p in PERIODS:
         print(f"  {p}")

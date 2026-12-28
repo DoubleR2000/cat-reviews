@@ -5,7 +5,7 @@ Notes:
 	Adaptive Asset Allocation (Butler, Philbrick and Gordillo 2016, Fig 35.7) on your own daily prices.
 	At each month's last close: rank the funds by their return over 126 days, keep the top five, and split the money so that the
 	last 60 days of prices give the lowest swings (minimum variance, no short positions, no cap). Trade at the next close.
-	Needs no Python. Import, then Test.
+	Needs no Python. Needs RealTest 2.0.32.8 or later, for #repeat. It reads CSV files only. Import, then Test.
 	1. Your files: put them in data/my_funds, one CSV per fund with a header row holding Date and Close, and no other column. Close must have
 	   the dividends in it. Every file must have the same trading days. Set funds, below, to the number of files.
 	2. Every position is sold and bought again at each month's trade, so that each holds its new weight. The list has no costs.
@@ -39,6 +39,7 @@ Parameters:
 	funds:	10
 	momDays:	126
 	covDays:	60
+	step:	1.7
 
 Data:
 	monthEnd:	Month[-1] <> Month or Year[-1] <> Year
@@ -65,19 +66,20 @@ Data:
 #endrepeat
 
 	// The lowest swings with no weight below zero. Each line sets one fund's share from the newest shares of the other four,
-	// and 80 rounds let them settle. They are scaled to add up to 1 at the end.
+	// and 300 rounds let them settle. Each line goes `step` times as far as it needs to: that settles two funds that move almost
+	// as one (SPY and VTI) much sooner. The shares are scaled to add up to 1 at the end.
 #repeat i from 1 to 5
 	x0_{i}:	#OnePerDate 0.2 / cov{i}_{i}
 #endrepeat
-#repeat k from 1 to 80
-	x{k}_1:	#OnePerDate Max(0, (1 - cov1_2 * x{k-1}_2 - cov1_3 * x{k-1}_3 - cov1_4 * x{k-1}_4 - cov1_5 * x{k-1}_5) / cov1_1)
-	x{k}_2:	#OnePerDate Max(0, (1 - cov1_2 * x{k}_1 - cov2_3 * x{k-1}_3 - cov2_4 * x{k-1}_4 - cov2_5 * x{k-1}_5) / cov2_2)
-	x{k}_3:	#OnePerDate Max(0, (1 - cov1_3 * x{k}_1 - cov2_3 * x{k}_2 - cov3_4 * x{k-1}_4 - cov3_5 * x{k-1}_5) / cov3_3)
-	x{k}_4:	#OnePerDate Max(0, (1 - cov1_4 * x{k}_1 - cov2_4 * x{k}_2 - cov3_4 * x{k}_3 - cov4_5 * x{k-1}_5) / cov4_4)
-	x{k}_5:	#OnePerDate Max(0, (1 - cov1_5 * x{k}_1 - cov2_5 * x{k}_2 - cov3_5 * x{k}_3 - cov4_5 * x{k}_4) / cov5_5)
+#repeat k from 1 to 300
+	x{k}_1:	#OnePerDate Max(0, x{k-1}_1 + step * ((1 - cov1_2 * x{k-1}_2 - cov1_3 * x{k-1}_3 - cov1_4 * x{k-1}_4 - cov1_5 * x{k-1}_5) / cov1_1 - x{k-1}_1))
+	x{k}_2:	#OnePerDate Max(0, x{k-1}_2 + step * ((1 - cov1_2 * x{k}_1 - cov2_3 * x{k-1}_3 - cov2_4 * x{k-1}_4 - cov2_5 * x{k-1}_5) / cov2_2 - x{k-1}_2))
+	x{k}_3:	#OnePerDate Max(0, x{k-1}_3 + step * ((1 - cov1_3 * x{k}_1 - cov2_3 * x{k}_2 - cov3_4 * x{k-1}_4 - cov3_5 * x{k-1}_5) / cov3_3 - x{k-1}_3))
+	x{k}_4:	#OnePerDate Max(0, x{k-1}_4 + step * ((1 - cov1_4 * x{k}_1 - cov2_4 * x{k}_2 - cov3_4 * x{k}_3 - cov4_5 * x{k-1}_5) / cov4_4 - x{k-1}_4))
+	x{k}_5:	#OnePerDate Max(0, x{k-1}_5 + step * ((1 - cov1_5 * x{k}_1 - cov2_5 * x{k}_2 - cov3_5 * x{k}_3 - cov4_5 * x{k}_4) / cov5_5 - x{k-1}_5))
 #endrepeat
-	total:	#OnePerDate x80_1 + x80_2 + x80_3 + x80_4 + x80_5
-	weight:	IF(picked, Item("x80_{#}", place) / total, 0)
+	total:	#OnePerDate x300_1 + x300_2 + x300_3 + x300_4 + x300_5
+	weight:	IF(picked, Item("x300_{#}", place) / total, 0)
 
 Strategy:	aaa
 	Side:	Long

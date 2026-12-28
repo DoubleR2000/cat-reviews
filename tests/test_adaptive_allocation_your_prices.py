@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STUDY = ROOT / "replications" / "adaptive_allocation"
 MADE_UP = STUDY / "made_up"
 REALTEST = ROOT / "tests" / "realtest" / "adaptive_allocation"
-SCRIPT_THAT_LISTED_THEM = "772441059bb2074f7d7f31d08983b1767172feb98e45f0ab2a36f051d4bc86f7"
+SCRIPT_THAT_LISTED_THEM = "dc0238fa79fb85794cb7d6238b2c3fabf52380394d3b26912dce3637efa7a9dd"
 
 
 def run(*args):
@@ -40,6 +40,25 @@ def test_the_last_months_weights_add_up_to_one():
 def test_both_engines_agree(tmp_path, funds, trades, count):
     out = run(copy(tmp_path, funds), "--compare", REALTEST / trades)
     assert out.returncode == 0 and f"RealTest: AGREE on {count or ''}" in out.stdout, out.stdout[-500:] + out.stderr
+
+
+def twins(folder):
+    """The made-up funds, with two of them turned into near copies of two others, as SPY and VTI are."""
+    files = sorted(copy(folder, 10).glob("*.csv"))
+    for original, twin in ((files[0], files[8]), (files[2], files[9])):
+        head, *rows = original.read_text().splitlines()
+        at = head.split(",").index("Close")
+        for i, row in enumerate(rows):
+            cells = row.split(",")
+            cells[at] = f"{float(cells[at]) * (1 + 0.0006 * ((i * 7919) % 11 - 5) / 5):.4f}"
+            rows[i] = ",".join(cells)
+        twin.write_text("\n".join([head, *rows]) + "\n")
+    return folder
+
+
+def test_both_engines_agree_on_funds_that_move_almost_as_one(tmp_path):
+    out = run(twins(tmp_path), "--compare", REALTEST / "twin_funds_trades.csv")
+    assert out.returncode == 0 and "RealTest: AGREE" in out.stdout, out.stdout[-900:] + out.stderr
 
 
 def test_a_missing_trade_and_a_wrong_weight_are_reported(tmp_path):
@@ -78,6 +97,6 @@ def test_files_that_cannot_be_used_are_refused_in_plain_words(tmp_path):
 
 
 def test_the_saved_lists_come_from_this_script():
-    """If this fails, run the changed script in RealTest on both sets of funds (funds: 10 and 7), and save the lists and the fingerprint again."""
+    """If this fails, run the changed script in RealTest on the three sets of funds (funds: 10, 7 and the twins), and save the lists and the fingerprint again."""
     script = (STUDY / "rt" / "your_prices.rts").read_bytes().replace(b"\r\n", b"\n")
     assert hashlib.sha256(script).hexdigest() == SCRIPT_THAT_LISTED_THEM

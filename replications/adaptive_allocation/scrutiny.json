@@ -45,6 +45,21 @@
     "t": 0.11345518060185521,
     "sd_month": 0.018656708424378703
    }
+  },
+  "monthly swings, after 2014": {
+   "ratio": 0.9264243155697273,
+   "idle earns nothing": {
+    "months": 143,
+    "edge_year": 0.0005052725306955268,
+    "t": 0.02611574427488574,
+    "sd_month": 0.019280134251538735
+   },
+   "idle earns bills": {
+    "months": 143,
+    "edge_year": -0.0010374704666880857,
+    "t": -0.053606915154099384,
+    "sd_month": 0.01928597942737383
+   }
   }
  },
  "sharpe_over_bills": {
@@ -80,6 +95,21 @@
   }
  },
  "fall_t": 1.4863900528942606,
+ "gap_without": {
+  "the gap's best 5": -0.0016557582058649143,
+  "the gap's worst 5": 0.035181551383561625,
+  "the portfolio's best 5": 0.001280748398899168
+ },
+ "2015_to_2023": {
+  "the signal close, no costs": {
+   "aaa": 0.058141072080536205,
+   "ew": 0.04622701472549284
+  },
+  "the next close, 0.10% a side": {
+   "aaa": 0.04313552113647767,
+   "ew": 0.046871080516336816
+  }
+ },
  "detectable_gap_month_at_spread_after_2014": 0.005456637808347661,
  "months_holding_two_or_fewer": 34,
  "steps": {

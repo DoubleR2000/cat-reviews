@@ -1,4 +1,4 @@
-"""Standard 16: every figure on docs/reviews/I-065.md, rebuilt from the results files beside this script.
+"""Standard 16: the figures on docs/reviews/I-065.md, rebuilt from the results files beside this script.
 
     C:\\Python311\\python.exe page_figures.py     # prints each figure that is missing from the page; writes nothing
 
@@ -32,8 +32,9 @@ def pieces(n, r, bills):
         f"by **{pct(j['edge_year'], 2, True)} a year**", f"{pct(j['edge_year'], 2, True)} a year**, t {num(j['t'])}, against a bar of {j['bar']}",
         f"scaled down to {j['ratio']} of their size",
         f"after 2014 ({num(j['at_realised_ratio']['ratio'], 3)}), the gap is **{pct(j['at_realised_ratio']['edge_year'], 2, True)} a year,",
-        f"t {num(j['at_realised_ratio']['t'])}**", f"Above a ratio of {num(j['at_realised_ratio']['break_even_ratio'], 3)} it is negative",
-        f"best 5 of the {j['months']} months and the gap is\n      {pct(n['best_months']['without_best_5']['edge_year'], 2)} a year",
+        f"t {num(j['at_realised_ratio']['t'])}**", f"Above {num(j['at_realised_ratio']['break_even_ratio'], 3)} it is negative",
+        f"in which the gap was largest, of the {j['months']}, and it is {pct(n['best_months']['without_best_5']['edge_year'], 2)} a year",
+        f"a 60/40 mix of US stocks and Treasuries {pct(simple['60% VTI / 40% IEF, monthly']['cagr'])} and US stocks alone {pct(lad['US stocks (VTI)']['ours'][AFTER]['cagr'])}",
         f"our rebuild grows at **{pct(book('35.7 top 5, minimum variance')['cagr'])} a year**",
         f"Equal weight grows at {pct(book('35.2 equal weight')['cagr'])} against",
         f"give {pct(ours('35.7 top 5, minimum variance', BOOK_YEARS)['cagr'])} a year, swings of "
@@ -45,7 +46,7 @@ def pieces(n, r, bills):
     out += [f"the portfolio grew\n**{pct(per[AFTER]['aaa']['cagr'])} a year**. The ten funds held equally grew **{pct(per[AFTER]['ew']['cagr'])}**",
             f"returned {pct(-j['not_scaled']['edge_year'], 2)} a year less than equal weight (t {num(j['not_scaled']['t'])})",
             f"ours after 2014 on that measure is {pct(m[AFTER]['aaa']['max_dd'])}",
-            f"In {n['holdings']['months_one_fund_70pct_or_more']} of them one fund was 70% or more of the portfolio, and the typical largest holding was "
+            f"In {n['holdings']['months_one_fund_70pct_or_more']} of the {j['months']} months one fund was 70% or more of the portfolio, and the typical largest holding was "
             f"{pct(n['holdings']['median_largest'], 0)}"]
     if n["holdings"]["largest_ever"] != {"signal": "2009-12-31", "weight": 1.0}:
         out.append("THE LARGEST HOLDING IS NOT 100% IN JANUARY 2010")
@@ -103,7 +104,7 @@ def pieces(n, r, bills):
         f"({num(min(med['top'][k] for k in '4567'))}–{num(max(med['top'][k] for k in '4567'))} against "
         f"{num(min(med['top'][k] for k in '23'))}–{num(max(med['top'][k] for k in '23'))})",
         f"We drew {u['draws']:,} random lists of ten from {len(u['pool'])} US-listed funds",
-        f"in {u['counts']['aaa_beats_own_ew']['book']} of the {u['draws']:,} lists",
+        f"of the same ten in {u['counts']['aaa_beats_own_ew']['book']} of the {u['draws']:,} lists",
         f"did so in {u['counts']['aaa_beats_own_ew']['after']} of {u['draws']:,}",
         f"beat **{u['counts']['book_universe_beats']['book']}** of the random lists in the book's years and\n  "
         f"**{u['counts']['book_universe_beats']['after']}** after",
@@ -171,6 +172,9 @@ def pieces_1995(rp, px):
             f"{pct(cash['35.6 top 5, 1% a day each'][FROM_1995]['cagr'])})"]
     out += [
         f"grew {pct(-px['DBC']['gap_a_year'])} a year less than DBC",
+        f"Vanguard Pacific by {pct(px['EWJ']['gap_a_year'])} a year and Cohen & Steers by {pct(px['ICF']['gap_a_year'])}",
+        f"two legs: {pct(rp['fall_of_2009_10']['to the month end'])} in December with 94% in gold, then {pct(rp['fall_of_2009_10']['after it'])} from the month end",
+        f"growth, the number the book leads with, does not: we get {pct(aaa[FROM_1995]['cagr'])} a year",
         f"top five held equally grows {pct(lad['35.5 top 5, equal'][FROM_1995]['cagr'])} in both",
         f"and {pct(aaa[FROM_1995]['cagr'])} against 15.0% for the final portfolio",
         f"final portfolio's worst fall is {pct(end['35.7 top 5, minimum variance'][FROM_1995]['max_dd'])}, against the book's −8.8%",
@@ -204,8 +208,9 @@ def pieces_added(luck, tax):
         f"{pct(ew_m['after']['drag_a_year'])} |",
         f"| All ten equally, rebalanced once a year | {span(ew_y)} | {pct(ew_y['book']['drag_a_year'])} | "
         f"{pct(ew_y['after']['drag_a_year'])} |",
-        f"After 2014 the book's portfolio kept {pct(book['after']['after_tax_a_year'])} a year of its "
-        f"{pct(book['after']['before_tax_a_year'])}; all ten held equally and rebalanced monthly kept\n"
+        f"After 2014, before trading costs, the book's portfolio kept {pct(book['after']['after_tax_a_year'])} a year of its "
+        f"{pct(book['after']['before_tax_a_year'])}",
+        f"all ten held equally and rebalanced monthly kept\n"
         f"{pct(ew_m['after']['after_tax_a_year'])} of {pct(ew_m['after']['before_tax_a_year'])}.",
     ]
 
@@ -219,7 +224,9 @@ STEP_LABELS = {"top five equal against all ten equal": "Top five equal, against 
 
 def pieces_scrutiny(s):
     """How far the gap can be trusted, from scrutiny.json."""
-    judged, by_month = s["scale"]["judged (daily swings, 2007-14)"], s["scale"]["monthly swings, 2007-14"]
+    after, both = s["scale"]["monthly swings, after 2014"], s["scale"]["daily swings, after 2014"]["idle earns bills"]
+    free, paid_for = s["2015_to_2023"].values()
+    judged, by_month =  s["scale"]["judged (daily swings, 2007-14)"], s["scale"]["monthly swings, 2007-14"]
     paid, flat = judged["idle earns bills"], by_month["idle earns nothing"]
     can_detect = s["detectable_gap_month_at_spread_after_2014"]
     best = [pct(v, 0) for v in s["share_of_log_growth"]["ew"].values()]
@@ -230,16 +237,22 @@ def pieces_scrutiny(s):
         f"leaves {pct(1 - judged['ratio'], 0)} of it in cash", f"bill rate ({pct(s['bills_a_year'])} a year on average)",
         f"gap is **{pct(paid['edge_year'], 2, True)} a year, t {num(paid['t'])}**",
         f"shrinks to\n{pct(paid['edge_year'], 2, True)} once idle cash",
-        f"about {pct(can_detect, 2)} a month, {pct(can_detect * 12)} a year",
+        f"passes 8 times in 10 is about {pct(can_detect, 2)} a month, {pct(can_detect * 12)} a year",
         f"{num(s['sharpe_over_bills']['aaa'])} for the portfolio and {num(s['sharpe_over_bills']['ew'])} for equal weight",
         f"gives a slope of {num(s['regression']['slope'])} and leaves a gap of {pct(s['regression']['gap_year'], 2, True)} a year, t {num(s['regression']['t'])}",
         f"what Treasury bills paid ({pct(s['bills_compound_a_year'])} a year)",
+        f"put the ratio at {num(after['ratio'], 3)}, and the gap is then **{pct(after['idle earns nothing']['edge_year'], 2, True)} a year, t {num(after['idle earns nothing']['t'])}**",
+        f"interest on the idle cash, it is {pct(both['edge_year'], 2, True)} a year, t {num(both['t'])}",
+        f"in which it was smallest instead, and it is {pct(s['gap_without'][WORST_5], 2, True)}",
+        f"({pct(1 - s['scale']['daily swings, after 2014']['ratio'], 0)} smaller day to day, {pct(1 - after['ratio'], 0)} month to month)",
+        f"ours made {pct(free['aaa'])} against {pct(free['ew'])} when it trades at the signal close without costs, and {pct(paid_for['aaa'])} against {pct(paid_for['ew'])} with our",
         f"gives t {num(s['fall_t'])}, short of the 2", f"shares are {best[0]}, {best[1]} and {best[2]}",
         f"two funds or fewer in {s['months_holding_two_or_fewer']} of",
     ] + [f"| {label} | {'+' if s['steps'][k]['gap'] > 0 else ''}{num(s['steps'][k]['gap'])} | "
          f"{num(s['steps'][k]['se'])} |" for k, label in STEP_LABELS.items()]
 
 
+WORST_5 = "the gap's worst 5"
 NOT_CHECKED_HERE = ("the book's 15.0%, 8.8%, 1.60 and the chart readings 12.4% and 4.2% (book); "
                     "0.78% a month, 0.64%, 214 months, 16th test (PLAN.md power and bar lines); "
                     "16.4%, 9.9%, 1.66 (the book, ch. 36); the 2012 falls (the authors' post of 10 May 2012); 0.33 starts a "
@@ -247,10 +260,11 @@ NOT_CHECKED_HERE = ("the book's 15.0%, 8.8%, 1.60 and the chart readings 12.4% a
                     "16% (their texts); 16.6% (worked from the book's 15.0% and the chart's 12.4%); 68% Europe and "
                     "94% gold, 100% US stocks (the targets of rules.schedule at 2006-04-28 and 2009-11-30, printed by hand); "
                     "the Engines figures (735 trades and 2 left out: your_prices.py --compare, which "
-                    "fails on a difference); −9.5% and −6.8% inside the fall of 2009-10 (daily_returns.csv); 0.87% and +2.95% (the COSTS block, checked above as the cost table)")
+                    "fails on a difference); 0.87% and +2.95% (the COSTS block, checked above as the cost table)")
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")            # the list below holds − signs, which a Windows file can't take
     n = json.loads((HERE / "numbers.json").read_text(encoding="utf-8"))
     r = json.loads((HERE / "robustness.json").read_text(encoding="utf-8"))
     rp = json.loads((HERE / "reproduce_1995.json").read_text(encoding="utf-8"))

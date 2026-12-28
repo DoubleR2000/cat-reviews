@@ -22,7 +22,7 @@ import rules  # noqa: E402
 
 PICKS, MOMENTUM, COVARIANCE = 5, 126, 60
 COST = 0.20                                      # % for buying and selling, as in our own study: 0.10% each way
-SETTLED = 0.0003                                 # how far RealTest's 80 rounds may leave a weight from ours
+SETTLED = 0.0003                                 # how far RealTest's 300 rounds may leave a weight from ours
 MADE_UP = HERE / "made_up"
 
 

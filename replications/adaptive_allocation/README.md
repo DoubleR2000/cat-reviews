@@ -9,7 +9,8 @@ The month's last day is the last one your files hold before a new month begins. 
 
 ## Your prices
 
-[INSTALL.md](../../INSTALL.md) sets up Python and RealTest. Either engine works alone, and neither needs our data. This study reads its own
+[INSTALL.md](../../INSTALL.md) sets up Python and RealTest. The RealTest script needs version 2.0.32.8 or later (it uses `#repeat`), and it reads your CSV files only: it has
+no switch for Yahoo's prices. Either engine works alone, and neither needs our data. This study reads its own
 folder, `data/my_funds/`: make it inside `cat-reviews` and put one CSV per fund there. Until you do, Python reads the made-up prices in
 `made_up/`, which only check your install. What this study needs beyond the guide:
 
@@ -60,7 +61,7 @@ After the RealTest run, this checks every trade, again from this folder:
 ```
 
 On the made-up prices, add `made_up` before `--compare`. It says `Python and RealTest: AGREE`, or `DISAGREE` with the trades that differ. It checks the fund, both days, the return and the
-weight. The script buys whole shares, so a weight may be off by about one share. Weights under 0.05% are left out of Python's list; RealTest may buy a share or two of them.
+weight. The script buys whole shares, so a weight may be off by about one share. Weights under 0.05% are left out of Python's list; RealTest may buy a few shares of them.
 A trade still open on the last day doesn't count.
 
 The rest of this page repeats our own study, which needs the series below. The `data/` paths start from the `cat-reviews` folder; make the folders yourself.
@@ -92,7 +93,7 @@ Each script prints its results. Those marked `--live` write their file only when
 5. `python luck.py --live`: the momentum pick against 1,000 random picks (`luck.json`).
 6. `python tax.py --live`: US tax on the gains (`tax.json`).
 7. `python proxies.py` and `python reproduce_1995.py --live`: the book's table from 1995 (`reproduce_1995.json`).
-8. `python charts.py --live`: the charts. `python page_figures.py` checks every figure on the page against these files.
+8. `python charts.py --live`: the charts. `python page_figures.py` checks most of the page's figures against these files, and names the ones it can't.
 9. `python trades_page.py --live` writes the page of trades.
 
 For RealTest on our own series, we put each fund's closes with the dividends added back in `data/my_funds/` and ran `rt/your_prices.rts`.

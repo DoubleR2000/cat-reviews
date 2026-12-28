@@ -9,6 +9,7 @@ one step of the ladder against another.
 """
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,7 @@ import proxies  # noqa: E402
 import run  # noqa: E402
 from data import wide  # noqa: E402
 
+ULRICH = (date(2015, 1, 1), date(2024, 1, 1))   # the years his second post gives
 TEST_NUMBER = 16                           # PLAN.md: the 16th test on the site
 SEED, DRAWS = 2026, 10_000
 STEPS = {"top five equal against all ten equal": ("35.5 top 5, equal", "35.2 equal weight"),
@@ -68,13 +70,31 @@ def sharpe_gap(a, b, seed=SEED, draws=DRAWS):
 
 def scale_checks(aaa, ew, bills):
     """The judged gap with idle money paid or not, at each way of setting the scale."""
-    book_a, book_e = (run.month_returns(x, run.BOOK) for x in (aaa, ew))
+    def monthly_swings(period):
+        a, e = (run.month_returns(x, period) for x in (aaa, ew))
+        return float(a.std(ddof=1) / e.std(ddof=1))
     realised = run.stats(aaa, run.JUDGED)["vol"] / run.stats(ew, run.JUDGED)["vol"]
     ratios = {"judged (daily swings, 2007-14)": run.RATIO,
-              "monthly swings, 2007-14": float(book_a.std(ddof=1) / book_e.std(ddof=1)),
-              "daily swings, after 2014": realised}
+              "monthly swings, 2007-14": monthly_swings(run.BOOK),
+              "daily swings, after 2014": realised, "monthly swings, after 2014": monthly_swings(run.JUDGED)}
     return {name: {"ratio": ratio, "idle earns nothing": run.edge(aaa, ew, run.JUDGED, ratio),
                    "idle earns bills": run.edge(aaa, ew, run.JUDGED, ratio, bills)} for name, ratio in ratios.items()}
+
+
+def without_five(aaa, ew):
+    """The judged gap a year without its own best five months, without its worst five, and without the portfolio's best five."""
+    a, e = (run.month_returns(x, run.JUDGED) for x in (aaa, ew))
+    gap = a - run.RATIO * e
+    ranked = np.sort(gap)
+    return {"the gap's best 5": float(ranked[:-5].mean() * 12), "the gap's worst 5": float(ranked[5:].mean() * 12),
+            "the portfolio's best 5": float(gap[np.argsort(a)[:-5]].mean() * 12)}
+
+
+def ulrich_years(closes):
+    """Growth a year over the years Ulrich extended his rebuild to: on the book's terms, and with our fills and costs."""
+    return {name: {"aaa": run.stats(run.strategy(closes, lag=lag, cost=cost)[0], ULRICH)["cagr"],
+                   "ew": run.stats(run.equal_weight(closes, lag=lag, cost=cost), ULRICH)["cagr"]}
+            for name, lag, cost in (("the signal close, no costs", 0, 0.0), ("the next close, 0.10% a side", run.LAG, run.COST))}
 
 
 def main(live):
@@ -101,6 +121,7 @@ def main(live):
          "share_of_log_growth": {name: {str(k): share_of_log_growth(d, run.JUDGED, k) for k in (3, 5, 10)}
                                  for name, d in (("aaa", aaa), ("ew", ew))},
          "fall_t": fall_t(*gaps),
+         "gap_without": without_five(aaa, ew), "2015_to_2023": ulrich_years(closes),
          "detectable_gap_month_at_spread_after_2014": bar.detectable_edge(
              judged["sd_month"] / np.sqrt(judged["months"]), TEST_NUMBER),
          "months_holding_two_or_fewer": sum(h <= 2 for h in funds_held),
