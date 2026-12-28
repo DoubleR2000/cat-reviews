@@ -93,7 +93,7 @@ Each script prints its results. Those marked `--live` write their file only when
 6. `python tax.py --live`: US tax on the gains (`tax.json`).
 7. `python proxies.py` and `python reproduce_1995.py --live`: the book's table from 1995 (`reproduce_1995.json`).
 8. `python charts.py --live`: the charts. `python page_figures.py` checks every figure on the page against these files.
-9. From the `cat-reviews` folder, `python tools/trade_report.py I-065 --live` writes the page of trades.
+9. `python trades_page.py --live` writes the page of trades.
 
 For RealTest on our own series, we put each fund's closes with the dividends added back in `data/my_funds/` and ran `rt/your_prices.rts`.
 
