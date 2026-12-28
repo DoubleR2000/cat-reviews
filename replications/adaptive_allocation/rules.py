@@ -136,6 +136,24 @@ def schedule(closes, top_n, mom_days, cov_days, weigher, dates=None, vol_target=
     return out
 
 
+def without_crumbs(targets):
+    """`targets` with every weight under CRUMB set to nothing: what an account would hold."""
+    return {d: {a: (w if w >= CRUMB else 0.0) for a, w in t.items()} for d, t in targets.items()}
+
+
+def trades(closes, targets):
+    """One row per fund and month: bought at the close after a signal, sold at the close after the next one. `ret` is before costs."""
+    days, price = closes["date"].to_list(), {a: closes[a].to_list() for a in assets(closes)}
+    signals = sorted(targets)
+    rows = []
+    for signal, following in zip(signals, signals[1:]):
+        i, j = days.index(signal) + 1, days.index(following) + 1
+        rows += [{"market": a, "signal": signal, "entry": days[i], "exit": days[j], "weight": w, "ret": price[a][j] / price[a][i] - 1,
+                  "signal_close": price[a][i - 1], "entry_close": price[a][i], "exit_close": price[a][j]}
+                 for a, w in targets[signal].items() if w >= CRUMB]
+    return pl.DataFrame(rows)
+
+
 def backtest(closes, targets, cost_side, lag=1, opens=None, worst=None, cash=None):
     """Daily returns of trading to `targets` ({signal date: {asset: weight}}) on the day `lag` days later.
 

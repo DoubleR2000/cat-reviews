@@ -59,6 +59,9 @@ def growth(live):
         p = perf.between(d, run.BOOK[0], run.JUDGED[1])
         ax.plot(p["date"], np.cumprod(1 + p["ret"].to_numpy()), color=colour, lw=lw, label=label)
     ax.set_yscale("log")
+    ax.set_yticks([0.5, 1, 2, 3, 5, 10])
+    ax.yaxis.set_major_formatter(lambda x, _: f"${x:g}")
+    ax.yaxis.set_minor_formatter(lambda x, _: "")
     ax.axvline(BOOK_END, color=INK, ls="--", lw=0.8)
     ax.text(BOOK_END, ax.get_ylim()[1] * 0.92, "  the book's data ends", fontsize=8.5, va="top")
     _style(ax, "Growth of $1, after 0.10% costs a side (log scale)", "$")
@@ -78,7 +81,7 @@ def ladder(n, live):
     ax.invert_yaxis()
     _style(ax, "The book's ladder, one change at a time (after costs)", "")
     ax.set_xlabel("Sharpe ratio")
-    ax.legend(frameon=False, fontsize=8.5, loc="lower right")
+    ax.legend(frameon=False, fontsize=8.5, loc="lower center", bbox_to_anchor=(0.5, -0.27), ncol=2)
     _save(fig, "ladder.png", live)
 
 

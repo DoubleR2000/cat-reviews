@@ -1,0 +1,69 @@
+"""I-065 on a reader's own prices: it runs as shipped, refuses bad files in plain words, and matches RealTest's lists."""
+import hashlib
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+STUDY = ROOT / "replications" / "adaptive_allocation"
+MADE_UP = STUDY / "made_up"
+REALTEST = ROOT / "tests" / "realtest" / "adaptive_allocation"
+SCRIPT_THAT_LISTED_THEM = "5bfa9b0ba192932547a1c0604d1aab92b5a02b0bfb65e0b9282baca60370c0e6"
+
+
+def run(*args):
+    return subprocess.run([sys.executable, "-B", "your_prices.py", *map(str, args)], capture_output=True, text=True,
+                          encoding="utf-8", cwd=STUDY)
+
+
+def copy(folder, funds):
+    for f in sorted(MADE_UP.glob("*.csv"))[:funds]:
+        (folder / f.name).write_bytes(f.read_bytes())
+    return folder
+
+
+def test_the_example_gives_what_the_guide_says():
+    out = run(MADE_UP)
+    assert out.returncode == 0, out.stderr
+    assert "279 finished trades" in out.stdout and "counts 279 finished trades" in (STUDY / "README.md").read_text(encoding="utf-8")
+
+
+def test_the_last_months_weights_add_up_to_one():
+    shown = run(MADE_UP).stdout.split("the last finished month:")[1].split("\nFrom")[0]
+    assert sum(float(w) for w in re.findall(r"([\d.]+)%", shown)) == pytest.approx(100, abs=0.3)
+
+
+@pytest.mark.parametrize("funds, trades, count", [(10, "your_prices_trades.csv", 279), (7, "seven_funds_trades.csv", None)])
+def test_both_engines_agree(tmp_path, funds, trades, count):
+    out = run(copy(tmp_path, funds), "--compare", REALTEST / trades)
+    assert out.returncode == 0 and f"RealTest: AGREE on {count or ''}" in out.stdout, out.stdout[-500:] + out.stderr
+
+
+def test_a_missing_trade_and_a_wrong_weight_are_reported(tmp_path):
+    lines = (REALTEST / "your_prices_trades.csv").read_text().splitlines()
+    (tmp_path / "short.csv").write_text("\n".join(lines[:3] + lines[4:]) + "\n")
+    assert (out := run(MADE_UP, "--compare", tmp_path / "short.csv")).returncode == 1 and "DISAGREE" in out.stdout
+    at, row = lines[0].split(",").index("QtyIn"), lines[3].split(",")
+    row[at] = str(int(int(row[at]) * 1.1) + 5)
+    (tmp_path / "weight.csv").write_text("\n".join(lines[:3] + [",".join(row)] + lines[4:]) + "\n")
+    assert (out := run(MADE_UP, "--compare", tmp_path / "weight.csv")).returncode == 1 and "DISAGREE" in out.stdout
+
+
+def test_files_that_cannot_be_used_are_refused_in_plain_words(tmp_path):
+    copy(tmp_path, 4)
+    assert (out := run(tmp_path)).returncode == 2 and "Traceback" not in out.stderr, out.stderr
+    copy(tmp_path, 10)
+    holed = tmp_path / "MADE_UP_03.csv"
+    lines = holed.read_text().splitlines()
+    holed.write_text("\n".join(lines[:200] + lines[201:]) + "\n")
+    out = run(tmp_path)
+    assert out.returncode == 2 and "MADE_UP_03" in out.stderr and lines[200].split(",")[0] in out.stderr and "Traceback" not in out.stderr, out.stderr
+
+
+def test_the_saved_lists_come_from_this_script():
+    """If this fails, run the changed script in RealTest on both sets of funds (funds: 10 and 7), and save the lists and the fingerprint again."""
+    script = (STUDY / "rt" / "your_prices.rts").read_bytes().replace(b"\r\n", b"\n")
+    assert hashlib.sha256(script).hexdigest() == SCRIPT_THAT_LISTED_THEM

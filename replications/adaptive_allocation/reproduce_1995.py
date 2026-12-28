@@ -87,11 +87,12 @@ def main(live):
     closes = closes_1995()
     print(f"Data {closes['date'][0]} -> {closes['date'][-1]}; RWX from "
           f"{closes.filter(pl.col('RWX').is_not_null())['date'][0]}")
-    out = {"ladder": {}, "readings": {}, "ladder_with_cash": {}}
+    out = {"ladder": {}, "ladder_month_end": {}, "readings": {}, "ladder_with_cash": {}}
     bills = proxies.bill_rate(closes["date"])
     for name, (top_n, w) in run.LADDER.items():
         daily = book_basis(closes, top_n, w)
         out["ladder"][name] = {p: run.stats(daily, per) for p, per in PERIODS.items()}
+        out["ladder_month_end"][name] = {p: run.month_end_stats(daily, per) for p, per in PERIODS.items()}
         paid = book_basis(closes, top_n, w, cash=bills)
         out["ladder_with_cash"][name] = {p: run.stats(paid, per) for p, per in PERIODS.items()}
     print("\nLADDER, book's basis: ours (CAGR / Sharpe / worst fall) beside the book's 1995-2014")
@@ -101,6 +102,10 @@ def main(live):
             ref = BOOK[name] if p == list(PERIODS)[0] else None
             print(f"    {name:30} {s['cagr']:6.1%} {s['sharpe']:5.2f} {s['max_dd']:7.1%}"
                   + (f"   book {ref[0]:.1%} {ref[1]:.2f} {ref[2]:.1%}" if ref else ""))
+    print("\n  the same at month ends, 1995-2014 (growth / growth over swings / worst fall between month ends)")
+    for name in run.LADDER:
+        s, ref = out["ladder_month_end"][name][FULL_NAME], BOOK[name]
+        print(f"    {name:30} {s['cagr']:6.1%} {s['sharpe']:5.2f} {s['max_dd']:7.1%}   book {ref[0]:.1%} {ref[1]:.2f} {ref[2]:.1%}")
     print(f"  primer, 35.7 (1995 to its date): {PRIMER_357[0]:.1%} {PRIMER_357[1]:.2f} {PRIMER_357[2]:.0%}")
     print("\nWITH INTEREST ON CASH (13-week T-bill), 1995-2014, book's basis")
     for name in run.LADDER:

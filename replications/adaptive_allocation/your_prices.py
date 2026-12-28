@@ -12,7 +12,6 @@ import sys
 from datetime import date
 from pathlib import Path
 
-import numpy as np
 import polars as pl
 
 HERE = Path(__file__).resolve().parent
@@ -47,19 +46,6 @@ def one_frame(markets):
 def month_ends(closes):
     """Each month's last day; the last day of the files counts only once a new month has begun."""
     return rules.signal_dates(closes["date"])[:-1]
-
-
-def trades(closes, targets):
-    """One row per fund and month: bought at the close after a month end, sold at the close after the next one."""
-    days, close = closes["date"].to_list(), {f: closes[f].to_list() for f in rules.assets(closes)}
-    signals = sorted(targets)
-    out = []
-    for signal, following in zip(signals, signals[1:]):
-        i, j = days.index(signal) + 1, days.index(following) + 1
-        out += [{"market": f, "signal": signal, "entry": days[i], "exit": days[j], "weight": w,
-                 "ret": close[f][j] / close[f][i] - 1, "signal_close": close[f][i - 1]}
-                for f, w in targets[signal].items() if w > 0]
-    return pl.DataFrame(out)
 
 
 def compare(ours, path, last_exit):
@@ -107,11 +93,10 @@ def compare(ours, path, last_exit):
 def body(a, markets):
     closes = one_frame(markets)
     signals = month_ends(closes)
-    targets = rules.schedule(closes, PICKS, MOMENTUM, COVARIANCE, "min_variance", dates=signals)
-    targets = {d: {f: (w if w >= rules.CRUMB else 0.0) for f, w in t.items()} for d, t in targets.items()}
+    targets = rules.without_crumbs(rules.schedule(closes, PICKS, MOMENTUM, COVARIANCE, "min_variance", dates=signals))
     if len(targets) < 2:
         raise reader.BadPrices(f"Too few days: the rule needs {MOMENTUM} days of history and then two month ends")
-    ours = trades(closes, targets)
+    ours = rules.trades(closes, targets)
     latest = max(targets)
     print(f"{len(markets)} funds, {closes['date'][0]} to {closes['date'][-1]}. {ours.height} finished trades.\n\nWeights set at the close of {latest}, the last finished month:")
     for f, w in sorted(targets[latest].items(), key=lambda x: -x[1]):

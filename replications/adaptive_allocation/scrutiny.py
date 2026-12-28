@@ -38,6 +38,16 @@ def sharpe_over_bills(daily, bills, period):
     return float(sharpe(run.month_returns(daily, period) - run.month_returns(bills, period)))
 
 
+def regression(aaa, ew, bills, period):
+    """The portfolio's monthly return over bills against equal weight's: the slope, and the gap a year it leaves with its t."""
+    y, x = (run.month_returns(d, period) - run.month_returns(bills, period) for d in (aaa, ew))
+    design = np.column_stack([np.ones(len(x)), x])
+    (gap, slope), *_ = np.linalg.lstsq(design, y, rcond=None)
+    left = y - design @ np.array([gap, slope])
+    se = np.sqrt(left @ left / (len(y) - 2) * np.linalg.inv(design.T @ design)[0, 0])
+    return {"slope": float(slope), "gap_year": float(gap * 12), "t": float(gap / se)}
+
+
 def share_of_log_growth(daily, period, best):
     """The share of the period's log growth made in its `best` best months."""
     logs = np.sort(np.log1p(run.month_returns(daily, period)))[::-1]
@@ -82,6 +92,12 @@ def main(live):
          "scale": scale_checks(aaa, ew, bills),
          "sharpe_over_bills": {"aaa": sharpe_over_bills(aaa, bills, run.JUDGED),
                                "ew": sharpe_over_bills(ew, bills, run.JUDGED)},
+         "regression": regression(aaa, ew, bills, run.JUDGED),
+         "sharpe_over_bills_by_step": {name: float(sharpe(m - run.month_returns(bills, run.JUDGED))) for name, m in months.items()}
+         | {"US stocks (VTI)": sharpe_over_bills(run.equal_weight(closes, names=["VTI"]), bills, run.JUDGED),
+            "60% VTI / 40% IEF, monthly": sharpe_over_bills(run.equal_weight(closes, names=["VTI", "IEF"], weights={"VTI": 0.6, "IEF": 0.4}),
+                                                           bills, run.JUDGED)},
+         "bills_compound_a_year": run.month_end_stats(bills, run.JUDGED)["cagr"],
          "share_of_log_growth": {name: {str(k): share_of_log_growth(d, run.JUDGED, k) for k in (3, 5, 10)}
                                  for name, d in (("aaa", aaa), ("ew", ew))},
          "fall_t": fall_t(*gaps),
