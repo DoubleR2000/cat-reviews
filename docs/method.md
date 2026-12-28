@@ -31,11 +31,20 @@ How an idea travels to other markets is a separate test, for later.
 A trade has to beat an ordinary day, month or window of the same market, not zero. Costs are stated on each page.
 The statistic is the edge (idea minus baseline) and its Welch t.
 
-## 5. Two engines must agree
+## 5. Two engines, compared trade by trade { #5-two-engines-must-agree }
 
-Every idea runs in a small Python backtester and in [RealTest](https://mhptrading.com/). The two must list the
-same trades with the same returns. When they don't, one of them is wrong, and finding out which has so far always
-turned up a trap worth writing down.
+We write the rule twice, in a small Python backtester and in [RealTest](https://mhptrading.com/), and compare the two
+lists of trades one by one. Every review so far has done this, and each says how closely the two matched.
+
+When the lists differ, we look for the reason. Sometimes it is a mistake: our first script for
+[I-037](reviews/I-037.md#engines) held a 1968 trade into 1969. Sometimes both are right and follow different conventions: in
+[I-041](reviews/I-041.md#engines) six trades end a day apart because of rounding in the third decimal.
+
+Not everything is run twice. The ordinary day, the edge and its t are worked out in Python, and so are some extra
+lines: in [I-063](reviews/I-063.md#engines), the futures and the STOXX sectors.
+
+When the two agree, the rule was coded the same way twice. That says nothing about the prices, which both share, or
+about whether you would have got the fill.
 
 ## 6. The verdicts
 
