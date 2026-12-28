@@ -104,6 +104,12 @@ def orders_a_year(targets, period):
     return n / ((period[1] - period[0]).days / 365.25)
 
 
+def weights_held(targets, period):
+    """The weights held in each month of `period`: a month's weights are set at the last close of the month before."""
+    after = lambda d: date(d.year + d.month // 12, d.month % 12 + 1, 1)
+    return [w for d, w in sorted(targets.items()) if period[0] <= after(d) < period[1]]
+
+
 def turnover_a_year(daily, period):
     p = perf.between(daily, *period)
     return float(p["turnover"].sum() / ((period[1] - period[0]).days / 365.25))
@@ -137,12 +143,12 @@ def main(live):
           f"t {at_realised['t']:.2f}; the edge is zero at a ratio of {a_m.mean() / e_m.mean():.3f}")
 
     # How many funds it really holds, and how much of the judged edge rests on its best months (standard 17)
-    held = [sum(w > 0.02 for w in t.values()) for d, t in targets.items() if JUDGED[0] <= d < JUDGED[1]]
+    held = [sum(w > 0.02 for w in t.values()) for t in weights_held(targets, JUDGED)]
     a_m, e_m = (monthly(perf.between(x, *JUDGED))["r"].to_numpy() for x in (aaa, ew))
     d_m = np.sort(a_m - RATIO * e_m)
     n["holdings"] = {"mean_funds_over_2pct": float(np.mean(held)),
                      "share_months_3_or_fewer": float(np.mean(np.array(held) <= 3))}
-    largest = np.array([max(t.values()) for d, t in targets.items() if JUDGED[0] <= d < JUDGED[1]])
+    largest = np.array([max(t.values()) for t in weights_held(targets, JUDGED)])
     n["holdings"] |= {"months_one_fund_70pct_or_more": int((largest >= 0.70).sum()), "median_largest": float(np.median(largest)),
                       "largest_ever": {"signal": str(max(targets, key=lambda d: max(targets[d].values()))),
                                        "weight": float(max(max(t.values()) for t in targets.values()))}}
@@ -192,19 +198,24 @@ def main(live):
                                          "cagr": stats(strategy(closes, cost=c)[0], JUDGED)["cagr"]}
     e0, e1 = n["costs"]["by_cost"]["0.0"]["edge_year"], n["costs"]["by_cost"]["0.001"]["edge_year"]
     n["costs"]["break_even_cost_side"] = 0.001 * e0 / (e0 - e1) if e0 > e1 else float("inf")
-    same_close = edge(strategy(closes, lag=0)[0], equal_weight(closes, lag=0), JUDGED)
-    n["costs"]["signal_close_fill"] = same_close
+    for name, lag in (("signal_close_fill", 0), ("two_closes_later", 2), ("three_closes_later", 3)):
+        moved = strategy(closes, lag=lag)[0]
+        n["costs"][name] = {**edge(moved, equal_weight(closes, lag=lag), JUDGED), "cagr": stats(moved, JUDGED)["cagr"]}
     print(f"\nCOSTS: {n['costs']['orders_a_year']:.0f} orders a year, turnover {n['costs']['turnover_a_year']:.0%} "
           f"a year; break-even {n['costs']['break_even_cost_side']:.2%} a side")
     for c, v in n["costs"]["by_cost"].items():
         print(f"  {float(c):.2%} a side: CAGR {v['cagr']:.1%}, edge {v['edge_year']:+.2%} (t {v['t']:.2f})")
-    print(f"  traded at the signal close instead: edge {same_close['edge_year']:+.2%} (t {same_close['t']:.2f})")
+    for name in ("signal_close_fill", "two_closes_later", "three_closes_later"):
+        e = n["costs"][name]
+        print(f"  {name.replace('_', ' ')}: CAGR {e['cagr']:.1%}, edge {e['edge_year']:+.2%} (t {e['t']:.2f})")
     # Fills (standard 6): the next open instead of the next close, and the worst fills (every buy at the day's
     # high, every sale at its low), each applied to the portfolio and to equal weight alike
     ohlc = {f: wide(markets, field=f) for f in ("open", "high", "low")}
     assert all(f["date"].equals(closes["date"]) for f in ohlc.values())
     ew_targets = {d: {a: 1 / len(rules.assets(closes)) for a in rules.assets(closes)} for d in month_ends(closes)}
-    for name, kw in (("next_open_fill", {"opens": ohlc["open"]}), ("worst_fill", {"worst": (ohlc["high"], ohlc["low"])})):
+    for name, kw in (("next_open_fill", {"opens": ohlc["open"]}), ("worst_fill", {"worst": (ohlc["high"], ohlc["low"])}),
+                     ("half_way_to_worst_fill", {"worst": [f.with_columns((f[a] + closes[a]) / 2 for a in rules.assets(closes))
+                                                           for f in (ohlc["high"], ohlc["low"])]})):
         a = rules.backtest(closes, targets, COST, LAG, **kw)
         n["costs"][name] = {**edge(a, rules.backtest(closes, ew_targets, COST, LAG, **kw), JUDGED),
                             "cagr": stats(a, JUDGED)["cagr"], "sharpe": stats(a, JUDGED)["sharpe"]}

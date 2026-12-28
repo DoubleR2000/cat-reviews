@@ -111,7 +111,19 @@
   }
  },
  "detectable_gap_month_at_spread_after_2014": 0.005456637808347661,
- "months_holding_two_or_fewer": 34,
+ "fall_2021_22_by_fund": {
+  "VTI": -0.02746410910964577,
+  "VGK": -0.03533909164420211,
+  "EWJ": -4.006126637226727e-06,
+  "EEM": -0.0006148607750576242,
+  "IEF": -0.12530283527758823,
+  "TLT": -0.0027368854047033426,
+  "ICF": -0.008330464244031102,
+  "RWX": -0.0712916983359929,
+  "DBC": 0.004232695094825255,
+  "GLD": 0.0012276538277989403
+ },
+ "months_holding_two_or_fewer": 35,
  "steps": {
   "top five equal against all ten equal": {
    "gap": 0.13463829682034467,
@@ -132,6 +144,44 @@
   "top five minimum variance against top five equal": {
    "gap": -0.12936125348146743,
    "se": 0.14294622609945828
+  },
+  "top five risk-sized against all ten risk-sized": {
+   "gap": 0.16717544143399765,
+   "se": 0.1575721108027081
+  },
+  "top five minimum variance against all ten minimum variance": {
+   "gap": 0.34697304671287105,
+   "se": 0.20058164638728632
+  }
+ },
+ "steps_over_bills": {
+  "top five equal against all ten equal": {
+   "gap": 0.14324776459906302,
+   "se": 0.12815106353131578
+  },
+  "all ten risk-sized against all ten equal": {
+   "gap": -0.1257067348822154,
+   "se": 0.06648035370262664
+  },
+  "all ten minimum variance against all ten equal": {
+   "gap": -0.5154512569470909,
+   "se": 0.18714420601387619
+  },
+  "top five risk-sized against top five equal": {
+   "gap": -0.07264353139851826,
+   "se": 0.06823040350336221
+  },
+  "top five minimum variance against top five equal": {
+   "gap": -0.1549060713077332,
+   "se": 0.14234037183050058
+  },
+  "top five risk-sized against all ten risk-sized": {
+   "gap": 0.19631096808276016,
+   "se": 0.15175483373204787
+  },
+  "top five minimum variance against all ten minimum variance": {
+   "gap": 0.5037929502384207,
+   "se": 0.20002688985912753
   }
  }
 }

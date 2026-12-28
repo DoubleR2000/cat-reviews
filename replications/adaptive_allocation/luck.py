@@ -6,6 +6,7 @@
 Each month, instead of the top five by six-month return, pick five of the ten at random and weight them exactly as
 the book does (long-only minimum variance, 60-day covariance). 1,000 such runs, seeded. All at the judged terms:
 next close, 0.10% a side. If momentum ranking adds something, the book's portfolio should beat most random runs.
+Random picks change more funds each month, so they pay more: the same runs are also made without costs.
 Measured on Sharpe and on the judged gap over equal weight, 2007-06 -> 2014 and 2015 -> 2026-11.
 """
 import json
@@ -53,13 +54,17 @@ def _init(closes):
 
 def one_draw(i):
     rng = np.random.default_rng([SEED, i])
-    return scores(rules.backtest(_closes, random_targets(_closes, rng), run.COST, run.LAG), _ew)
+    targets = random_targets(_closes, rng)
+    daily = rules.backtest(_closes, targets, run.COST, run.LAG)
+    return {**scores(daily, _ew), "turnover_after": run.turnover_a_year(daily, run.JUDGED),
+            "no_costs": {p: s["sharpe"] for p, s in scores(rules.backtest(_closes, targets, 0.0, run.LAG), _ew).items()}}
 
 
 def main(live):
     closes = wide(pl.read_csv(HERE / "markets.csv"))
     _init(closes)
     book = scores(run.strategy(closes)[0], _ew)
+    free = {p: s["sharpe"] for p, s in scores(run.strategy(closes, cost=0.0)[0], _ew).items()}
     with ProcessPoolExecutor(max_workers=6, initializer=_init, initargs=(closes,)) as pool:
         draws = list(pool.map(one_draw, range(DRAWS), chunksize=10))
     out = {"draws": DRAWS, "seed": SEED, "book": book, "counts": {}, "percentiles": {}}
@@ -70,6 +75,10 @@ def main(live):
             out["percentiles"][f"{p}_{m}"] = [float(np.percentile(vals, q)) for q in (5, 50, 95)]
             print(f"{p:5} {m:6}: the book's {book[p][m]:+.3f} beats {out['counts'][f'{p}_{m}_book_beats']} of "
                   f"{DRAWS} random picks (5/50/95%: {', '.join(f'{v:+.3f}' for v in out['percentiles'][f'{p}_{m}'])})")
+    out["turnover_after_middle_draw"] = float(np.median([d["turnover_after"] for d in draws]))
+    out["no_costs"] = {p: {"book": free[p], "middle_draw": float(np.median([d["no_costs"][p] for d in draws])),
+                           "book_beats": sum(d["no_costs"][p] < free[p] for d in draws)} for p in PERIODS}
+    print(f"without costs: {out['no_costs']}; the middle draw turns over {out['turnover_after_middle_draw']:.1f} times a year after 2014")
     if live:
         out["each"] = draws
         (HERE / "luck.json").write_text(json.dumps(out, indent=1), encoding="utf-8")

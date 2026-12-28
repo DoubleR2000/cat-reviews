@@ -9,7 +9,7 @@ The month's last day is the last one your files hold before a new month begins. 
 
 ## Your prices
 
-[INSTALL.md](../../INSTALL.md) sets up Python and RealTest. The RealTest script needs version 2.0.32.8 or later (it uses `#repeat`), and it reads your CSV files only: it has
+[INSTALL.md](../../INSTALL.md) sets up Python and RealTest. The RealTest script needs version 2.0.32.8 or later (it uses `#repeat`); we ran it on 2.0.33. It reads your CSV files only: it has
 no switch for Yahoo's prices. Either engine works alone, and neither needs our data. This study reads its own
 folder, `data/my_funds/`: make it inside `cat-reviews` and put one CSV per fund there. Until you do, Python reads the made-up prices in
 `made_up/`, which only check your install. What this study needs beyond the guide:
@@ -47,7 +47,7 @@ rt/your_prices.rts
 Or run this in PowerShell from the `cat-reviews` folder (INSTALL.md, section 3, explains it):
 `& "$env:SystemDrive\RealTest\RealTest.exe" -import -test "$PWD\replications\adaptive_allocation\rt\your_prices.rts" | Out-Null`
 
-If it says `CSV DataPath does not exist`, the folder `data/my_funds/` isn't there yet. On the made-up prices it lists the same 279 trades and 2 more that were still open and are closed on the last day, marked "end of test". It saves them in `your_prices_trades.csv` beside it.
+If it says `CSV DataPath does not exist`, the folder `data/my_funds/` isn't there yet. If it says `No files with .csv extension were found`, that folder is empty: put your ten files in it (INSTALL.md names another folder for this message; here it is this one). On the made-up prices it lists the same 279 trades and 2 more that were still open and are closed on the last day, marked "end of test". It saves them in `your_prices_trades.csv` beside it.
 
 The list has no costs. The script sells every fund and buys it again each month so that each takes its new weight, and a commission would be charged on all of it. In a
 real account only the change trades. We did the costs, and the comparison with holding everything, in Python.

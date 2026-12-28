@@ -123,7 +123,9 @@ def main(live):
                       "each": [{"funds": names_, **r} for names_, r in uni],
                       "counts": {"aaa_beats_own_ew": {p: int(sum(gap(r, p) > 0 for _, r in uni)) for p in ("book", "after")},
                                  "book_universe_beats": {p: int(sum(r["aaa"][p] < mine["aaa"][p] for _, r in uni))
-                                                         for p in ("book", "after")}}}
+                                                         for p in ("book", "after")},
+                                 "book_list_held_equally_beats": {p: int(sum(r["ew"][p] < mine["ew"][p] for _, r in uni))
+                                                                  for p in ("book", "after")}}}
     u = n["universes"]
     print(f"\nRANDOM UNIVERSES: {DRAWS} draws of 10 from {len(names)} funds")
     print(f"  the rule beats its own equal weight (Sharpe) in {u['aaa_beats_own_ew']['book']:.0%} of draws in the "

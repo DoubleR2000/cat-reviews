@@ -25995,6 +25995,10 @@
    "book_universe_beats": {
     "book": 968,
     "after": 894
+   },
+   "book_list_held_equally_beats": {
+    "book": 483,
+    "after": 387
    }
   }
  }

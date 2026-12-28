@@ -41,7 +41,7 @@ def study():
                  "gives some of the top five nothing.",
                  net, closes, every,
                  (date(2007, 7, 1), date(2014, 12, 31)), split_total=True,
-                 baseline_is="any of the ten funds over any of these months, at no cost")
+                 baseline_is=f"any of the ten funds over any of these months, at no cost; in 2024–2026 alone it was {recent:+.2%}")
 
 
 if __name__ == "__main__":

@@ -45,7 +45,7 @@ def pieces(n, r, bills):
     m = n["month_end"]
     out += [f"the portfolio grew\n**{pct(per[AFTER]['aaa']['cagr'])} a year**. The ten funds held equally grew **{pct(per[AFTER]['ew']['cagr'])}**",
             f"returned {pct(-j['not_scaled']['edge_year'], 2)} a year less than equal weight (t {num(j['not_scaled']['t'])})",
-            f"ours after 2014 on that measure is {pct(m[AFTER]['aaa']['max_dd'])}",
+            f"is {pct(m[AFTER]['aaa']['max_dd'])} on that measure",
             f"In {n['holdings']['months_one_fund_70pct_or_more']} of the {j['months']} months one fund was 70% or more of the portfolio, and the typical largest holding was "
             f"{pct(n['holdings']['median_largest'], 0)}"]
     if n["holdings"]["largest_ever"] != {"signal": "2009-12-31", "weight": 1.0}:
@@ -62,11 +62,14 @@ def pieces(n, r, bills):
         f"about **{costs['orders_a_year']:.0f} orders a year**", f"about **{costs['turnover_a_year']:.0f} times the portfolio a year**",
         f"turns over {simple['equal weight, every 1 month']['turnover_a_year']:.1f} times",
         f"At about {pct(costs['break_even_cost_side'], 2)} a side the gap is gone",
-        f"each of {costs['orders_a_year']:.0f} orders a year",
-        f"(as the book trades, but with our costs) | — | {pct(costs['signal_close_fill']['edge_year'], 2, True)} | {num(costs['signal_close_fill']['t'])} |",
+        f"(as the book trades, but with our costs) | {pct(costs['signal_close_fill']['cagr'])} | {pct(costs['signal_close_fill']['edge_year'], 2, True)} | {num(costs['signal_close_fill']['t'])} |",
+        *[f"| {label} after the signal | {pct(costs[k]['cagr'])} | {pct(costs[k]['edge_year'], 2, True)} | {num(costs[k]['t'])} |"
+          for k, label in (("two_closes_later", "Two closes"), ("three_closes_later", "Three closes"))],
+        f"moves the gap by up to {pct(costs['signal_close_fill']['edge_year'] - costs['by_cost']['0.001']['edge_year'], 2)} a year",
         f"| Next open | {pct(costs['next_open_fill']['cagr'])} | {pct(costs['next_open_fill']['edge_year'], 2, True)} | {num(costs['next_open_fill']['t'])} |",
         f"| Next close (judged) | {pct(aaa['cagr'])} | {pct(j['edge_year'], 2, True)} | {num(j['t'])} |",
         f"low | {pct(costs['worst_fill']['cagr'])} | {pct(costs['worst_fill']['edge_year'], 2)} | {num(costs['worst_fill']['t'])} |",
+        f"the gap would be {pct(costs['half_way_to_worst_fill']['edge_year'], 2, True)} a year",
         f"At worst fills the after-2014 gap is {pct(costs['worst_fill']['edge_year'], 2)} a year",
     ]
     for c, label in (("0.0", "None"), ("0.0005", "0.05%"), ("0.001", "0.10% (judged)"), ("0.0025", "0.25%")):
@@ -106,10 +109,12 @@ def pieces(n, r, bills):
         f"We drew {u['draws']:,} random lists of ten from {len(u['pool'])} US-listed funds",
         f"of the same ten in {u['counts']['aaa_beats_own_ew']['book']} of the {u['draws']:,} lists",
         f"did so in {u['counts']['aaa_beats_own_ew']['after']} of {u['draws']:,}",
-        f"beat **{u['counts']['book_universe_beats']['book']}** of the random lists in the book's years and\n  "
+        f"on **{u['counts']['book_universe_beats']['book']}** of the random lists in the book's years and on\n  "
         f"**{u['counts']['book_universe_beats']['after']}** after",
-        f"Sharpe after 2014 ({num(u['book_universe']['aaa']['after'])}) was close to holding the same ten\n  equally "
+        f"After 2014 the rule's Sharpe on them ({num(u['book_universe']['aaa']['after'])}) was close to holding the same ten\n  equally "
         f"({num(u['book_universe']['ew']['after'])})",
+        f"they beat **{u['counts']['book_list_held_equally_beats']['book']}** of the {u['draws']:,} lists held equally in the book's years, and "
+        f"**{u['counts']['book_list_held_equally_beats']['after']}** after",
         f"takes the seed ({r['universes']['seed']})",
         f"hold **{pct(n['best_months']['share_of_log_growth']['3'], 0)}**",
         f"best 5 hold **{pct(n['best_months']['share_of_log_growth']['5'], 0)}**",
@@ -193,7 +198,7 @@ def pieces_1995(rp, px):
 
 def pieces_added(luck, tax):
     """Ranking against luck and taxes, from luck.json and tax.json."""
-    c, q = luck["counts"], luck["percentiles"]
+    c, q, free = luck["counts"], luck["percentiles"], luck["no_costs"]
     book, ew_m, ew_y = (tax[k] for k in ("the book's portfolio (35.7)", "ten funds equally, monthly",
                                           "ten funds equally, yearly"))
     share = lambda t: sorted(round(t[p]["short_term_share"] * 100) for p in ("book", "after"))  # noqa: E731
@@ -201,6 +206,9 @@ def pieces_added(luck, tax):
     return [
         f"| Top five by momentum | {num(luck['book']['book']['sharpe'])} | {c['book_sharpe_book_beats']:,} of 1,000 | "
         f"{num(luck['book']['after']['sharpe'])} | {c['after_sharpe_book_beats']:,} of 1,000 |",
+        f"({num(luck['turnover_after_middle_draw'], 1)} times a year after 2014",
+        f"beat {free['book']['book_beats']} of the 1,000 before 2015 and {free['after']['book_beats']} after, and after 2014 its Sharpe was "
+        f"{num(free['after']['book'])} against {num(free['after']['middle_draw'])} for the middle draw",
         f"| The middle random draw | {num(q['book_sharpe'][1])} | | {num(q['after_sharpe'][1])} | |",
         f"| The book's portfolio | {span(book)} | {pct(book['book']['drag_a_year'])} | "
         f"{pct(book['after']['drag_a_year'])} |",
@@ -219,20 +227,26 @@ STEP_LABELS = {"top five equal against all ten equal": "Top five equal, against 
                "all ten risk-sized against all ten equal": "All ten sized by risk, against all ten equal",
                "all ten minimum variance against all ten equal": "All ten minimum variance, against all ten equal",
                "top five risk-sized against top five equal": "Top five sized by risk, against top five equal",
-               "top five minimum variance against top five equal": "Top five minimum variance, against top five equal"}
+               "top five minimum variance against top five equal": "Top five minimum variance, against top five equal",
+               "top five risk-sized against all ten risk-sized": "Top five sized by risk, against all ten sized by risk",
+               "top five minimum variance against all ten minimum variance": "Top five minimum variance, against all ten minimum variance"}
 
 
 def pieces_scrutiny(s):
     """How far the gap can be trusted, from scrutiny.json."""
     after, both = s["scale"]["monthly swings, after 2014"], s["scale"]["daily swings, after 2014"]["idle earns bills"]
     free, paid_for = s["2015_to_2023"].values()
-    judged, by_month =  s["scale"]["judged (daily swings, 2007-14)"], s["scale"]["monthly swings, 2007-14"]
+    judged, by_month = s["scale"]["judged (daily swings, 2007-14)"], s["scale"]["monthly swings, 2007-14"]
     paid, flat = judged["idle earns bills"], by_month["idle earns nothing"]
     can_detect = s["detectable_gap_month_at_spread_after_2014"]
     best = [pct(v, 0) for v in s["share_of_log_growth"]["ew"].values()]
     if any(abs(v["gap"]) >= 2 * v["se"] for v in s["steps"].values()):
         return ["A LADDER STEP REACHES TWO STANDARD ERRORS: the page says none does"]
+    fell = s["fall_2021_22_by_fund"]
+    closest, on_bills = (s[k]["top five minimum variance against all ten minimum variance"] for k in ("steps", "steps_over_bills"))
     return [
+        f"ranking first added {num(closest['gap'])}, or {num(closest['gap'] / closest['se'], 1)} standard errors",
+        f"that gap is {num(on_bills['gap'])}, or {num(on_bills['gap'] / on_bills['se'], 1)}.",
         f"it is {num(by_month['ratio'], 3)}, and the gap is {pct(flat['edge_year'], 2, True)} a year, t {num(flat['t'])}",
         f"leaves {pct(1 - judged['ratio'], 0)} of it in cash", f"bill rate ({pct(s['bills_a_year'])} a year on average)",
         f"gap is **{pct(paid['edge_year'], 2, True)} a year, t {num(paid['t'])}**",
@@ -247,6 +261,7 @@ def pieces_scrutiny(s):
         f"({pct(1 - s['scale']['daily swings, after 2014']['ratio'], 0)} smaller day to day, {pct(1 - after['ratio'], 0)} month to month)",
         f"ours made {pct(free['aaa'])} against {pct(free['ew'])} when it trades at the signal close without costs, and {pct(paid_for['aaa'])} against {pct(paid_for['ew'])} with our",
         f"gives t {num(s['fall_t'])}, short of the 2", f"shares are {best[0]}, {best[1]} and {best[2]}",
+        f"they lost {pct(-fell['IEF'] - fell['TLT'])} and {pct(-fell['RWX'])} of a total of {pct(-sum(fell.values()))}",
         f"two funds or fewer in {s['months_holding_two_or_fewer']} of",
     ] + [f"| {label} | {'+' if s['steps'][k]['gap'] > 0 else ''}{num(s['steps'][k]['gap'])} | "
          f"{num(s['steps'][k]['se'])} |" for k, label in STEP_LABELS.items()]
