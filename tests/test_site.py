@@ -270,10 +270,38 @@ def test_every_chart_line_runs_from_its_own_name_to_its_own_name():
         assert (ends[1] > ends[0]) == (m["after"] < m["in_book"]), f"{m['id']}: the line falls when the result fell"
 
 
-def test_crowded_labels_stay_centred_on_their_points():
-    assert build_index._spread([100, 100, 100]) == [81, 100, 119]
-    assert build_index._spread([150, 50, 151]) == [141, 50, 160]  # far apart: untouched; the pair shares the shift
-    assert build_index._spread([30, 30]) == [30, 49]  # never above the chart's top
+@pytest.mark.parametrize("reviews", [2, 8, 12, 40])
+def test_the_chart_stays_right_whatever_the_next_reviews_bring(reviews):
+    """Random results, many of them close: every line slopes the way its result went, no two names touch, the higher
+    result is always the higher name, and nothing leaves the chart. The first spacing rule failed 1 chart in 3 at 8
+    reviews and every one at 20."""
+    import random
+    import re
+    rng = random.Random(1)
+    for _ in range(200):
+        metas = [_m(f"I-{i}", reviewed=f"2026-{1 + i // 28:02}-{1 + i % 28:02}") | {
+            "in_book": rng.gauss(0.011, 0.008), "after": rng.gauss(0.003, 0.008)} for i in range(reviews)]
+        chart = build_index.slope(metas)
+        shown = metas[-build_index.MOST_ON_CHART:]  # the newest
+        ends = {m["id"]: [int(re.search(rf'<text x="{x}" y="(\d+)" class="name"[^>]*>T{m["id"]}<', chart).group(1))
+                          for x in ("150", "280")] for m in shown}
+        assert chart.count('class="name"') == 2 * len(shown)
+        for m in shown:
+            left, right = ends[m["id"]]
+            assert (right > left) == (m["after"] < m["in_book"]), m
+        for side, key in enumerate(("in_book", "after")):
+            down = [ends[m["id"]][side] for m in sorted(shown, key=lambda m: -m[key])]
+            assert all(b - a >= 28 for a, b in zip(down, down[1:])) and down[0] >= 43, down
+            assert down[-1] + 15 < int(re.search(r'viewBox="0 0 430 (\d+)"', chart).group(1))
+
+
+def test_a_long_name_is_cut_at_a_word_and_a_crowded_chart_says_what_it_leaves_out():
+    figures = {"in_book": 0.01, "after": 0.02}
+    chart = build_index.slope([_m("I-1") | figures | {"title": "A very long name for a trading idea nobody can fit"}])
+    assert chart.count(">A very long name for a…<") == 2
+    many = [_m(f"I-{i}") | figures for i in range(build_index.MOST_ON_CHART + 1)]
+    note = f"The chart shows the {build_index.MOST_ON_CHART} newest; the table below has them all."
+    assert note in build_index.dashboard(many, {}) and note not in build_index.dashboard(many[1:], {})
 
 
 def test_santas_judged_average_is_the_published_trades_own():
