@@ -182,14 +182,15 @@ def tests_run(metas, root: Path = ROOT) -> int:
 
 def slope(metas) -> str:
     """The average trade on the author's data against the data each review was judged on, one line a review; two
-    dots and no line where the two are different markets."""
+    rings and no line where the two are different markets. A thin line leads from each label to its own point."""
     shown = _with_figures(metas)
     if not shown:
         return ""
     vals = [v for m in shown for v in (m["in_book"], m["after"])] + [0.0]
     lo, hi = min(vals), max(vals)
     y = lambda v: 30 + (hi - v) / ((hi - lo) or 1) * 180
-    left, right = 125, 300
+    left, right = 145, 280
+    rings = []                                          # drawn last, on top of the lines
     la, lb = _spread([y(m["in_book"]) for m in shown]), _spread([y(m["after"]) for m in shown])
     caption = max(252, max(la + lb) + 28)               # below the lowest label, however many reviews there are
     out = [f'<svg class="slope" viewBox="0 0 430 {caption + 8:.0f}" role="img" aria-label="Average trade on the '
@@ -197,17 +198,22 @@ def slope(metas) -> str:
            f'<line x1="{left}" y1="20" x2="{left}" y2="220" class="axis"/>',
            f'<line x1="{right}" y1="20" x2="{right}" y2="220" class="axis"/>',
            f'<line x1="{left}" y1="{y(0):.0f}" x2="{right}" y2="{y(0):.0f}" class="zero"/>',
-           f'<text x="{left}" y="{caption:.0f}" class="dim" text-anchor="middle">on the author\'s data</text>',
-           f'<text x="{right}" y="{caption:.0f}" class="dim" text-anchor="middle">on data it was judged on</text>']
+           f'<text x="105" y="{caption:.0f}" class="dim" text-anchor="middle">on the author\'s data</text>',
+           f'<text x="320" y="{caption:.0f}" class="dim" text-anchor="middle">on data it was judged on</text>']
     for m, ta, tb in zip(shown, la, lb):
         c, a, b = COLOUR[m["verdict"]], y(m["in_book"]), y(m["after"])
-        mark = (f'<circle cx="{left}" cy="{a:.0f}" r="4" fill="{c}"/><circle cx="{right}" cy="{b:.0f}" r="4" fill="{c}"/>'
-                if m["id"] in OTHER_MARKETS else
-                f'<line x1="{left}" y1="{a:.0f}" x2="{right}" y2="{b:.0f}" stroke="{c}" stroke-width="2.2"/>')
-        out += [mark,
-                f'<text x="{left - 10}" y="{ta + 4:.0f}" text-anchor="end">{m["id"]} {pct(m["in_book"])}</text>',
-                f'<text x="{right + 10}" y="{tb + 4:.0f}" fill="{c}">{m["id"]} {pct(m["after"])}</text>']
-    return "\n".join(out + ["</svg>"])
+        ring = lambda x, v: (f'<circle cx="{x}" cy="{v:.0f}" r="4" stroke="{c}" stroke-width="2" '
+                             f'style="fill:var(--cat-panel)"/>')
+        lead = lambda x1, y1, x2, y2: (f'<line class="lead" x1="{x1}" y1="{y1:.0f}" x2="{x2}" y2="{y2:.0f}" '
+                                       f'stroke="{c}" stroke-width="1"/>')
+        if m["id"] in OTHER_MARKETS:
+            rings += [ring(left, a), ring(right, b)]
+        else:
+            out.append(f'<line x1="{left}" y1="{a:.0f}" x2="{right}" y2="{b:.0f}" stroke="{c}" stroke-width="2.2"/>')
+        out += [lead(118, ta, left, a), lead(307, tb, right, b),  # a style: the stylesheet overrides `fill=` on text
+                f'<text x="115" y="{ta + 4:.0f}" text-anchor="end" style="fill:{c}">{m["id"]} {pct(m["in_book"])}</text>',
+                f'<text x="310" y="{tb + 4:.0f}" style="fill:{c}">{m["id"]} {pct(m["after"])}</text>']
+    return "\n".join(out + rings + ["</svg>"])
 
 
 def dashboard(metas, trades: dict, teaser: str = "", tests: int | None = None) -> str:

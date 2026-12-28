@@ -248,10 +248,33 @@ def test_chart_labels_never_touch_each_other_or_the_captions(reviews):
     height = int(re.search(r'viewBox="0 0 430 (\d+)"', chart).group(1))
     captions = {int(y) for y in re.findall(r'y="(\d+)" class="dim"', chart)}
     assert len(captions) == 1 and max(captions) < height
+    (x1, first), (x2, second) = re.findall(r'<text x="(\d+)" y="\d+" class="dim"[^>]*>([^<]*)<', chart)
+    half = lambda words: len(words) * 7.2 / 2  # 12px monospace: 7.2 wide a letter
+    assert int(x1) - half(first) >= 0 and int(x2) + half(second) <= 430
+    assert int(x1) + half(first) + 10 <= int(x2) - half(second)
     for side in ("115", "310"):
         labels = sorted(int(y) for y in re.findall(rf'<text x="{side}" y="(\d+)"', chart))
         assert len(labels) == reviews
         assert all(b - a >= 18 for a, b in zip(labels, labels[1:] + sorted(captions))), (labels, captions)
+
+
+def test_every_chart_label_leads_to_its_own_point_in_its_own_colour():
+    """I-041 and I-063 start 0.03% apart and their labels are pushed away from their points: without a line from
+    label to point, I-041's line read as I-063's. The colour is a style because the stylesheet overrides `fill=`."""
+    import re
+    figures = {"I-037": (0.015647, -0.006184, "Avoid"), "I-041": (0.011369, 0.008681, "Tradeable"),
+               "I-063": (0.011087, 0.018377, "Tradeable"), "I-065": (0.008970, 0.005084, "Marginal")}
+    chart = build_index.slope([_m(i) | {"in_book": a, "after": b, "verdict": v} for i, (a, b, v) in figures.items()])
+    height = lambda v: round(30 + (0.018377 - v) / (0.018377 + 0.006184) * 180)
+    leads = re.findall(r'<line class="lead" x1="\d+" y1="(\d+)" x2="\d+" y2="(\d+)" stroke="(#\w+)"', chart)
+    assert len(leads) == 2 * len(figures)
+    for rid, (book, judged, verdict) in figures.items():
+        colour = build_index.COLOUR[verdict]
+        for x, value in (("115", book), ("310", judged)):
+            y, style = re.search(rf'<text x="{x}" y="(\d+)"([^>]*)>{rid} ', chart).groups()
+            assert f'style="fill:{colour}"' in style, rid
+            assert any(abs(int(a) - (int(y) - 4)) <= 1 and int(b) == height(value) and c == colour
+                       for a, b, c in leads), (rid, x)
 
 
 def test_crowded_labels_stay_centred_on_their_points():
