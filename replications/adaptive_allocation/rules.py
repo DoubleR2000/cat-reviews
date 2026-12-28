@@ -9,6 +9,8 @@ import polars as pl
 from scipy.optimize import minimize
 from scipy.stats import norm
 
+CRUMB = 0.0005                                # a weight under 0.05% is the solver's leftover, not a holding
+
 
 def signal_dates(dates):
     """The last trading day of each month in `dates`."""
