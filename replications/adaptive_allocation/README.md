@@ -69,7 +69,8 @@ A trade still open on the last day doesn't count.
 We first said RealTest's own script couldn't work out these weights. We were wrong: `rt/your_prices.rts` does. The C program we wrote because of that mistake is still here, in `rt_c/`, for
 anyone who wants to see how one plugs into RealTest. It makes the same trades. RealTest's maker says this feature is for experienced programmers: a faulty C program can crash RealTest.
 
-1. **Get Microsoft's C compiler.** Install Visual Studio Community or Build Tools from visualstudio.microsoft.com, and tick **Desktop development with C++**. We used Build Tools 2026.
+1. **Get Microsoft's C compiler.** Install Visual Studio Community or Build Tools from visualstudio.microsoft.com, and in its installer tick **Desktop development with C++**.
+   Community is the first download on that page; Build Tools is under All Downloads, Tools for Visual Studio. We used Build Tools 2026.
 2. **Build it.** In PowerShell, from this folder:
 
    `.\rt_c\build.cmd`
@@ -80,15 +81,18 @@ anyone who wants to see how one plugs into RealTest. It makes the same trades. R
    `Copy-Item rt_c\rtdll.dll "$env:SystemDrive\RealTest"`
 
    If you once changed `UserDllPath` in `realtest.ini`, copy it to that folder instead.
-4. **Run it.** Open `rt_c/your_prices_c.rts`, Import, and Test. It reads the same price files as the plain script, and the same two slashes switch it to the made-up prices. With another number
-   of files, change `funds` and the 10 in `#repeat i from 1 to 10`. Change only one, and ours listed no trades.
-5. **Check it.** On the made-up prices this says `AGREE on 279 trades`:
+4. **Run it.** Open `rt_c/your_prices_c.rts`, Import, and Test. Or in PowerShell, still from this folder:
+
+   `& "$env:SystemDrive\RealTest\RealTest.exe" -import -test "$PWD\rt_c\your_prices_c.rts" | Out-Null`
+
+   It reads the same price files as the plain script. To try it on the made-up prices, delete the two slashes at the start of this script's own second line. With another number of files, change `funds` and the 10 in `#repeat i from 1 to 10`. Change only one, and ours listed no trades.
+5. **Check it.** From this folder again. On the made-up prices this says `AGREE on 279 trades`:
 
    `..\..\venv\Scripts\python.exe your_prices.py made_up --compare rt_c\your_prices_c_trades.csv`
 
-   For your own prices, leave out `made_up`.
+   For your own prices, put the two slashes back, Import and Test again, and leave out `made_up`.
 
-If RealTest says `rtdll.dll could not be loaded or has no DllDataCalc function`, step 3 didn't happen, or the file went to another folder. To undo it all, delete `rtdll.dll` from RealTest's folder.
+If RealTest says `rtdll.dll could not be loaded or has no DllDataCalc function`, step 3 didn't happen, or the file went to another folder. To undo it all, delete `rtdll.dll` from RealTest's folder, and `adaptive_allocation_c.rtd` from its `Data` folder.
 
 On our own series, from `rt_c/`: `python check_rt.py` tries the C program without RealTest on ten settings. `python rt_export.py --live`, then `aaa.rts` in RealTest, then `python compare_rt.py`
 repeats the run we first published. Make the folder `data/rt/aaa_out/` first.
@@ -124,6 +128,7 @@ Each script prints its results. Those marked `--live` write their file only when
 7. `python proxies.py` and `python reproduce_1995.py --live`: the book's table from 1995 (`reproduce_1995.json`).
 8. `python charts.py --live`: the charts. `python page_figures.py` checks most of the page's figures against these files, and names the ones it can't.
 9. `python trades_page.py --live` writes the page of trades.
+10. `python settle.py`: how the RealTest script's weights settle, round by round.
 
 For RealTest on our own series, we put each fund's closes with the dividends added back in `data/my_funds/` and ran `rt/your_prices.rts`.
 

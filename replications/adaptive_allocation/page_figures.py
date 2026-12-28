@@ -11,6 +11,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import settle  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 PAGE = HERE.parents[1] / "docs" / "reviews" / "I-065.md"
 BOOK_YEARS, AFTER = "2007-06 to 2014 (book years)", "2015 to 2026-11 (after the book)"
@@ -278,6 +281,16 @@ NOT_CHECKED_HERE = ("the book's 15.0%, 8.8%, 1.60 and the chart readings 12.4% a
                     "fails on a difference); 0.87% and +2.95% (the COSTS block, checked above as the cost table)")
 
 
+def pieces_settling(r):
+    row = lambda name, shares: f"| {name} | " + " | ".join(f"{v:.1%}" for v in shares) + " |"  # noqa: E731
+    return ([row(k or "First guess", r["shares"][k]) for k in settle.SHOWN]
+            + [row("Python's answer", r["exact"]), "| Round | " + " | ".join(r["funds"]) + " |",
+               f"the middle one settled after {r['median_rounds']:.0f} rounds and the slowest after {r['most_rounds']}",
+               f"add {r['adds'][0] - 1:.0%} more risk than that", f"swung {r['swing']:.1%} a year; a fifth in each fund swung {r['swing_equal']:.1%}",
+               "ICF (US property) {}, IEF (Treasuries) {}, VGK (Europe) {}, DBC (commodities) {} and EWJ (Japan) {}".format(
+                   *(pct(g, sign=True) for g in r["rose"]))])
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")            # the list below holds − signs, which a Windows file can't take
     n = json.loads((HERE / "numbers.json").read_text(encoding="utf-8"))
@@ -292,7 +305,7 @@ def main():
     tax = json.loads((HERE / "tax.json").read_text(encoding="utf-8"))
     s = json.loads((HERE / "scrutiny.json").read_text(encoding="utf-8"))
     want = (pieces(n, r, s["sharpe_over_bills_by_step"]) + pieces_1995(rp, px) + pieces_added(luck, tax)
-            + pieces_scrutiny(s))
+            + pieces_scrutiny(s) + pieces_settling(settle.work_out()))
     flat = lambda t: " ".join(t.split())  # noqa: E731  a line may break anywhere on the page
     missing = [p for p in want if flat(p) not in flat(page)]
     for p in missing:
