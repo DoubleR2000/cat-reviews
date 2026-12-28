@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STUDY = ROOT / "replications" / "adaptive_allocation"
 MADE_UP = STUDY / "made_up"
 REALTEST = ROOT / "tests" / "realtest" / "adaptive_allocation"
-SCRIPT_THAT_LISTED_THEM = "5bfa9b0ba192932547a1c0604d1aab92b5a02b0bfb65e0b9282baca60370c0e6"
+SCRIPT_THAT_LISTED_THEM = "772441059bb2074f7d7f31d08983b1767172feb98e45f0ab2a36f051d4bc86f7"
 
 
 def run(*args):
@@ -50,6 +50,20 @@ def test_a_missing_trade_and_a_wrong_weight_are_reported(tmp_path):
     row[at] = str(int(int(row[at]) * 1.1) + 5)
     (tmp_path / "weight.csv").write_text("\n".join(lines[:3] + [",".join(row)] + lines[4:]) + "\n")
     assert (out := run(MADE_UP, "--compare", tmp_path / "weight.csv")).returncode == 1 and "DISAGREE" in out.stdout
+
+
+def test_an_empty_list_or_a_month_without_trades_never_agrees(tmp_path):
+    lines = (REALTEST / "your_prices_trades.csv").read_text().splitlines()
+    (tmp_path / "empty.csv").write_text(lines[0] + "\n")
+    assert (out := run(MADE_UP, "--compare", tmp_path / "empty.csv")).returncode == 1 and "DISAGREE" in out.stdout and "`funds`" in out.stdout, out.stderr
+    day = lines[1].split(",")[4]
+    (tmp_path / "month.csv").write_text("\n".join(x for x in lines if x.split(",")[4] != day) + "\n")
+    assert (out := run(MADE_UP, "--compare", tmp_path / "month.csv")).returncode == 1 and "only in Python" in out.stdout, out.stdout[-400:]
+
+
+def test_a_summary_that_starts_after_the_prices_end_is_refused():
+    out = run(MADE_UP, "--from", "2090-01-01")
+    assert out.returncode == 2 and "your prices end on" in out.stderr and "Traceback" not in out.stderr
 
 
 def test_files_that_cannot_be_used_are_refused_in_plain_words(tmp_path):

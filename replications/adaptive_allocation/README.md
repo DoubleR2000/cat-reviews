@@ -13,12 +13,12 @@ The month's last day is the last one your files hold before a new month begins. 
 folder, `data/my_funds/`: make it inside `cat-reviews` and put one CSV per fund there. Until you do, Python reads the made-up prices in
 `made_up/`, which only check your install. What this study needs beyond the guide:
 
-- **Funds.** The book's ten are VTI, VGK, EWJ, EEM, IEF, TLT, ICF, RWX, DBC and GLD. Any five or more funds work. If you don't have ten, change
-  `funds` in the RealTest script to the number of files. With too high a number it lists no trades.
-- **Columns.** `Date` and `Close`; other columns may stay, except those below.
+- **Funds.** The book's ten are VTI, VGK, EWJ, EEM, IEF, TLT, ICF, RWX, DBC and GLD. Any five or more funds work. `funds` in the RealTest script
+  must be the number of files. It is ten as shipped. With ten files and `funds: 9`, or seven files and `funds: 10`, it listed no trades and gave no warning.
+- **Columns.** Keep `Date` and `Close` and delete the rest.
 - **Dividends must be inside `Close`.** The rule compares bond funds with stock funds, and a bond fund's return is mostly its dividends. If your file has an
-  `Adj Close` column, put its values in `Close`. Then delete `Adj Close`, `AdjClose`, `RealClose`, `Split` and `Dividend`, so that both engines read the same prices.
-- **The same trading days in every file.** Python stops and names the fund and the day when one is missing. The files must end on the same day too.
+  `Adj Close` column, put its values in `Close` first.
+- **The same trading days in every file.** Python stops and names the fund and the day when one is missing. The RealTest script doesn't check, so run Python once on new files. The files must end on the same day too.
 - Only the days all the funds have are used. The first trade comes after 126 of them.
 
 ## Run it in Python
@@ -36,17 +36,20 @@ the years after. `--help` lists the options.
 
 ## Run it in RealTest
 
-Open this script, then Import and Test (INSTALL.md, section 3, also gives a line for PowerShell, to run from the `cat-reviews` folder):
+Your prices go in `data/my_funds/` first. To try it on the made-up prices instead, delete the two slashes at the start of the script's second line, and put them back for
+your own. Then open this script, Import, and Test:
 
 ```
 rt/your_prices.rts
 ```
 
-It reads `data/my_funds/`. To try it on the made-up prices first, delete the two slashes at the start of its second line; put them back for
-your own. On the made-up prices it lists the same 279 trades and 2 more still open on the last day, marked "end of test". It saves them in `your_prices_trades.csv` beside it.
+Or run this in PowerShell from the `cat-reviews` folder (INSTALL.md, section 3, explains it):
+`& "$env:SystemDrive\RealTest\RealTest.exe" -import -test "$PWD\replications\adaptive_allocation\rt\your_prices.rts" | Out-Null`
+
+If it says `CSV DataPath does not exist`, the folder `data/my_funds/` isn't there yet. On the made-up prices it lists the same 279 trades and 2 more that were still open and are closed on the last day, marked "end of test". It saves them in `your_prices_trades.csv` beside it.
 
 The list has no costs. The script sells every fund and buys it again each month so that each takes its new weight, and a commission would be charged on all of it. In a
-real account only the change trades. So the costs, and the comparison with holding everything, are in Python.
+real account only the change trades. We did the costs, and the comparison with holding everything, in Python.
 
 ## Do both engines agree?
 
@@ -56,8 +59,8 @@ After the RealTest run, this checks every trade, again from this folder:
 ..\..\venv\Scripts\python.exe your_prices.py --compare rt\your_prices_trades.csv
 ```
 
-On the made-up prices, add `made_up` before `--compare`. It ends `Python and RealTest: AGREE`, or `DISAGREE` with the trades that differ. It checks the fund, both days, the return and the
-weight. RealTest buys whole shares, so a weight may be off by about one share. Weights under 0.05% are left out of Python's list; RealTest may buy a share or two of them.
+On the made-up prices, add `made_up` before `--compare`. It says `Python and RealTest: AGREE`, or `DISAGREE` with the trades that differ. It checks the fund, both days, the return and the
+weight. The script buys whole shares, so a weight may be off by about one share. Weights under 0.05% are left out of Python's list; RealTest may buy a share or two of them.
 A trade still open on the last day doesn't count.
 
 The rest of this page repeats our own study, which needs the series below. The `data/` paths start from the `cat-reviews` folder; make the folders yourself.

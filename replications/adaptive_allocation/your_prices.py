@@ -51,11 +51,14 @@ def month_ends(closes):
 def compare(ours, path, last_exit):
     """Print whether RealTest made the same trades; 1 when it didn't.
 
-    RealTest buys whole shares and rounds down, so a weight may be off by the price of a share, and one worth less than a share isn't bought.
+    The script buys whole shares and rounds down, so a weight may be off by the price of a share, and one worth less than a share isn't bought.
     """
     rt = pl.read_csv(path, infer_schema_length=0)
     shares = rt.select(market=pl.col("Symbol").str.to_uppercase(), entry=pl.col("DateIn").str.to_date(), shares=pl.col("QtyIn").cast(pl.Float64))
     theirs = reader.realtest_trades(path).join(shares, on=["market", "entry"]).filter(pl.col("rt_exit") <= last_exit)
+    if theirs.is_empty():
+        print("\nPython and RealTest: DISAGREE. RealTest's list holds no finished trades. Is `funds` in its script the number of your files?")
+        return 1
     # Shares are set from the money the account has at the signal's close: what RealTest invested then, at that day's prices.
     both = ours.with_columns(pl.col("market").str.to_uppercase()).join(theirs, on=["market", "entry"], how="full", coalesce=True).sort("entry", "market")
     # A trade only RealTest has comes without the signal's close: its own buying price stands in.
@@ -72,6 +75,8 @@ def compare(ours, path, last_exit):
             small += 1
         elif r["weight"] is None:
             lines.append(f"{what}: only in RealTest")
+        elif not r["money"]:
+            lines.append(f"{what}: only in Python")
         elif abs(r["held"] - r["weight"]) > r["slack"]:
             lines.append(f"{what}: weight {r['weight']:.2%} in Python, {r['held']:.2%} in RealTest")
         elif r["shares"] is None:
@@ -103,6 +108,8 @@ def body(a, markets):
         if w > 0:
             print(f"  {f:<22}{w:>7.1%}")
     first = max(min(targets), a.since)
+    if first >= closes["date"][-2]:
+        raise reader.BadPrices(f"--from {a.since}: your prices end on {closes['date'][-1]}")
     side = a.cost / 200
     equal = {d: {f: 1 / len(markets) for f in markets} for d in targets}
     print(f"\n{'From ' + str(first):<22}{'A year':>8}{'Swings':>8}{'Sharpe':>8}{'Worst fall':>12}{'Traded a year':>15}   (after {a.cost:.2f}% to buy and sell)")
@@ -118,6 +125,7 @@ def body(a, markets):
 def main(argv=None):
     folder = reader.MY_FUNDS if any(reader.MY_FUNDS.glob("*.csv")) else MADE_UP
     p = reader.parser("Adaptive Asset Allocation on your own daily prices.", folder=folder, cost=COST)
+    next(x for x in p._actions if x.dest == "prices").help = "CSV files, or a folder of them (default data/my_funds in cat-reviews, or made_up here when that is empty)"
     p.add_argument("--from", dest="since", type=date.fromisoformat, default=date(1900, 1, 1), help="first day of the summary, as 2015-01-01")
     return reader.run(body, p, argv)
 

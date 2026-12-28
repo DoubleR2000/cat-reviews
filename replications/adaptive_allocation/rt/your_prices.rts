@@ -6,11 +6,11 @@ Notes:
 	At each month's last close: rank the funds by their return over 126 days, keep the top five, and split the money so that the
 	last 60 days of prices give the lowest swings (minimum variance, no short positions, no cap). Trade at the next close.
 	Needs no Python. Import, then Test.
-	1. Your files: put them in data/my_funds, one CSV per fund with a header row holding at least Date and Close. Close must have
+	1. Your files: put them in data/my_funds, one CSV per fund with a header row holding Date and Close, and no other column. Close must have
 	   the dividends in it. Every file must have the same trading days. Set funds, below, to the number of files.
 	2. Every position is sold and bought again at each month's trade, so that each holds its new weight. The list has no costs.
-	   Adding a Commission line would charge the whole portfolio twice a month, which nobody would pay: only the change trades.
-	3. Whole shares: a weight too small to buy one share isn't bought.
+	   A Commission line added to this script would be charged on the whole portfolio twice a month. In a real account only the change trades.
+	3. This script buys whole shares: a weight too small to buy one share isn't bought.
 	The trades are also saved in your_prices_trades.csv beside this script.
 	Dates written day first: add the line CSVDateFmt: DMY under DataPath.
 	The weights come from formulas a RealTest user worked out and let us publish, set here for five funds.
@@ -44,7 +44,7 @@ Data:
 	monthEnd:	Month[-1] <> Month or Year[-1] <> Year
 	ret:	C / C[1] - 1
 	growth:	C / C[momDays] - 1
-	// nothing is ranked until every fund has the history
+	// nothing is picked until every fund has the history
 	ready:	#Count growth
 	place:	#Rank growth
 	picked:	ready = funds and place <= 5
