@@ -1,8 +1,10 @@
 """The I-041 page prints the figures the scripts wrote: numbers.json (run.py), checks.json (checks.py) and no_future.json."""
+import functools
 import json
 import re
 from datetime import date
 from pathlib import Path
+from statistics import median
 
 import pytest
 
@@ -129,6 +131,17 @@ def test_the_55_markets():
     has(f"on Sharpe in {ahead['to 2017']} of 55 markets; since then in {ahead['2018 on']}", f"in {55 - ahead['2018 on']} of 55 markets (47 US funds")
     deep = sum(p["strategy"]["max_dd"] / p["buy_and_hold"]["max_dd"] >= 0.85 for p in (v["periods"]["2018 on"]["portfolio"] for v in NUMBERS.values()))
     has(f"in {deep} of the 55 markets the maximum drawdown", f"in {deep} markets it is nearly as deep")
+
+
+@pytest.mark.parametrize("group", GROUPS)
+def test_both_group_tables(group):
+    old, new = ([v["periods"][p] for v in NUMBERS.values() if v["group"] == group] for p in ("to 2017", "2018 on"))
+    middle = lambda rows, *keys: median(functools.reduce(dict.get, keys, r) for r in rows)  # noqa: E731
+    better = lambda rows, what: sum(r["portfolio"]["strategy"][what] > r["portfolio"]["buy_and_hold"][what] for r in rows)  # noqa: E731
+    has(f"| {group} | {len(new)} | {pct(middle(old, '30/25', 'avg_net'))} | {pct(middle(new, '30/25', 'avg_net'))} | {middle(new, '30/25', 'net_win_rate'):.0%} | "
+        f"{better(old, 'sharpe')} | {better(new, 'sharpe')} | {better(new, 'max_dd')} |",
+        f"| {group} | {len(new)} | {pct(middle(new, 'forward', '5', 'mean'))} | {pct(middle(new, 'forward', '5', 'base_mean'))} | "
+        f"{sum(r['forward']['5']['perm_p'] < 0.05 for r in new)} |")
 
 
 @pytest.mark.parametrize("k", NUMBERS)
