@@ -24,8 +24,8 @@ LABEL = {"Tradeable": "Tradeable", "Marginal": "Marginal", "Avoid": "Avoid", "to
 CODE = {word: code for code, word in LABEL.items()}
 MARKER = "<!-- REVIEWS -->"
 # Judged on other markets than the author's own: the two averages are not one market before and after, so the home
-# page draws no line between them and leaves them out of its count.
-OTHER_MARKETS = {"I-063": "the S&P 500 on the author's data, 13 other countries where it was judged"}
+# page says so under the chart and leaves them out of its count.
+OTHER_MARKETS = {"I-063": "the S&P 500 on the author's data, 13 other countries on the new data"}
 
 # docs/index.md: the front page is all dashboard (dashboard()), dropped in at the marker by hooks/publish.py.
 INTRO = """---
@@ -168,7 +168,7 @@ def _same_market(metas):
 
 
 def _other_markets_note(metas) -> str:
-    return "".join(f' {m["id"]} compares different markets: {OTHER_MARKETS[m["id"]]}.' for m in metas
+    return "".join(f' {m["title"]} compares different markets: {OTHER_MARKETS[m["id"]]}.' for m in metas
                    if m["id"] in OTHER_MARKETS)
 
 
@@ -181,32 +181,29 @@ def tests_run(metas, root: Path = ROOT) -> int:
 
 
 def slope(metas) -> str:
-    """The average trade on the author's data against the data each review was judged on, one line a review; two
-    dots and no line where the two are different markets."""
+    """The average trade on the author's data against data the author never used: one line a review, from its name and
+    figure on the left to its name and figure on the right. Close results are spaced out so that no label or line
+    hides another; the figures are exact."""
     shown = _with_figures(metas)
     if not shown:
         return ""
-    vals = [v for m in shown for v in (m["in_book"], m["after"])] + [0.0]
+    vals = [v for m in shown for v in (m["in_book"], m["after"])]
     lo, hi = min(vals), max(vals)
-    y = lambda v: 30 + (hi - v) / ((hi - lo) or 1) * 180
-    left, right = 125, 300
-    la, lb = _spread([y(m["in_book"]) for m in shown]), _spread([y(m["after"]) for m in shown])
-    caption = max(252, max(la + lb) + 28)               # below the lowest label, however many reviews there are
-    out = [f'<svg class="slope" viewBox="0 0 430 {caption + 8:.0f}" role="img" aria-label="Average trade on the '
-           f'author\'s data and on data it was judged on">',
-           f'<line x1="{left}" y1="20" x2="{left}" y2="220" class="axis"/>',
-           f'<line x1="{right}" y1="20" x2="{right}" y2="220" class="axis"/>',
-           f'<line x1="{left}" y1="{y(0):.0f}" x2="{right}" y2="{y(0):.0f}" class="zero"/>',
-           f'<text x="{left}" y="{caption:.0f}" class="dim" text-anchor="middle">on the author\'s data</text>',
-           f'<text x="{right}" y="{caption:.0f}" class="dim" text-anchor="middle">on data it was judged on</text>']
-    for m, ta, tb in zip(shown, la, lb):
-        c, a, b = COLOUR[m["verdict"]], y(m["in_book"]), y(m["after"])
-        mark = (f'<circle cx="{left}" cy="{a:.0f}" r="4" fill="{c}"/><circle cx="{right}" cy="{b:.0f}" r="4" fill="{c}"/>'
-                if m["id"] in OTHER_MARKETS else
-                f'<line x1="{left}" y1="{a:.0f}" x2="{right}" y2="{b:.0f}" stroke="{c}" stroke-width="2.2"/>')
-        out += [mark,
-                f'<text x="{left - 10}" y="{ta + 4:.0f}" text-anchor="end">{m["id"]} {pct(m["in_book"])}</text>',
-                f'<text x="{right + 10}" y="{tb + 4:.0f}" fill="{c}">{m["id"]} {pct(m["after"])}</text>']
+    y = lambda v: 60 + (hi - v) / ((hi - lo) or 1) * 350
+    la, lb = (_spread([y(m[k]) for m in shown], 29, 60) for k in ("in_book", "after"))
+    out = [f'<svg class="slope" viewBox="0 0 430 {max(la + lb) + 26:.0f}" role="img" aria-label="Average trade on the '
+           f'author\'s data and on data the author never used">',
+           '<text x="150" y="16" class="dim" text-anchor="end">On the author\'s data</text>',
+           '<text x="280" y="16" class="dim">On data the author</text>',
+           '<text x="280" y="31" class="dim">never used</text>']
+    for m, a, b in zip(shown, la, lb):
+        c = COLOUR[m["verdict"]]
+        out.append(f'<line x1="160" y1="{a:.0f}" x2="270" y2="{b:.0f}" stroke="{c}" stroke-width="2.2"/>'
+                   f'<circle cx="160" cy="{a:.0f}" r="4" fill="{c}"/><circle cx="270" cy="{b:.0f}" r="4" fill="{c}"/>')
+        for x, height, side, value in ((150, a, ' text-anchor="end"', m["in_book"]), (280, b, "", m["after"])):
+            # the colour is a style: the stylesheet overrides `fill=` on text
+            out.append(f'<text x="{x}" y="{height - 3:.0f}" class="name"{side}>{m["title"]}</text>'
+                       f'<text x="{x}" y="{height + 12:.0f}"{side} style="fill:{c}">{pct(value)}</text>')
     return "\n".join(out + ["</svg>"])
 
 
@@ -228,10 +225,10 @@ def dashboard(metas, trades: dict, teaser: str = "", tests: int | None = None) -
     legend = "".join(f'<div>{badge(v)} <span class="mono">{count[v]}</span></div>' for v in shown)
     drawn = _same_market(_with_figures(metas))
     smaller = sum(m["after"] < m["in_book"] for m in drawn)
-    panels = (f'<div class="panels">\n<div class="card">\n<div class="lab">The average trade: on the author\'s data, '
-              f'and on data it was judged on</div>\n{slope(metas)}\n<div class="note">Average trade after costs; for a '
-              f'portfolio, the average month. Dashed line: zero. In {smaller} of {len(drawn)} reviews it was smaller '
-              f'on the judged data.{_other_markets_note(metas)}</div>\n</div>\n'
+    panels = (f'<div class="panels">\n<div class="card">\n<div class="lab">Does the idea still work on new data?</div>\n'
+              f'{slope(metas)}\n<div class="note">Average profit per trade after costs (for a portfolio, per month), '
+              f'from our own runs of each rule. Colour is our verdict. {smaller} of {len(drawn)} ideas made less on '
+              f'data the author never used.{_other_markets_note(metas)}</div>\n</div>\n'
               f'<div class="card">\n<div class="lab">Verdicts so far</div>\n<div class="vbar">{bar}</div>\n'
               f'<div class="legend">{legend}</div>\n</div>\n</div>')
     out = [HERO, f'<div class="tiles">{tiles}</div>', "", teaser, panels, "", review_table(metas, trades), ""]
