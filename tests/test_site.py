@@ -162,9 +162,8 @@ def test_every_verdict_code_has_a_readers_word():
 BOOK_AND_JUDGED = {
     "I-039": ("replications/outside_month/numbers.json", ["windows", "book 1993-2003", "trade_mean"],
               ["windows", "out of sample", "trade_mean"]),
-    "I-029": ("replications/calendar_index/numbers.json", ["I-029", "windows", "QQQ book 1999-03 -> 2003-06",
-                                                          "trade_mean"],
-              ["I-029", "windows", "QQQ after 2003-06 (judged)", "trade_mean"]),
+    "I-029": ("replications/month_end_panic/numbers.json", ["windows", "from_close", "QQQ, book years", "trade_mean"],
+              ["windows", "from_close", "QQQ, after June 2003", "trade_mean"]),
     "I-033": ("replications/four_down/numbers.json", ["windows", "fourth_only", "book years, both", "trade_mean"],
               ["windows", "fourth_only", "from 2004, both", "trade_mean"]),
     "I-037": ("replications/autumn_seasonal/numbers.json", ["windows", "the author's 1990-2020", "trade_mean"],

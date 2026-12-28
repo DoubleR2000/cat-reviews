@@ -1,0 +1,65 @@
+{ To read prices from Yahoo instead of your own files, delete the two slashes on the next line. }
+//#define	yahoo
+
+Notes:
+	Altucher's end-of-month panic on your own daily prices.
+	Buy the close of a month's last trading day after a fall of 1% or more that day, sell at the next open. Two readings of the fall, each
+	its own strategy: from_close measures it from the close of the day before, from_open from the same day's open.
+	The month's last day is found from the next bar's date, never from a price. It lists past trades, not live orders:
+	a row marked "end of test" is not finished and doesn't count.
+	Needs no Python. Import, then Test.
+	1. Your files: put them in data/my_prices, one CSV per market with a header row holding at least Date, Open and Close.
+	   Until then it reads the made-up prices there, to check the script runs. Then move MADE_UP.csv out of the folder.
+	2. Yahoo: switch it on above and put your symbols in its IncludeList. Not tested.
+	Half the account is for each reading, split evenly between the markets that have a price that day. To change it, edit Quantity.
+	The trades are also saved in your_prices_trades.csv beside this script.
+	Dates written day first: add the line CSVDateFmt: DMY under DataPath.
+
+Import:
+#ifdef	yahoo
+	DataSource:	Yahoo
+	IncludeList:	QQQ
+#else
+	DataSource:	CSV
+	DataPath:	?scriptpath?/../../../data/my_prices/
+#endif
+	StartDate:	1900-01-01
+	EndDate:	Latest
+	SaveAs:	month_end_panic_your_prices.rtd
+
+Settings:
+	DataFile:	month_end_panic_your_prices.rtd
+	StartDate:	Earliest
+	EndDate:	Latest
+	AccountSize:	100000
+	DateDisplay:	yyyy-MM-dd
+	SaveTradesAs:	?scriptpath?/your_prices_trades.csv
+
+Parameters:
+	// cost of each side, in % of the trade
+	costSide:	0.025
+
+Data:
+	monthEnd:	Month[-1] <> Month or Year[-1] <> Year
+	// the last digits let in a fall of exactly 1% that rounding leaves a hair short
+	fellFromClose:	C / C[1] - 1 <= -0.009999
+	fellFromOpen:	C / O - 1 <= -0.009999
+	markets:	#Count C
+
+Template:	one_night
+	Side:	Long
+	QtyType:	Percent
+	Quantity:	50 / markets
+	Commission:	costSide / 100 * Shares * FillPrice
+	AllowNoVolume:	True
+	EntryTime:	ThisClose
+	ExitRule:	1
+	ExitTime:	NextOpen
+
+Strategy:	from_close
+	Using:	one_night
+	EntrySetup:	monthEnd and fellFromClose
+
+Strategy:	from_open
+	Using:	one_night
+	EntrySetup:	monthEnd and fellFromOpen

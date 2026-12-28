@@ -23,6 +23,7 @@ import matplotlib
 import matplotlib.ticker
 import numpy as np
 import polars as pl
+from scipy.stats import t as student
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -100,7 +101,7 @@ def by_year(trades):
 
 
 def rolling(trades, years=3):
-    """For each year from the first full window: mean of the trades entered in the last `years` years, ±1.96 s.e.
+    """For each year from the first full window: mean of the trades entered in the last `years` years, and its 95% range by Student's t
     (no band under FEWEST_FOR_A_BAND trades)."""
     t = trades.with_columns(year=pl.col("entry").dt.year())
     first, last = t["year"].min(), t["year"].max()
@@ -109,7 +110,7 @@ def rolling(trades, years=3):
         x = t.filter(pl.col("year").is_between(y - years + 1, y))["net"].to_numpy()
         if len(x) < 2:
             continue
-        half = 1.96 * x.std(ddof=1) / math.sqrt(len(x)) if len(x) >= FEWEST_FOR_A_BAND else None
+        half = student.ppf(0.975, len(x) - 1) * x.std(ddof=1) / math.sqrt(len(x)) if len(x) >= FEWEST_FOR_A_BAND else None
         rows.append({"year": y, "n": len(x), "mean": float(x.mean()), "lo": None if half is None else float(x.mean() - half),
                      "hi": None if half is None else float(x.mean() + half)})
     return pl.DataFrame(rows, schema={"year": pl.Int64, "n": pl.Int64, "mean": pl.Float64, "lo": pl.Float64,
@@ -133,21 +134,12 @@ class Study:
     baseline_is: str = ""     # which trades the baseline averages, when they are not all of this page's years
     split_total: bool = False  # exhibit 1's total also apart: the author's sample, and the other years
     pooled: tuple | None = None                     # (label, trades, closes) for exhibit 3 instead of `trades`
+    judged_only: bool = False                       # exhibit 3 leaves out the author's sample
 
 
 def _closes(path, since=None):
     d = pl.read_csv(path, try_parse_dates=True, infer_schema_length=None).rename(str.lower).select("date", "close").sort("date")
     return d if since is None else d.filter(pl.col("date") >= since)
-
-
-def _next_bar(trades, closes):
-    """Exit = the bar after the entry (close-to-next-close and overnight trades)."""
-    out = []
-    for m, g in trades.group_by("market"):
-        dates = closes[m[0]]["date"].to_list()
-        ix = {d: i for i, d in enumerate(dates)}
-        out.append(g.with_columns(exit=pl.Series([dates[ix[d] + 1] for d in g["entry"]])))
-    return pl.concat(out).sort("entry")
 
 
 def _i041():
@@ -168,23 +160,17 @@ def _i041():
                  extra={"RSI(4) at entry": with_rsi(every)}, pooled=("all 55 ETFs", every, closes))
 
 
-def _calendar(idea, markets):
-    out, etf = RT / "calendar_index_out", RT / "index_2026-12-05"
-    closes = {m: _closes(etf / f"{m}.csv") for m in markets}
-    t = pl.concat([pl.read_csv(out / f"python_{idea}_{m}.csv", try_parse_dates=True)
-                   .select(market=pl.lit(m), entry="date", net="net") for m in markets])
-    return _next_bar(t, closes).select("market", "entry", "exit", "net"), closes
-
-
-def _windows(idea):
-    return json.loads((REPL / "calendar_index" / "numbers.json").read_text(encoding="utf-8"))[idea]["windows"]
-
-
 def _i029():
-    t, closes = _calendar("I-029", ["QQQ"])
-    return Study("I-029", "End-of-month panic", "QQQ, buy the close of a month's last day after a 1% fall, sell the "
-                 "next open, after 0.05% round trip.", t, closes, _windows("I-029")["QQQ after 2003-06 (judged)"]["baseline_mean"],
-                 (date(1999, 3, 10), date(2003, 6, 30)))
+    judged = json.loads((REPL / "month_end_panic" / "numbers.json").read_text(encoding="utf-8"))["windows"]["from_close"]["QQQ, after June 2003"]
+    t = pl.read_csv(RT / "month_end_panic_out" / "python_from_close.csv", try_parse_dates=True).filter(pl.col("market") == "QQQ").select("market", "entry", "exit", "net")
+    qqq = {"QQQ": _closes(RT / "index_2026-12-05" / "QQQ.csv")}
+    book = (date(1999, 3, 10), date(2003, 6, 30))
+    return Study("I-029", "End-of-month panic", "QQQ, buy the close of a month's last day that fell 1% or more from the day before, sell the next open, "
+                 "after 0.05% round trip. This is the reading the verdict was set on; the review also gives the figures for a fall measured from "
+                 "the day's open. Exhibits 1 and 4 show every trade, the 16 of the book's years among them; Exhibit 3 only the 44 since, which the verdict rests on. With eight or nine trades a bar, a t of 2 is weak: read none of its three dark bars as a finding. "
+                 "The book's years end in June 2003, though Exhibit 4 shades all of 2003, the one judged trade of that year with it. 'The author's sample' below means the author's "
+                 "years: the 16 trades there are ours, not the 13 the book shows by our notes.", t, qqq, judged["baseline_mean"], book, split_total=True,
+                 baseline_is="any night of QQQ since June 2003, close to next open, at no cost", judged_only=True)
 
 
 def _i033():
@@ -345,7 +331,8 @@ def exhibit2(s, out):
 
 
 def exhibit3(s, out):
-    label, trades, closes = s.pooled or ("all of them", s.trades, s.closes)
+    everything = ("the trades since the author's sample", s.trades.filter(pl.col("entry") > s.sample[1])) if s.judged_only else ("all of them", s.trades)
+    label, trades, closes = s.pooled or (*everything, s.closes)
     c = conditions(trades, closes)
     own = "each fund's own" if s.pooled else "market"
     panels = {f"{own} volatility, last 20 days (annualised)": c["vol_20d"],
@@ -489,8 +476,8 @@ EXHIBITS = {
         "read off this chart is a new idea, to be tested on its own years."),
     4: ("Is it fading?",
         "the average trade each year, the last three years' average and the baseline dashed. "
-        "Where three years hold ten trades or more, a grey band shows the 95% range of their average; when it sits on or "
-        "under the baseline, those trades are no better than an ordinary one."),
+        "Where three years hold ten trades or more, a grey band shows the 95% range of their average; when it "
+        "reaches down to the baseline, we can't tell those trades from ordinary ones."),
 }
 
 
