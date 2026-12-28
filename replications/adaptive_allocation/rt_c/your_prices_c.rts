@@ -7,7 +7,6 @@ Notes:
 	Build rtdll.dll with build.cmd and copy it into your RealTest folder first. The README says how. Import, then Test.
 	1. Your files: as for rt/your_prices.rts. Set funds, below, to the number of files, and the 10 in "#repeat i from 1 to 10" too (32 at most).
 	2. The settings are the numbers in DllDataCalc. aaa_rt.c says what each one is.
-	3. After building the library again, Import again: RealTest keeps the numbers the old one gave.
 	The trades are also saved in your_prices_c_trades.csv beside this script. The list has no costs.
 
 Import:
@@ -35,12 +34,11 @@ Parameters:
 
 Data:
 	// The library sees one fund at a time, so each fund carries everyone's closes: px_1 to px_10. slot says which one is its own.
-	// "+ 0 * C" keeps an item whole for every fund and day; without it the library may not be given it.
 	here:	#Count C
-	slot:	#Rank 0 * C - Symbol
+	slot:	#Rank 0 - Symbol
 #repeat i from 1 to 10
 	sym{i}:	#Sum IF(slot = {i}, Symbol, NaN)
-	px_{i}:	IF(here = funds, Extern(SymRef(sym{i}), C), NaN) + 0 * C
+	px_{i}:	IF(here = funds, Extern(SymRef(sym{i}), C), NaN)
 #endrepeat
 	// the library fills this one in: 1 on the day the new weights apply
 	aaa_signal:	0 * C
