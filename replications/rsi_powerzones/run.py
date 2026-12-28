@@ -43,7 +43,7 @@ def read(row):
         # Typed on read: a fund that pays nothing (GLD) has a header-only file, which would otherwise read as text.
         raw = (pl.read_csv(path, schema_overrides={"ex_date": pl.Date, "value": pl.Float64, "currency": pl.String})
                .filter(pl.col("type") == "div").rename({"ex_date": "date"}))
-        divs = prices.dividends_in_price_units(raw, row["currency"])
+        divs = prices.on_bars(prices.dividends_in_price_units(raw, row["currency"]), d)
     return d, divs
 
 

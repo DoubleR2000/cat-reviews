@@ -170,6 +170,22 @@ def test_total_return_divides_the_dividend_by_the_as_traded_close():
     assert tr["close"][1] / tr["close"][0] - 1 == pytest.approx(49 / 50 - 1 + 2 / 100)
 
 
+def test_a_dividend_dated_on_a_day_without_a_bar_moves_to_the_next_bar():
+    d = bars_ohlc([100, 98, 97, 99]).filter(pl.col("date") != date(2020, 1, 2))       # no bar on the ex-date
+    tr = prices.total_return(d, prices.on_bars(pl.DataFrame({"date": [date(2020, 1, 2)], "div": [3.0]}), d))
+    assert tr["close"][1] / tr["close"][0] - 1 == pytest.approx(0.0)                 # 97/100 - 1 + 3/100
+
+
+def test_one_payment_listed_twice_counts_once_and_dates_outside_the_bars_count_for_nothing():
+    d = bars_ohlc([100.0] * 40).filter(pl.col("date") != date(2020, 1, 5))
+    twice = pl.DataFrame({"date": [date(2020, 1, 5), date(2020, 1, 20)], "div": [2.0, 2.0]})
+    assert prices.on_bars(twice, d).rows() == [(date(2020, 1, 20), 2.0)]
+    two_payments = pl.DataFrame({"date": [date(2020, 1, 5), date(2020, 2, 3)], "div": [2.0, 2.0]})
+    assert prices.on_bars(two_payments, d).rows() == [(date(2020, 1, 6), 2.0), (date(2020, 2, 3), 2.0)]
+    outside = pl.DataFrame({"date": [date(2019, 12, 30), date(2020, 3, 1)], "div": [2.0, 2.0]})
+    assert prices.on_bars(outside, d).is_empty()
+
+
 def test_pence_line_takes_gbp_dividends_times_100_and_refuses_other_currencies():
     divs = pl.DataFrame({"date": [date(2020, 1, 2)], "value": [0.23], "currency": ["GBP"]})
     assert prices.dividends_in_price_units(divs, "GBX")["div"][0] == pytest.approx(23.0)

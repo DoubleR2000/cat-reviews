@@ -67,6 +67,24 @@ def dividends_in_price_units(divs, listing_currency):
     return divs.select("date", div=pl.col("value") * scale)
 
 
+COPY_DAYS = 25               # a dividend is paid at most monthly, so the same amount sooner than this is one payment listed twice
+
+
+def on_bars(divs, daily):
+    """Each dividend (date, div) on a day that has a bar, for `total_return`, which finds it by its date.
+
+    One dated on a day without a bar (a holiday, a missing day) moves to the next bar, unless the same amount sits on a bar
+    within COPY_DAYS: then it is a second copy, and is left out. Those outside the bars' dates are left out too.
+    """
+    bars = daily.select("date", bar="date").sort("date")
+    placed = (divs.filter(pl.col("date") >= bars["date"][0]).sort("date")
+              .join_asof(bars, on="date", strategy="forward").drop_nulls("bar"))
+    own, moved = placed.filter(pl.col("date") == pl.col("bar")), placed.filter(pl.col("date") != pl.col("bar"))
+    copies = moved.join(own, on="div").filter((pl.col("date_right") - pl.col("date")).dt.total_days().abs() < COPY_DAYS)
+    moved = moved.join(copies, on=["date", "div"], how="anti")
+    return pl.concat([own, moved]).select(date="bar", div="div").sort("date")
+
+
 def total_return(daily, divs):
     """OHLC scaled so each day's close-to-close move includes that day's dividend; the last close is unchanged.
 

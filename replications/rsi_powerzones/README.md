@@ -68,7 +68,7 @@ the market's share of the account may have been too small for one share: raise `
 returns for a unit, look for a column named `Split` or `RealClose`.
 
 If one engine sells a day or more after the other and everything else matches, look at RSI(4) on the earlier day. Within about 0.0001 of 55 the two can round to different sides of the line. It
-happened on 4 of our 17,407 trades. Neither is wrong; the rule has no answer for an exact tie.
+happened on 4 of our 17,408 trades. Neither is wrong; the rule has no answer for an exact tie.
 
 A trade still open on the last day of your prices has no sale yet. Python's list and this check leave it out. RealTest's own list may still show it, with the reason
 "end of test" or "end of data".
@@ -104,7 +104,7 @@ index (SMI and OMX 30: none held). Any vendor works; the numbers will differ sli
 
 Each series starts where its history is clean (`prices.clean_start`): after the last gap over 10 calendar days
 and the last full year under 225 bars. That trims, for example, the CAC 40 ETF to 2013, IBEX 35 to 2009,
-FTSE MIB to 2011 and Belgium (EWK) to 2003. Dividends are added back in the run (`prices.total_return`); pence
+FTSE MIB to 2011 and Belgium (EWK) to 2003. Dividends are added back in the run (`prices.total_return`), one dated on a day without a price on the next day that has one; pence
 lines (MIDD) take GBP dividends × 100. The stored files are never changed.
 
 ## Steps (from this folder; `python` is the one in `venv`)
