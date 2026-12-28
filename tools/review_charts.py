@@ -41,41 +41,18 @@ def growth_chart(trades, base_mean, book, title, path):
     plt.close(fig)
 
 
-def autumn_chart(windows, base_short, path):
-    w = windows.with_columns(short=-pl.col("ret") - 0.0005)
-    fig, ax = plt.subplots(figsize=(9, 4.2), dpi=110)
-    ax.axvspan(1989.5, 2020.5, color=SHADE, label="years the author showed (1990-2020)")
-    colours = ["#2e9e44" if v > 0 else "#d63031" for v in w["short"]]
-    ax.bar(w["year"], w["short"] * 100, color=colours, width=0.8)
-    ax.axhline(base_short * 100, color=BASE, ls="--", lw=1.2, label="a short of any 15-day window, average")
-    ax.axhline(0, color="black", lw=0.5)
-    ax.set_title("I-037 Short the S&P 500 from 16 Sep to 9 Oct: each year's result, after costs", fontsize=11)
-    ax.set_ylabel("% per year")
-    ax.legend(frameon=False, fontsize=9, loc="lower left")
-    ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(path)
-    plt.close(fig)
-
-
 def charts():
     """(path, function, how to get its arguments) for every chart; each reads only its own study's files, when it is drawn."""
     read = lambda study, name: pl.read_csv(RT / study / name, try_parse_dates=True)
-    ci = "calendar_index_out"
     om_judged = lambda: json.loads((ROOT / "replications" / "outside_month" / "numbers.json").read_text(encoding="utf-8"))["windows"]["out of sample"]
-    i033 = lambda: pl.concat([read(ci, "python_I-033_SPY.csv"), read(ci, "python_I-033_QQQ.csv")]).select("date", "net")
     return [
         (IMG / "I-039" / "growth.png", growth_chart,
          lambda: (read("outside_month_out", "python_trades.csv").select("date", "net"), om_judged()["all_months_mean"],
                   (date(1993, 1, 1), date(2003, 12, 31)),
           "I-039 Outside month on the S&P 500, 1962-2026: buy for the next month")),
-        (IMG / "I-029" / "growth.png", growth_chart,
-         lambda: (read(ci, "python_I-029_QQQ.csv").select("date", "net"), 0.00045, (date(1999, 3, 10), date(2003, 6, 30)),
-          "I-029 QQQ after a month's last day falls 1% or more: close to next open")),
-        (IMG / "I-033" / "growth.png", growth_chart,
-         lambda: (i033(), 0.00048, (date(1993, 1, 1), date(2003, 12, 31)),
+        (IMG / "I-033" / "growth.png", growth_chart,                                 # not on the site; a missing file here must not stop the others
+         lambda: (read("four_down_out", "python_fourth_only.csv").select("net", date="entry"), 0.00048, (date(1993, 1, 1), date(2003, 12, 31)),
           "I-033 SPY and QQQ after the 4th straight down close: close to next close")),
-        (IMG / "I-037" / "years.png", autumn_chart, lambda: (read(ci, "python_I-037_autumn.csv"), -0.0062)),
     ]
 
 

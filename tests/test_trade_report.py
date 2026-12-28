@@ -74,7 +74,7 @@ def test_by_year_and_rolling_band():
 def test_the_band_starts_at_ten_trades():
     x = np.array([0.01, 0.03, -0.01, 0.02, 0.0, 0.05, -0.04, 0.01, 0.02, 0.03])
     band = lambda n: tr.rolling(pl.DataFrame({"entry": [date(2001 + i % 3, 1, 1 + i) for i in range(n)], "net": x[:n]}), years=3)
-    assert band(10)["hi"][0] - band(10)["mean"][0] == pytest.approx(1.96 * x.std(ddof=1) / np.sqrt(10))
+    assert band(10)["hi"][0] - band(10)["mean"][0] == pytest.approx(2.262 * x.std(ddof=1) / np.sqrt(10), rel=1e-3)      # Student's t, 9 degrees of freedom
     assert band(9)["n"][0] == 9 and band(9)["hi"][0] is None
 
 

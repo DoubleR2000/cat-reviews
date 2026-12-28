@@ -10,7 +10,7 @@ import polars as pl
 # The folders our own scripts and RealTest write to: {folder: (study, the command that fills it)}.
 RUN = "python run.py --live"
 MADE_BY = {"santa_out": ("santa_rally", RUN), "santa_sectors_out": ("santa_sectors", RUN), "gold_turn_out": ("gold_turn", RUN),
-           "outside_month_out": ("outside_month", RUN), "calendar_index_out": ("calendar_index", RUN),
+           "outside_month_out": ("outside_month", RUN), "month_end_panic_out": ("month_end_panic", RUN),
            "rsi_out": ("rsi_powerzones", RUN), "rsi_2026-12-05/rt": ("rsi_powerzones", RUN),
            "century_out": ("century_industry_trends", "python rt_export.py --live"),
            "century_latest_out": ("century_industry_trends", "python rt_export.py --live"),

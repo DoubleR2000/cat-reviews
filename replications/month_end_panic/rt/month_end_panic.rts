@@ -1,0 +1,46 @@
+Notes:
+	Altucher, Trade Like a Hedge Fund (Wiley, 2004), "The End of the Month Panic" -- ideas register I-029.
+	QQQ and SPY (our daily prices, copied 2026-12-05, split-adjusted, no dividends). The CSVs come from run.py --live.
+	Buy the close of a month's last trading day after a fall of 1% or more that day, sell at the next open. from_close measures the fall
+	from the close of the day before: the verdict was set on it. from_open measures it from the same day's open: it comes closer to the book.
+	The month's last day is found from the next bar's date, never from a price. 0.025% a side (0.05% round trip), as the Python run.
+
+Import:
+	DataSource:	CSV
+	DataPath:	?scriptpath?/../../../data/rt/index_2026-12-05/month_end_panic/
+	IncludeList:	QQQ, SPY
+	StartDate:	1993-01-01
+	EndDate:	Latest
+	SaveAs:	month_end_panic_etfs.rtd
+
+Settings:
+	DataFile:	month_end_panic_etfs.rtd
+	StartDate:	Earliest
+	EndDate:	Latest
+	AccountSize:	100000
+	DateDisplay:	yyyy-MM-dd
+	SaveTradesAs:	?scriptpath?/../../../data/rt/month_end_panic_out/trades.csv
+
+Data:
+	monthEnd:	Month[-1] <> Month or Year[-1] <> Year
+	// the last digits let in a fall of exactly 1% that rounding leaves a hair short
+	fellFromClose:	C / C[1] - 1 <= -0.009999
+	fellFromOpen:	C / O - 1 <= -0.009999
+
+Template:	one_night
+	Side:	Long
+	QtyType:	Value
+	Quantity:	20000
+	Commission:	0.00025 * Shares * FillPrice
+	AllowNoVolume:	True
+	EntryTime:	ThisClose
+	ExitRule:	1
+	ExitTime:	NextOpen
+
+Strategy:	from_close
+	Using:	one_night
+	EntrySetup:	monthEnd and fellFromClose
+
+Strategy:	from_open
+	Using:	one_night
+	EntrySetup:	monthEnd and fellFromOpen
