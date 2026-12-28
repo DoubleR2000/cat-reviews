@@ -5,7 +5,7 @@
 
 Each month, instead of the top five by six-month return, pick five of the ten at random and weight them exactly as
 the book does (long-only minimum variance, 60-day covariance). 1,000 such runs, seeded. All at the judged terms:
-next close, 0.10% a side. If momentum ranking adds something, the book's portfolio should beat most random runs.
+next close, 0.05% to buy and sell. If momentum ranking adds something, the book's portfolio should beat most random runs.
 Random picks change more funds each month, so they pay more: the same runs are also made without costs.
 Measured on Sharpe and on the judged gap over equal weight, 2007-06 -> 2014 and 2015 -> 2026-11.
 """

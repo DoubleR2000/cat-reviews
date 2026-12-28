@@ -6,7 +6,7 @@
 growth.png     Growth of $1: the book's portfolio, the ten held equally, 60/40 and US stocks, 2007-06 -> 2026-11.
 ladder.png     The book's ladder, one change at a time: Sharpe on the book's years and after.
 weights.png    What the portfolio actually held, month by month.
-costs.png      The judged edge at each cost a side, and where it reaches zero.
+costs.png      The judged edge at each cost to buy and sell, and where it reaches zero.
 grid.png       480 settings: Sharpe on the book's years against after; the book's setting marked.
 universes.png  1,000 random lists of 10 funds: the rule's Sharpe minus its own equal weight's, before and after.
 """
@@ -64,7 +64,7 @@ def growth(live):
     ax.yaxis.set_minor_formatter(lambda x, _: "")
     ax.axvline(BOOK_END, color=INK, ls="--", lw=0.8)
     ax.text(BOOK_END, ax.get_ylim()[1] * 0.92, "  the book's data ends", fontsize=8.5, va="top")
-    _style(ax, "Growth of $1, after 0.10% costs a side (log scale)", "$")
+    _style(ax, "Growth of $1, after 0.05% to buy and sell (log scale)", "$")
     ax.legend(frameon=False, fontsize=8.5, loc="upper left")
     _save(fig, "growth.png", live)
 
@@ -104,16 +104,16 @@ def weights(live):
 
 def costs(n, live):
     by = n["costs"]["by_cost"]
-    c = [float(k) * 100 for k in by]
+    c = [float(k) * 200 for k in by]              # each way -> to buy and sell
     e = [v["edge_year"] * 100 for v in by.values()]
     fig, ax = plt.subplots(figsize=(7, 3.8), dpi=110)
     ax.plot(c, e, marker="o", color=BLUE)
     ax.axhline(0, color="black", lw=0.5)
-    be = n["costs"]["break_even_cost_side"] * 100
+    be = n["costs"]["break_even_cost_side"] * 200
     ax.axvline(be, color=RED, ls="--", lw=1)
-    ax.text(be, max(e) * 0.9, f"  edge gone at {be:.2f}% a side", color=RED, fontsize=8.5)
-    _style(ax, "The judged edge after 2014, at each cost a side", "edge, % a year")
-    ax.set_xlabel("cost per side, % of what is traded")
+    ax.text(be, max(e) * 0.9, f"  edge gone at {be:.2f}%", color=RED, fontsize=8.5)
+    _style(ax, "The judged edge after 2014, at each cost to buy and sell", "edge, % a year")
+    ax.set_xlabel("cost to buy and sell, %")
     _save(fig, "costs.png", live)
 
 

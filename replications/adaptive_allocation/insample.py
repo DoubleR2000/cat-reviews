@@ -22,7 +22,7 @@ from data import monthly, wide  # noqa: E402
 
 CUT = date(2014, 12, 31)
 START = date(2007, 6, 1)
-COST = 0.001
+COST = 0.001                               # as PLAN.md had it when the 0.6159 scale was set
 
 
 def main():

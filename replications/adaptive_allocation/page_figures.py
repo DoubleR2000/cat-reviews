@@ -36,7 +36,7 @@ def pieces(n, r, bills):
         f"scaled down to {j['ratio']} of their size",
         f"after 2014 ({num(j['at_realised_ratio']['ratio'], 3)}), the gap is **{pct(j['at_realised_ratio']['edge_year'], 2, True)} a year,",
         f"t {num(j['at_realised_ratio']['t'])}**", f"Above {num(j['at_realised_ratio']['break_even_ratio'], 3)} it is negative",
-        f"in which the gap was largest, of the {j['months']}, and it is {pct(n['best_months']['without_best_5']['edge_year'], 2)} a year",
+        f"in which the gap was largest, of the {j['months']}, and it is {pct(n['best_months']['without_best_5']['edge_year'], 2, True)} a year",
         f"a 60/40 mix of US stocks and Treasuries {pct(simple['60% VTI / 40% IEF, monthly']['cagr'])} and US stocks alone {pct(lad['US stocks (VTI)']['ours'][AFTER]['cagr'])}",
         f"our rebuild grows at **{pct(book('35.7 top 5, minimum variance')['cagr'])} a year**",
         f"Equal weight grows at {pct(book('35.2 equal weight')['cagr'])} against",
@@ -47,7 +47,7 @@ def pieces(n, r, bills):
     ]
     m = n["month_end"]
     out += [f"the portfolio grew\n**{pct(per[AFTER]['aaa']['cagr'])} a year**. The ten funds held equally grew **{pct(per[AFTER]['ew']['cagr'])}**",
-            f"returned {pct(-j['not_scaled']['edge_year'], 2)} a year less than equal weight (t {num(j['not_scaled']['t'])})",
+            f"returned {pct(j['not_scaled']['edge_year'], 2)} a year more than equal weight (t {num(j['not_scaled']['t'])})",
             f"is {pct(m[AFTER]['aaa']['max_dd'])} on that measure",
             f"In {n['holdings']['months_one_fund_70pct_or_more']} of the {j['months']} months one fund was 70% or more of the portfolio, and the typical largest holding was "
             f"{pct(n['holdings']['median_largest'], 0)}"]
@@ -64,18 +64,18 @@ def pieces(n, r, bills):
         f"fell from {pct(per[BOOK_YEARS]['edge']['edge_year'], 2)} a year on the book's years to {pct(j['edge_year'], 2)} after",
         f"about **{costs['orders_a_year']:.0f} orders a year**", f"about **{costs['turnover_a_year']:.0f} times the portfolio a year**",
         f"turns over {simple['equal weight, every 1 month']['turnover_a_year']:.1f} times",
-        f"At about {pct(costs['break_even_cost_side'], 2)} a side the gap is gone",
+        f"At about {pct(2 * costs['break_even_cost_side'], 2)} to buy and sell the gap is gone",
         f"(as the book trades, but with our costs) | {pct(costs['signal_close_fill']['cagr'])} | {pct(costs['signal_close_fill']['edge_year'], 2, True)} | {num(costs['signal_close_fill']['t'])} |",
         *[f"| {label} after the signal | {pct(costs[k]['cagr'])} | {pct(costs[k]['edge_year'], 2, True)} | {num(costs[k]['t'])} |"
           for k, label in (("two_closes_later", "Two closes"), ("three_closes_later", "Three closes"))],
-        f"moves the gap by up to {pct(costs['signal_close_fill']['edge_year'] - costs['by_cost']['0.001']['edge_year'], 2)} a year",
+        f"moves the gap by up to {pct(costs['signal_close_fill']['edge_year'] - j['edge_year'], 2)} a year",
         f"| Next open | {pct(costs['next_open_fill']['cagr'])} | {pct(costs['next_open_fill']['edge_year'], 2, True)} | {num(costs['next_open_fill']['t'])} |",
         f"| Next close (judged) | {pct(aaa['cagr'])} | {pct(j['edge_year'], 2, True)} | {num(j['t'])} |",
         f"low | {pct(costs['worst_fill']['cagr'])} | {pct(costs['worst_fill']['edge_year'], 2)} | {num(costs['worst_fill']['t'])} |",
         f"the gap would be {pct(costs['half_way_to_worst_fill']['edge_year'], 2, True)} a year",
         f"At worst fills the after-2014 gap is {pct(costs['worst_fill']['edge_year'], 2)} a year",
     ]
-    for c, label in (("0.0", "None"), ("0.0005", "0.05%"), ("0.001", "0.10% (judged)"), ("0.0025", "0.25%")):
+    for c, label in (("0.0", "None"), ("0.00025", "0.05% (this page)"), ("0.0005", "0.10%"), ("0.001", "0.20% (the plan)"), ("0.0025", "0.50%")):
         v = costs["by_cost"][c]
         out.append(f"| {label} | {pct(v['edge_year'], 2, True)} | {num(v['t'])} |")
     for key, label in (("equal weight, every 1 month", "rebalanced every month"), ("equal weight, every 3 months", "every 3 months"),
@@ -278,7 +278,7 @@ NOT_CHECKED_HERE = ("the book's 15.0%, 8.8%, 1.60 and the chart readings 12.4% a
                     "16% (their texts); 16.6% (worked from the book's 15.0% and the chart's 12.4%); 68% Europe and "
                     "94% gold, 100% US stocks (the targets of rules.schedule at 2006-04-28 and 2009-11-30, printed by hand); "
                     "the Engines figures (735 trades and 2 left out: your_prices.py --compare, which "
-                    "fails on a difference); 0.87% and +2.95% (the COSTS block, checked above as the cost table)")
+                    "fails on a difference); 0.22% and +2.95% (the COSTS block, checked above as the cost table)")
 
 
 def pieces_settling(r):
