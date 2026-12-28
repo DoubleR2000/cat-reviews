@@ -64,6 +64,35 @@ On the made-up prices, add `made_up` before `--compare`. It says `Python and Rea
 weight. The script buys whole shares, so a weight may be off by about one share. Weights under 0.05% are left out of Python's list; RealTest may buy a few shares of them.
 A trade still open on the last day doesn't count.
 
+## The C program (you don't need it)
+
+We first said RealTest's own script couldn't work out these weights. We were wrong: `rt/your_prices.rts` does. The C program we wrote because of that mistake is still here, in `rt_c/`, for
+anyone who wants to see how one plugs into RealTest. It makes the same trades. RealTest's maker says this feature is for experienced programmers: a faulty C program can crash RealTest.
+
+1. **Get Microsoft's C compiler.** Install Visual Studio Community or Build Tools from visualstudio.microsoft.com, and tick **Desktop development with C++**. We used Build Tools 2026.
+2. **Build it.** In PowerShell, from this folder:
+
+   `.\rt_c\build.cmd`
+
+   If RealTest isn't in its usual place, name its folder: `.\rt_c\build.cmd "D:\My RealTest"`. The build ends with `Built rtdll.dll`.
+3. **Give it to RealTest.** Close RealTest first. It loads one file called `rtdll.dll`, so if you already have your own there, keep a copy of it.
+
+   `Copy-Item rt_c\rtdll.dll "$env:SystemDrive\RealTest"`
+
+   If you once changed `UserDllPath` in `realtest.ini`, copy it to that folder instead.
+4. **Run it.** Open `rt_c/your_prices_c.rts`, Import, and Test. It reads the same price files as the plain script, and the same two slashes switch it to the made-up prices. With another number
+   of files, change `funds` and the 10 in `#repeat i from 1 to 10`. Change only one, and ours listed no trades.
+5. **Check it.** On the made-up prices this says `AGREE on 279 trades`:
+
+   `..\..\venv\Scripts\python.exe your_prices.py made_up --compare rt_c\your_prices_c_trades.csv`
+
+   For your own prices, leave out `made_up`.
+
+If RealTest says `rtdll.dll could not be loaded or has no DllDataCalc function`, step 3 didn't happen, or the file went to another folder. To undo it all, delete `rtdll.dll` from RealTest's folder.
+
+On our own series, from `rt_c/`: `python check_rt.py` tries the C program without RealTest on ten settings. `python rt_export.py --live`, then `aaa.rts` in RealTest, then `python compare_rt.py`
+repeats the run we first published. Make the folder `data/rt/aaa_out/` first.
+
 The rest of this page repeats our own study, which needs the series below. The `data/` paths start from the `cat-reviews` folder; make the folders yourself.
 
 ## Data you need (not included)
@@ -98,4 +127,4 @@ Each script prints its results. Those marked `--live` write their file only when
 
 For RealTest on our own series, we put each fund's closes with the dividends added back in `data/my_funds/` and ran `rt/your_prices.rts`.
 
-Files: `your_prices.py` and `rt/your_prices.rts` (your prices), `rules.py` (the rule), `data.py` (reading our series), `PLAN.md` (the verdict lines, written before the run).
+Files: `your_prices.py` and `rt/your_prices.rts` (your prices), `rules.py` (the rule), `rt_c/` (the C program), `data.py` (reading our series), `PLAN.md` (the verdict lines, written before the run).
