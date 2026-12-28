@@ -32,7 +32,7 @@ python your_prices.py
 
 It prints the weights set at the last finished month's end, then the portfolio beside all your funds held equally: growth a year, swings,
 Sharpe ratio, worst fall and how much is traded. On the made-up prices it counts 279 finished trades. `--cost` is for buying and selling
-together, in percent (0.05 as shipped, 0.025 each way). `--from 2015-01-01` starts the summary there. The book's own prices end in 2014, so judge the rule on
+together, in percent (0.10 as shipped, 0.05 each way). `--from 2015-01-01` starts the summary there. The book's own prices end in 2014, so judge the rule on
 the years after. `--help` lists the options.
 
 ## Run it in RealTest

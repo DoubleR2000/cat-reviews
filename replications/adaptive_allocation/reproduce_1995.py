@@ -122,7 +122,7 @@ def main(live):
         a, b = out["ladder"][name][FULL_NAME], out["ladder_with_cash"][name][FULL_NAME]
         print(f"    {name:30} {a['cagr']:6.1%} -> {b['cagr']:6.1%}, Sharpe {a['sharpe']:.2f} -> {b['sharpe']:.2f}")
     ew_after = run.equal_weight(closes.filter(pl.col("date") >= date(2007, 1, 1)))   # all ten trade
-    print("\n35.7 UNDER EACH READING: book's basis 1995-2014; after the book on the judged terms (next close, 0.05% to buy and sell)")
+    print("\n35.7 UNDER EACH READING: book's basis 1995-2014; after the book on the judged terms (next close, 0.05% each way)")
     for name, kw in READINGS.items():
         kw = {"weigher": "min_variance", **kw}
         daily = book_basis(closes, 5, **kw)

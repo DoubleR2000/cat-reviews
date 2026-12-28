@@ -22,7 +22,7 @@ from data import monthly, wide  # noqa: E402
 
 OUT = HERE.parents[1] / "data" / "rt" / "aaa_out"
 FILES = HERE.parents[1] / "docs" / "files" / "I-065"           # published with the review
-COST, LAG = 0.00025, 1                     # 0.05% to buy and sell, 0.025% each way; the next close
+COST, LAG = 0.0005, 1                      # 0.05% to buy and 0.05% to sell; the next close
 PLAN_COST = 0.001                          # PLAN.md had 0.10% each way, for a spread the closing auction doesn't charge
 RATIO = 0.6159                             # PLAN.md: the baseline's scale, fixed from 2007-06 -> 2014-12
 BAR = 2.73                                 # tools/bar.py 16
@@ -165,7 +165,7 @@ def main(live):
     print(f"  holds on average {np.mean(held):.1f} funds over 2%; 3 or fewer in {np.mean(np.array(held) <= 3):.0%} "
           f"of months; without the best 5 months: edge {n['best_months']['without_best_5']['edge_year']:+.2%}")
 
-    # 1. The ladder: the book's basis (signal close, no costs) and ours (next close, 0.05% to buy and sell)
+    # 1. The ladder: the book's basis (signal close, no costs) and ours (next close, 0.05% each way)
     n["ladder"] = {}
     runs = {"US stocks (VTI)": {"book": equal_weight(closes, names=["VTI"], cost=0.0, lag=0),
                                 "ours": equal_weight(closes, names=["VTI"])}}
@@ -193,7 +193,7 @@ def main(live):
     # 3. Costs and fills
     n["costs"] = {"orders_a_year": orders_a_year(targets, JUDGED), "turnover_a_year": turnover_a_year(aaa, JUDGED),
                   "by_cost": {}}
-    for c in (0.0, COST, 0.0005, PLAN_COST, 0.0025):
+    for c in (0.0, COST, PLAN_COST, 0.0025):
         e = edge(strategy(closes, cost=c)[0], equal_weight(closes, cost=c), JUDGED)
         n["costs"]["by_cost"][str(c)] = {"edge_year": e["edge_year"], "t": e["t"],
                                          "cagr": stats(strategy(closes, cost=c)[0], JUDGED)["cagr"]}
@@ -203,9 +203,9 @@ def main(live):
         moved = strategy(closes, lag=lag)[0]
         n["costs"][name] = {**edge(moved, equal_weight(closes, lag=lag), JUDGED), "cagr": stats(moved, JUDGED)["cagr"]}
     print(f"\nCOSTS: {n['costs']['orders_a_year']:.0f} orders a year, turnover {n['costs']['turnover_a_year']:.0%} "
-          f"a year; break-even {2 * n['costs']['break_even_cost_side']:.2%} to buy and sell")
+          f"a year; break-even {n['costs']['break_even_cost_side']:.2%} each way")
     for c, v in n["costs"]["by_cost"].items():
-        print(f"  {2 * float(c):.2%} to buy and sell: CAGR {v['cagr']:.1%}, edge {v['edge_year']:+.2%} (t {v['t']:.2f})")
+        print(f"  {float(c):.2%} each way: CAGR {v['cagr']:.1%}, edge {v['edge_year']:+.2%} (t {v['t']:.2f})")
     for name in ("signal_close_fill", "two_closes_later", "three_closes_later"):
         e = n["costs"][name]
         print(f"  {name.replace('_', ' ')}: CAGR {e['cagr']:.1%}, edge {e['edge_year']:+.2%} (t {e['t']:.2f})")

@@ -47,7 +47,7 @@ def pieces(n, r, bills):
     ]
     m = n["month_end"]
     out += [f"the portfolio grew\n**{pct(per[AFTER]['aaa']['cagr'])} a year**. The ten funds held equally grew **{pct(per[AFTER]['ew']['cagr'])}**",
-            f"returned {pct(j['not_scaled']['edge_year'], 2)} a year more than equal weight (t {num(j['not_scaled']['t'])})",
+            f"is the same: {pct(j['not_scaled']['edge_year'], 2)} a year between them (t {num(j['not_scaled']['t'])})",
             f"is {pct(m[AFTER]['aaa']['max_dd'])} on that measure",
             f"In {n['holdings']['months_one_fund_70pct_or_more']} of the {j['months']} months one fund was 70% or more of the portfolio, and the typical largest holding was "
             f"{pct(n['holdings']['median_largest'], 0)}"]
@@ -64,7 +64,7 @@ def pieces(n, r, bills):
         f"fell from {pct(per[BOOK_YEARS]['edge']['edge_year'], 2)} a year on the book's years to {pct(j['edge_year'], 2)} after",
         f"about **{costs['orders_a_year']:.0f} orders a year**", f"about **{costs['turnover_a_year']:.0f} times the portfolio a year**",
         f"turns over {simple['equal weight, every 1 month']['turnover_a_year']:.1f} times",
-        f"At about {pct(2 * costs['break_even_cost_side'], 2)} to buy and sell the gap is gone",
+        f"At about {pct(costs['break_even_cost_side'], 2)} each way the gap is gone",
         f"(as the book trades, but with our costs) | {pct(costs['signal_close_fill']['cagr'])} | {pct(costs['signal_close_fill']['edge_year'], 2, True)} | {num(costs['signal_close_fill']['t'])} |",
         *[f"| {label} after the signal | {pct(costs[k]['cagr'])} | {pct(costs[k]['edge_year'], 2, True)} | {num(costs[k]['t'])} |"
           for k, label in (("two_closes_later", "Two closes"), ("three_closes_later", "Three closes"))],
@@ -75,7 +75,7 @@ def pieces(n, r, bills):
         f"the gap would be {pct(costs['half_way_to_worst_fill']['edge_year'], 2, True)} a year",
         f"At worst fills the after-2014 gap is {pct(costs['worst_fill']['edge_year'], 2)} a year",
     ]
-    for c, label in (("0.0", "None"), ("0.00025", "0.05% (this page)"), ("0.0005", "0.10%"), ("0.001", "0.20% (the plan)"), ("0.0025", "0.50%")):
+    for c, label in (("0.0", "None"), ("0.0005", "0.05% (this page)"), ("0.001", "0.10% (the plan)"), ("0.0025", "0.25%")):
         v = costs["by_cost"][c]
         out.append(f"| {label} | {pct(v['edge_year'], 2, True)} | {num(v['t'])} |")
     for key, label in (("equal weight, every 1 month", "rebalanced every month"), ("equal weight, every 3 months", "every 3 months"),
@@ -107,14 +107,13 @@ def pieces(n, r, bills):
         f"had a Sharpe of {num(g['best_in_book_years']['book'])} then and {num(g['best_in_book_years']['after'])} afterwards",
         f"**{g['counts']['best_book_beats_after']}** of the {g['runs']}",
         f"(median Sharpe {num(med['mom']['189'])} against {num(med['mom']['21'])} and {num(med['mom']['63'])})",
-        f"({num(min(med['top'][k] for k in '4567'))}–{num(max(med['top'][k] for k in '4567'))} against "
-        f"{num(min(med['top'][k] for k in '23'))}–{num(max(med['top'][k] for k in '23'))})",
+        "(" + " against ".join("–".join(dict.fromkeys(num(f(med["top"][k] for k in ks)) for f in (min, max))) for ks in ("4567", "23")) + ")",
         f"We drew {u['draws']:,} random lists of ten from {len(u['pool'])} US-listed funds",
         f"of the same ten in {u['counts']['aaa_beats_own_ew']['book']} of the {u['draws']:,} lists",
         f"did so in {u['counts']['aaa_beats_own_ew']['after']} of {u['draws']:,}",
         f"on **{u['counts']['book_universe_beats']['book']}** of the random lists in the book's years and on\n  "
         f"**{u['counts']['book_universe_beats']['after']}** after",
-        f"After 2014 the rule's Sharpe on them ({num(u['book_universe']['aaa']['after'])}) was close to holding the same ten\n  equally "
+        f"After 2014 the rule's Sharpe on them ({num(u['book_universe']['aaa']['after'])}) was a little above holding the same ten\n  equally "
         f"({num(u['book_universe']['ew']['after'])})",
         f"they beat **{u['counts']['book_list_held_equally_beats']['book']}** of the {u['draws']:,} lists held equally in the book's years, and "
         f"**{u['counts']['book_list_held_equally_beats']['after']}** after",
@@ -278,7 +277,7 @@ NOT_CHECKED_HERE = ("the book's 15.0%, 8.8%, 1.60 and the chart readings 12.4% a
                     "16% (their texts); 16.6% (worked from the book's 15.0% and the chart's 12.4%); 68% Europe and "
                     "94% gold, 100% US stocks (the targets of rules.schedule at 2006-04-28 and 2009-11-30, printed by hand); "
                     "the Engines figures (735 trades and 2 left out: your_prices.py --compare, which "
-                    "fails on a difference); 0.22% and +2.95% (the COSTS block, checked above as the cost table)")
+                    "fails on a difference); 0.44% and +2.95% (the COSTS block, checked above as the cost table)")
 
 
 def pieces_settling(r):

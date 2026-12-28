@@ -97,7 +97,7 @@ def ulrich_years(closes):
     """Growth a year over the years Ulrich extended his rebuild to: on the book's terms, and with our fills and costs."""
     return {name: {"aaa": run.stats(run.strategy(closes, lag=lag, cost=cost)[0], ULRICH)["cagr"],
                    "ew": run.stats(run.equal_weight(closes, lag=lag, cost=cost), ULRICH)["cagr"]}
-            for name, lag, cost in (("the signal close, no costs", 0, 0.0), ("the next close, 0.05% to buy and sell", run.LAG, run.COST))}
+            for name, lag, cost in (("the signal close, no costs", 0, 0.0), ("the next close, 0.05% each way", run.LAG, run.COST))}
 
 
 def fall_by_fund(closes, targets, first, last):

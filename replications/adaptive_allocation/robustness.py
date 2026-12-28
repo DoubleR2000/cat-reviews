@@ -7,7 +7,7 @@
    signal is taken (0, 5, 10, 15). The book's setting (126, 5, 60, 0) is one point in it.
 8. Random universes: 1,000 draws of 10 funds from the 35 in wider.csv (the book's 10 plus 25 US-listed ETFs
    trading by 2006), each run with the book's rule and beside its own equal weight.
-All runs: next close, 0.05% to buy and sell, as the judged line. Periods: 2007-06 -> 2014 and 2015 -> 2026-11.
+All runs: next close, 0.05% each way, as the judged line. Periods: 2007-06 -> 2014 and 2015 -> 2026-11.
 """
 import itertools
 import json
