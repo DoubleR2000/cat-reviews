@@ -1,0 +1,25 @@
+ticker,group,market
+XLRE,Sectors,Real Estate
+XLC,Sectors,Communication Services
+SOXX,Industries,Semiconductors
+SMH,Industries,Semiconductors
+IBB,Industries,Biotech
+XBI,Industries,Biotech (equal weight)
+KRE,Industries,Regional banks
+KBE,Industries,Banks
+XHB,Industries,Homebuilders
+ITB,Industries,Home construction
+XRT,Industries,Retail
+XME,Industries,Metals and mining
+XOP,Industries,Oil and gas exploration
+OIH,Industries,Oil services
+GDX,Industries,Gold miners
+ITA,Industries,Aerospace and defence
+IHI,Industries,Medical devices
+KIE,Industries,Insurance
+IYR,Industries,US real estate
+VGT,Industries,Information technology
+IGV,Industries,Software
+TAN,Industries,Solar
+ICLN,Industries,Clean energy
+JETS,Industries,Airlines

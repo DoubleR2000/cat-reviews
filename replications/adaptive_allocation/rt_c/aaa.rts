@@ -4,7 +4,6 @@ Notes:
 	At each month's last close the library ranks the ten funds by 126-day return, keeps the top five and weighs
 	them for the lowest expected swings over 60 days; the script trades those weights at the next close.
 	Change the arguments of DllDataCalc("aaa", ...) to change the rule; aaa_rt.c lists every argument and output.
-	RealTest keeps DllDataCalc results between runs: after rebuilding the library, reload the data file.
 	The price files come from rt_export.py --live (dividends added back); compare_rt.py checks the trades.
 
 Import:

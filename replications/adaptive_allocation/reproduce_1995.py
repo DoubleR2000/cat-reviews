@@ -83,17 +83,28 @@ def book_basis(closes, top_n, weigher, cov_days=60, vol_days=None, mom_days=126,
     return rules.backtest(closes, targets, cost, lag, cash=cash)
 
 
+def legs(daily, days=(date(2009, 12, 2), date(2009, 12, 31), date(2010, 2, 8))):
+    """The second of the two worst falls, cut at the month end inside it: each leg, then the whole."""
+    def fall(a, b):
+        return float((1 + daily.filter((pl.col("date") > a) & (pl.col("date") <= b))["ret"]).product() - 1)
+    top, middle, low = days
+    return {"to the month end": fall(top, middle), "after it": fall(middle, low), "whole": fall(top, low)}
+
+
 def main(live):
     closes = closes_1995()
     print(f"Data {closes['date'][0]} -> {closes['date'][-1]}; RWX from "
           f"{closes.filter(pl.col('RWX').is_not_null())['date'][0]}")
-    out = {"ladder": {}, "readings": {}, "ladder_with_cash": {}}
+    out = {"ladder": {}, "ladder_month_end": {}, "readings": {}, "ladder_with_cash": {}}
     bills = proxies.bill_rate(closes["date"])
     for name, (top_n, w) in run.LADDER.items():
         daily = book_basis(closes, top_n, w)
         out["ladder"][name] = {p: run.stats(daily, per) for p, per in PERIODS.items()}
+        out["ladder_month_end"][name] = {p: run.month_end_stats(daily, per) for p, per in PERIODS.items()}
         paid = book_basis(closes, top_n, w, cash=bills)
         out["ladder_with_cash"][name] = {p: run.stats(paid, per) for p, per in PERIODS.items()}
+    out["fall_of_2009_10"] = legs(book_basis(closes, 5, "min_variance"))
+    print(f"\nFALL of 2009-10, daily closes: {out['fall_of_2009_10']}")
     print("\nLADDER, book's basis: ours (CAGR / Sharpe / worst fall) beside the book's 1995-2014")
     for p in PERIODS:
         print(f"  {p}")
@@ -101,13 +112,17 @@ def main(live):
             ref = BOOK[name] if p == list(PERIODS)[0] else None
             print(f"    {name:30} {s['cagr']:6.1%} {s['sharpe']:5.2f} {s['max_dd']:7.1%}"
                   + (f"   book {ref[0]:.1%} {ref[1]:.2f} {ref[2]:.1%}" if ref else ""))
+    print("\n  the same at month ends, 1995-2014 (growth / growth over swings / worst fall between month ends)")
+    for name in run.LADDER:
+        s, ref = out["ladder_month_end"][name][FULL_NAME], BOOK[name]
+        print(f"    {name:30} {s['cagr']:6.1%} {s['sharpe']:5.2f} {s['max_dd']:7.1%}   book {ref[0]:.1%} {ref[1]:.2f} {ref[2]:.1%}")
     print(f"  primer, 35.7 (1995 to its date): {PRIMER_357[0]:.1%} {PRIMER_357[1]:.2f} {PRIMER_357[2]:.0%}")
     print("\nWITH INTEREST ON CASH (13-week T-bill), 1995-2014, book's basis")
     for name in run.LADDER:
         a, b = out["ladder"][name][FULL_NAME], out["ladder_with_cash"][name][FULL_NAME]
         print(f"    {name:30} {a['cagr']:6.1%} -> {b['cagr']:6.1%}, Sharpe {a['sharpe']:.2f} -> {b['sharpe']:.2f}")
     ew_after = run.equal_weight(closes.filter(pl.col("date") >= date(2007, 1, 1)))   # all ten trade
-    print("\n35.7 UNDER EACH READING: book's basis 1995-2014; after the book on the judged terms (next close, 0.10%)")
+    print("\n35.7 UNDER EACH READING: book's basis 1995-2014; after the book on the judged terms (next close, 0.05% each way)")
     for name, kw in READINGS.items():
         kw = {"weigher": "min_variance", **kw}
         daily = book_basis(closes, 5, **kw)

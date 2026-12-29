@@ -7,9 +7,10 @@ One stated case: a US investor in a taxable account. Each fund is held in lots, 
 on a lot held a year or less is taxed at SHORT (37%, the top federal rate on ordinary income), on a longer-held
 lot at LONG (20%). Each calendar year's short- and long-term results are netted the way the US rules net them, and
 a net loss is carried forward. The tax is paid at the year's end out of every holding in proportion (that sale's
-own gain is not taxed again). Not modelled: dividends (taxed each year in every portfolio alike), state tax, the
-3.8% investment-income tax, wash sales, trading costs, money left uninvested (it earns nothing here).
-Every portfolio trades at the close after each signal, as run.py does.
+own gain is not taxed again). The prices have the dividends in them, so a dividend is taxed here as part of the gain
+when the lot is sold, not in the year it is paid and not at its own rate. Not modelled: state tax, the 3.8%
+investment-income tax, wash sales, trading costs, money left uninvested (it earns nothing here).
+Every portfolio starts on the same day and trades at the close after each signal, as run.py does.
 """
 import json
 import sys
@@ -143,9 +144,11 @@ def main(live):
     closes = wide(pl.read_csv(HERE / "markets.csv"))
     names = rules.assets(closes)
     ends = run.month_ends(closes)
-    portfolios = {"the book's portfolio (35.7)": rules.schedule(closes, 5, 126, 60, "min_variance", dates=ends),
-                  "ten funds equally, monthly": {d: {a: 0.1 for a in names} for d in ends},
-                  "ten funds equally, yearly": {d: {a: 0.1 for a in names} for d in ends if d.month == 12}}
+    book = rules.schedule(closes, 5, 126, 60, "min_variance", dates=ends)
+    start = min(book)                                       # the ranking needs six months of prices; the others wait for it
+    portfolios = {"the book's portfolio (35.7)": book,
+                  "ten funds equally, monthly": {d: {a: 0.1 for a in names} for d in ends if d >= start},
+                  "ten funds equally, yearly": {d: {a: 0.1 for a in names} for d in ends if d == start or (d > start and d.month == 12)}}
     out = {}
     for name, targets in portfolios.items():
         out[name] = {}

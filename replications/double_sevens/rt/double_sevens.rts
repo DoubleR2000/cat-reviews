@@ -1,0 +1,108 @@
+{ Where the prices come from. Left as it is, the script reads your own files in the folder data/my_prices.
+  To take SPY from Yahoo instead, delete the two slashes on the next line. }
+//#define	yahoo
+
+Notes:
+	I-073 Double 7's (Connors & Alvarez, Short Term Trading Strategies That Work, 2009, ch. 10). Needs no Python.
+	Above the 200-day average, a close at or below the lowest of the last 7 closes (today included) buys at the next
+	open; a close at or above the highest of the last 7 closes sells at the next open. 0.05% of the trade is charged a side.
+	The benchmark ordinary_stretch is the review's yardstick: it buys one share after every close above the 200-day
+	average and sells it `hold` days later, free of cost. Edge = the average trade less the average ordinary stretch.
+	1. Put one CSV per fund in data/my_prices, named after it (SPY.csv), with Date, Open, High, Low and Close.
+	   For dividends to count, either all four prices are dividend-adjusted or there is also an Adj Close column.
+	2. Import, then Test. The Results window shows both averages and the edge; the trades are also saved in
+	   double_sevens_trades.csv beside this script.
+	The account is shared equally between the funds that have prices that day.
+	Dates written day first: add the line CSVDateFmt: DMY under the DataPath line that ends in my_prices/.
+	Without it such a file gave no error in our test, only wrong results.
+	The switches us_funds and class_funds read the two sets of files compare.py writes for the check of both engines.
+
+Import:
+#ifdef	yahoo
+	DataSource:	Yahoo
+	Adjustment:	TotalReturn
+	IncludeList:	SPY
+#else
+	DataSource:	CSV
+#ifdef	us_funds
+	DataPath:	?scriptpath?/../../../data/rt/d7_rt/
+#else
+#ifdef	class_funds
+	DataPath:	?scriptpath?/../../../data/rt/d7_rt_classes/
+#else
+	DataPath:	?scriptpath?/../../../data/my_prices/
+#endif
+#endif
+#endif
+	StartDate:	1993-01-01
+	EndDate:	Latest
+	SaveAs:	double_sevens.rtd
+
+Settings:
+	DataFile:	double_sevens.rtd
+#ifdef	us_funds
+	StartDate:	1993-01-01
+	SaveTradesAs:	?scriptpath?/double_sevens_trades_us.csv
+#else
+#ifdef	class_funds
+	StartDate:	1993-01-01
+	SaveTradesAs:	?scriptpath?/double_sevens_trades_classes.csv
+#else
+	StartDate:	2008-01-01
+	SaveTradesAs:	?scriptpath?/double_sevens_trades.csv
+#endif
+#endif
+	EndDate:	Latest
+	AccountSize:	100000
+	EndOfTestExits:	False
+	KeepTrades:	Strategy
+	DateDisplay:	yyyy-MM-dd
+	SaveTestListAs:	?scriptpath?/double_sevens_results.csv
+
+Parameters:
+	// days an ordinary stretch lasts: the middle holding time of the trades (6 for SPY)
+	hold:	6
+	// cost of each side, in % of the trade
+	costSide:	0.05
+
+Data:
+	up:	C > MA(C, 200)
+	low7:	C <= Lowest(C, 7)
+	high7:	C >= Highest(C, 7)
+	funds:	#Count C
+
+Strategy:	double_sevens
+	Side:	Long
+	QtyType:	Percent
+	Quantity:	100 / funds
+	// parts of a share, so that no trade is lost to rounding; 1 means whole shares
+	QtyRound:	0.0001
+	Commission:	costSide / 100 * Shares * FillPrice
+	EntrySetup:	up and low7
+	EntryTime:	NextOpen
+	ExitRule:	high7
+	ExitTime:	NextOpen
+
+Benchmark:	ordinary_stretch
+	Side:	Long
+	QtyType:	Shares
+	Quantity:	1
+	MaxSameSym:	hold + 1
+	EntrySetup:	up
+	EntryTime:	NextOpen
+	ExitRule:	BarsHeld >= hold
+	ExitTime:	NextOpen
+
+Results:
+	_periods:	S.Number - S.First + 1
+	// the strategy is summed from its first entry (S.First), the yardstick over every period of the test
+	_stretches:	Sum(Extern(@ordinary_stretch, S.Exits), S.Number)
+	_ordinary:	Sum(Extern(@ordinary_stretch, S.TradePct), S.Number) / _stretches
+	Exits:	{#|"Trades"}	Sum(S.Exits, _periods)
+	Winners:	{%1}	Sum(S.Wins, _periods) / Exits
+	AvgTrade:	{%2}	Sum(S.TradePct, _periods) / Exits
+	Stretches:	{#|}	_stretches
+	Ordinary:	{%2}	_ordinary
+	Edge:	{%2}	AvgTrade - _ordinary
+	ProfitFactor:	{#2}	Sum(S.WinAmt, _periods) / Sum(S.LossAmt, _periods)
+	MaxDD:	{%1}	-S.MaxDDPct

@@ -22,7 +22,8 @@ from data import monthly, wide  # noqa: E402
 
 OUT = HERE.parents[1] / "data" / "rt" / "aaa_out"
 FILES = HERE.parents[1] / "docs" / "files" / "I-065"           # published with the review
-COST, LAG = 0.001, 1                       # PLAN.md: 0.10% a side, the next close
+COST, LAG = 0.0005, 1                      # 0.05% to buy and 0.05% to sell; the next close
+PLAN_COST = 0.001                          # PLAN.md had 0.10% each way, for a spread the closing auction doesn't charge
 RATIO = 0.6159                             # PLAN.md: the baseline's scale, fixed from 2007-06 -> 2014-12
 BAR = 2.73                                 # tools/bar.py 16
 BOOK = (date(2007, 6, 1), date(2015, 1, 1))
@@ -60,6 +61,16 @@ def stats(daily, period):
     return {k: s[k] for k in KEEP}
 
 
+def month_end_stats(daily, period):
+    """The book's yardstick: one value a month. Growth a year, swings of the monthly returns, growth over swings (the
+    book's Sharpe ratio), and the worst fall between month ends."""
+    r = month_returns(daily, period)
+    wealth = np.concatenate([[1.0], np.cumprod(1 + r)])
+    grown, swings = float(wealth[-1] ** (12 / len(r)) - 1), float(r.std(ddof=1) * np.sqrt(12))
+    return {"cagr": grown, "vol": swings, "sharpe": grown / swings,
+            "max_dd": float((wealth / np.maximum.accumulate(wealth) - 1).min())}
+
+
 def month_returns(daily, period):
     return monthly(perf.between(daily, *period))["r"].to_numpy()
 
@@ -88,10 +99,16 @@ def orders_a_year(targets, period):
     dates = sorted(d for d in targets if period[0] <= d < period[1])
     prev, n = set(), 0
     for d in dates:
-        now = {a for a, w in targets[d].items() if w > 0}
+        now = {a for a, w in targets[d].items() if w >= rules.CRUMB}
         n += len(prev | now)
         prev = now
     return n / ((period[1] - period[0]).days / 365.25)
+
+
+def weights_held(targets, period):
+    """The weights held in each month of `period`: a month's weights are set at the last close of the month before."""
+    after = lambda d: date(d.year + d.month // 12, d.month % 12 + 1, 1)
+    return [w for d, w in sorted(targets.items()) if period[0] <= after(d) < period[1]]
 
 
 def turnover_a_year(daily, period):
@@ -127,18 +144,28 @@ def main(live):
           f"t {at_realised['t']:.2f}; the edge is zero at a ratio of {a_m.mean() / e_m.mean():.3f}")
 
     # How many funds it really holds, and how much of the judged edge rests on its best months (standard 17)
-    held = [sum(w > 0.02 for w in t.values()) for d, t in targets.items() if JUDGED[0] <= d < JUDGED[1]]
+    held = [sum(w > 0.02 for w in t.values()) for t in weights_held(targets, JUDGED)]
     a_m, e_m = (monthly(perf.between(x, *JUDGED))["r"].to_numpy() for x in (aaa, ew))
     d_m = np.sort(a_m - RATIO * e_m)
     n["holdings"] = {"mean_funds_over_2pct": float(np.mean(held)),
                      "share_months_3_or_fewer": float(np.mean(np.array(held) <= 3))}
+    largest = np.array([max(t.values()) for t in weights_held(targets, JUDGED)])
+    n["holdings"] |= {"months_one_fund_70pct_or_more": int((largest >= 0.70).sum()), "median_largest": float(np.median(largest)),
+                      "largest_ever": {"signal": str(max(targets, key=lambda d: max(targets[d].values()))),
+                                       "weight": float(max(max(t.values()) for t in targets.values()))}}
+    plain = a_m - e_m
+    n["judged"]["not_scaled"] = {"edge_year": float(plain.mean() * 12), "t": float(plain.mean() / plain.std(ddof=1) * np.sqrt(len(plain)))}
+    n["month_end"] = {p: {"aaa": month_end_stats(aaa, per), "ew": month_end_stats(ew, per)} for p, per in PERIODS.items()}
+    print(f"  one fund at 70% or more in {(largest >= 0.70).sum()} of {len(largest)} months, typical largest {np.median(largest):.0%}; "
+          f"no scale at all: {n['judged']['not_scaled']['edge_year']:+.2%} a year, t {n['judged']['not_scaled']['t']:.2f}; "
+          f"worst fall at month ends {n['month_end']['2015 to 2026-11 (after the book)']['aaa']['max_dd']:.1%}")
     n["best_months"] = {f"without_best_{k}": {"edge_year": float(d_m[:-k].mean() * 12),
                                               "t": float(d_m[:-k].mean() / d_m[:-k].std(ddof=1) * np.sqrt(len(d_m) - k))}
                         for k in (3, 5, 10)}
     print(f"  holds on average {np.mean(held):.1f} funds over 2%; 3 or fewer in {np.mean(np.array(held) <= 3):.0%} "
           f"of months; without the best 5 months: edge {n['best_months']['without_best_5']['edge_year']:+.2%}")
 
-    # 1. The ladder: the book's basis (signal close, no costs) and ours (next close, 0.10% a side)
+    # 1. The ladder: the book's basis (signal close, no costs) and ours (next close, 0.05% each way)
     n["ladder"] = {}
     runs = {"US stocks (VTI)": {"book": equal_weight(closes, names=["VTI"], cost=0.0, lag=0),
                                 "ours": equal_weight(closes, names=["VTI"])}}
@@ -166,25 +193,30 @@ def main(live):
     # 3. Costs and fills
     n["costs"] = {"orders_a_year": orders_a_year(targets, JUDGED), "turnover_a_year": turnover_a_year(aaa, JUDGED),
                   "by_cost": {}}
-    for c in (0.0, 0.0005, 0.001, 0.0025):
+    for c in (0.0, COST, PLAN_COST, 0.0025):
         e = edge(strategy(closes, cost=c)[0], equal_weight(closes, cost=c), JUDGED)
         n["costs"]["by_cost"][str(c)] = {"edge_year": e["edge_year"], "t": e["t"],
                                          "cagr": stats(strategy(closes, cost=c)[0], JUDGED)["cagr"]}
-    e0, e1 = n["costs"]["by_cost"]["0.0"]["edge_year"], n["costs"]["by_cost"]["0.001"]["edge_year"]
-    n["costs"]["break_even_cost_side"] = 0.001 * e0 / (e0 - e1) if e0 > e1 else float("inf")
-    same_close = edge(strategy(closes, lag=0)[0], equal_weight(closes, lag=0), JUDGED)
-    n["costs"]["signal_close_fill"] = same_close
+    e0, e1 = n["costs"]["by_cost"]["0.0"]["edge_year"], n["costs"]["by_cost"][str(PLAN_COST)]["edge_year"]
+    n["costs"]["break_even_cost_side"] = PLAN_COST * e0 / (e0 - e1) if e0 > e1 else float("inf")
+    for name, lag in (("signal_close_fill", 0), ("two_closes_later", 2), ("three_closes_later", 3)):
+        moved = strategy(closes, lag=lag)[0]
+        n["costs"][name] = {**edge(moved, equal_weight(closes, lag=lag), JUDGED), "cagr": stats(moved, JUDGED)["cagr"]}
     print(f"\nCOSTS: {n['costs']['orders_a_year']:.0f} orders a year, turnover {n['costs']['turnover_a_year']:.0%} "
-          f"a year; break-even {n['costs']['break_even_cost_side']:.2%} a side")
+          f"a year; break-even {n['costs']['break_even_cost_side']:.2%} each way")
     for c, v in n["costs"]["by_cost"].items():
-        print(f"  {float(c):.2%} a side: CAGR {v['cagr']:.1%}, edge {v['edge_year']:+.2%} (t {v['t']:.2f})")
-    print(f"  traded at the signal close instead: edge {same_close['edge_year']:+.2%} (t {same_close['t']:.2f})")
+        print(f"  {float(c):.2%} each way: CAGR {v['cagr']:.1%}, edge {v['edge_year']:+.2%} (t {v['t']:.2f})")
+    for name in ("signal_close_fill", "two_closes_later", "three_closes_later"):
+        e = n["costs"][name]
+        print(f"  {name.replace('_', ' ')}: CAGR {e['cagr']:.1%}, edge {e['edge_year']:+.2%} (t {e['t']:.2f})")
     # Fills (standard 6): the next open instead of the next close, and the worst fills (every buy at the day's
     # high, every sale at its low), each applied to the portfolio and to equal weight alike
     ohlc = {f: wide(markets, field=f) for f in ("open", "high", "low")}
     assert all(f["date"].equals(closes["date"]) for f in ohlc.values())
     ew_targets = {d: {a: 1 / len(rules.assets(closes)) for a in rules.assets(closes)} for d in month_ends(closes)}
-    for name, kw in (("next_open_fill", {"opens": ohlc["open"]}), ("worst_fill", {"worst": (ohlc["high"], ohlc["low"])})):
+    for name, kw in (("next_open_fill", {"opens": ohlc["open"]}), ("worst_fill", {"worst": (ohlc["high"], ohlc["low"])}),
+                     ("half_way_to_worst_fill", {"worst": [f.with_columns((f[a] + closes[a]) / 2 for a in rules.assets(closes))
+                                                           for f in (ohlc["high"], ohlc["low"])]})):
         a = rules.backtest(closes, targets, COST, LAG, **kw)
         n["costs"][name] = {**edge(a, rules.backtest(closes, ew_targets, COST, LAG, **kw), JUDGED),
                             "cagr": stats(a, JUDGED)["cagr"], "sharpe": stats(a, JUDGED)["sharpe"]}
@@ -260,6 +292,12 @@ def main(live):
         rows = [{"signal_date": d, "fund": a, "weight": round(w, 4)} for d, t in sorted(targets.items())
                 for a, w in sorted(t.items(), key=lambda x: -x[1]) if d < JUDGED[1] and w >= 0.0005]
         pl.DataFrame(rows).write_csv(FILES / "weights.csv")
+        listed = rules.trades(closes, targets).filter(pl.col("signal") < JUDGED[1])
+        listed.select(fund="market", signal="signal", entry="entry", entry_close=pl.col("entry_close").round(4), exit="exit",
+                      exit_close=pl.col("exit_close").round(4), weight=pl.col("weight").round(4), ret=pl.col("ret").round(6)
+                      ).write_csv(FILES / "trades.csv")
+        n_days = aaa.join(ew.select("date", ew="ret"), on="date").filter(pl.col("date").is_between(BOOK[0], JUDGED[1], closed="left"))
+        n_days.select("date", portfolio=pl.col("ret").round(8), ten_held_equally=pl.col("ew").round(8)).write_csv(FILES / "daily_returns.csv")
         print(f"\nWrote {HERE / 'numbers.json'} and {OUT / 'daily_aaa_ew.csv'}")
 
 

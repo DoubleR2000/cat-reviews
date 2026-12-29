@@ -6,7 +6,7 @@
 growth.png     Growth of $1: the book's portfolio, the ten held equally, 60/40 and US stocks, 2007-06 -> 2026-11.
 ladder.png     The book's ladder, one change at a time: Sharpe on the book's years and after.
 weights.png    What the portfolio actually held, month by month.
-costs.png      The judged edge at each cost a side, and where it reaches zero.
+costs.png      The judged edge at each cost each way, and where it reaches zero.
 grid.png       480 settings: Sharpe on the book's years against after; the book's setting marked.
 universes.png  1,000 random lists of 10 funds: the rule's Sharpe minus its own equal weight's, before and after.
 """
@@ -59,9 +59,12 @@ def growth(live):
         p = perf.between(d, run.BOOK[0], run.JUDGED[1])
         ax.plot(p["date"], np.cumprod(1 + p["ret"].to_numpy()), color=colour, lw=lw, label=label)
     ax.set_yscale("log")
+    ax.set_yticks([0.5, 1, 2, 3, 5, 10])
+    ax.yaxis.set_major_formatter(lambda x, _: f"${x:g}")
+    ax.yaxis.set_minor_formatter(lambda x, _: "")
     ax.axvline(BOOK_END, color=INK, ls="--", lw=0.8)
     ax.text(BOOK_END, ax.get_ylim()[1] * 0.92, "  the book's data ends", fontsize=8.5, va="top")
-    _style(ax, "Growth of $1, after 0.10% costs a side (log scale)", "$")
+    _style(ax, "Growth of $1, after 0.05% to buy and 0.05% to sell (log scale)", "$")
     ax.legend(frameon=False, fontsize=8.5, loc="upper left")
     _save(fig, "growth.png", live)
 
@@ -78,7 +81,7 @@ def ladder(n, live):
     ax.invert_yaxis()
     _style(ax, "The book's ladder, one change at a time (after costs)", "")
     ax.set_xlabel("Sharpe ratio")
-    ax.legend(frameon=False, fontsize=8.5, loc="lower right")
+    ax.legend(frameon=False, fontsize=8.5, loc="lower center", bbox_to_anchor=(0.5, -0.27), ncol=2)
     _save(fig, "ladder.png", live)
 
 
@@ -108,9 +111,9 @@ def costs(n, live):
     ax.axhline(0, color="black", lw=0.5)
     be = n["costs"]["break_even_cost_side"] * 100
     ax.axvline(be, color=RED, ls="--", lw=1)
-    ax.text(be, max(e) * 0.9, f"  edge gone at {be:.2f}% a side", color=RED, fontsize=8.5)
-    _style(ax, "The judged edge after 2014, at each cost a side", "edge, % a year")
-    ax.set_xlabel("cost per side, % of what is traded")
+    ax.text(be, max(e) * 0.9, f"  edge gone at {be:.2f}% each way", color=RED, fontsize=8.5)
+    _style(ax, "The judged edge after 2014, at each trading cost", "edge, % a year")
+    ax.set_xlabel("cost each way (paid to buy, and again to sell), %")
     _save(fig, "costs.png", live)
 
 

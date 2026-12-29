@@ -1,0 +1,60 @@
+{ To check your build on the made-up prices we ship, delete the two slashes on the next line. }
+//#define	made_up
+
+Notes:
+	The same portfolio as rt/your_prices.rts, on the same files, with the ranking and the weights worked out by a C program (aaa_rt.c).
+	You don't need it: rt/your_prices.rts does the whole job in RealTest's own script. This one shows how a C program does it.
+	Build rtdll.dll with build.cmd and copy it into your RealTest folder first. The README says how. Import, then Test.
+	1. Your files: as for rt/your_prices.rts. Set funds, below, to the number of files, and the 10 in "#repeat i from 1 to 10" too (32 at most).
+	2. The settings are the numbers in DllDataCalc. aaa_rt.c says what each one is.
+	The trades are also saved in your_prices_c_trades.csv beside this script. The list has no costs.
+
+Import:
+	DataSource:	CSV
+#ifdef	made_up
+	DataPath:	?scriptpath?/../made_up/
+#else
+	DataPath:	?scriptpath?/../../../data/my_funds/
+#endif
+	StartDate:	1900-01-01
+	EndDate:	Latest
+	SaveAs:	adaptive_allocation_c.rtd
+
+Settings:
+	DataFile:	adaptive_allocation_c.rtd
+	StartDate:	Earliest
+	EndDate:	Latest
+	AccountSize:	100000
+	DateDisplay:	yyyy-MM-dd
+	SaveTradesAs:	?scriptpath?/your_prices_c_trades.csv
+
+Parameters:
+	// how many files you put in the folder
+	funds:	10
+
+Data:
+	// The library sees one fund at a time, so each fund carries everyone's closes: px_1 to px_10. slot says which one is its own.
+	here:	#Count C
+	slot:	#Rank 0 - Symbol
+#repeat i from 1 to 10
+	sym{i}:	#Sum IF(slot = {i}, Symbol, NaN)
+	px_{i}:	IF(here = funds, Extern(SymRef(sym{i}), C), NaN)
+#endrepeat
+	// the library fills this one in: 1 on the day the new weights apply
+	aaa_signal:	0 * C
+	// top_n, mom_days, cov_days, vol_days, mean_age, method (1 is minimum variance), vol_target, every (0 is monthly), daily_risk
+	weight:	DllDataCalc("aaa", 5, 126, 60, 0, 0, 1, 0, 0, 0.01)
+	// The library writes the new weights on the new month's first day. They come from the month's last close, so [-1] reads them there
+	// and no later price is used. The order then goes in as in rt/your_prices.rts: set at the last close, filled at the next.
+	monthEnd:	aaa_signal[-1] = 1
+	target:	weight[-1]
+
+Strategy:	aaa
+	Side:	Long
+	QtyType:	Percent
+	Quantity:	100 * target
+	AllowNoVolume:	True
+	EntrySetup:	monthEnd and target > 0
+	EntryTime:	NextClose
+	ExitRule:	monthEnd
+	ExitTime:	NextClose

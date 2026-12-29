@@ -24,8 +24,8 @@ LABEL = {"Tradeable": "Tradeable", "Marginal": "Marginal", "Avoid": "Avoid", "to
 CODE = {word: code for code, word in LABEL.items()}
 MARKER = "<!-- REVIEWS -->"
 # Judged on other markets than the author's own: the two averages are not one market before and after, so the home
-# page draws no line between them and leaves them out of its count.
-OTHER_MARKETS = {"I-063": "the S&P 500 on the author's data, 13 other countries where it was judged"}
+# page says so under the chart and leaves them out of its count.
+OTHER_MARKETS = {"I-063": "the S&P 500 on the author's data, 13 other countries on the new data"}
 
 # docs/index.md: the front page is all dashboard (dashboard()), dropped in at the marker by hooks/publish.py.
 INTRO = """---
@@ -136,26 +136,38 @@ COLOUR = {"Tradeable": "#3ccf9a", "Marginal": "#f0b44c", "Avoid": "#f2848a", "to
           "pending": "#7fb0ef"}
 
 
-def _spread(ys, gap=19, top=30):
-    """Label heights for points at heights `ys`: no two closer than `gap`, none above `top`, and a crowded group
-    centred on its points so each label stays as near its own line as it can."""
-    order = sorted(range(len(ys)), key=lambda i: ys[i])
-    groups = []                                         # [wanted height of the group's first label, labels in it]
-    for i in order:
-        start, size = ys[i], 1
-        while groups and groups[-1][0] + groups[-1][1] * gap > start:
-            above, n = groups.pop()
-            start, size = (above * n + (start - n * gap) * size) / (n + size), n + size
-        groups.append([start, size])
-    out, free = list(ys), top
-    heights = []
-    for start, size in groups:
-        start = max(start, free)
-        heights += [start + k * gap for k in range(size)]
-        free = start + size * gap
-    for i, height in zip(order, heights):
-        out[i] = height
-    return out
+MOST_ON_CHART = 12  # more names than this and the lines can't be followed; the table under the chart has them all
+
+
+def _heights(pairs, gap=29, tilt=6, top=60, tall=350):
+    """Chart heights for (left, right) results, as [left, right] a pair. Close results are spaced out: two names on a
+    side are at least `gap` apart, the higher result is always higher, and a line always slopes the way its result
+    went. Two passes keep those rules, one pushing down and one pushing up; so does their average, which sits closest
+    to the true heights."""
+    ends = sorted(((v, i, side) for i, pair in enumerate(pairs) for side, v in enumerate(pair)), key=lambda e: -e[0])
+    best = ends[0][0]
+    scale = tall / ((best - ends[-1][0]) or 1)
+
+    def push(ends, sign):
+        last, at = {}, {}
+        for v, i, side in ends:
+            floor = [sign * (best - v) * scale]
+            if side in last:
+                floor.append(last[side] + gap)
+            if (i, 1 - side) in at and pairs[i][0] != pairs[i][1]:
+                floor.append(at[i, 1 - side] + tilt)
+            at[i, side] = last[side] = max(floor)
+        return at
+
+    down, up = push(ends, 1), push(ends[::-1], -1)
+    mean = {k: (down[k] - up[k]) / 2 for k in down}
+    shift = top - min(mean.values())
+    return [[mean[i, 0] + shift, mean[i, 1] + shift] for i in range(len(pairs))]
+
+
+def _chart_name(title: str, most=27) -> str:
+    """The name if it fits beside the chart, else cut at a word."""
+    return title if len(title) <= most else title[:most - 1].rsplit(" ", 1)[0] + "…"
 
 
 def _with_figures(metas):
@@ -168,7 +180,7 @@ def _same_market(metas):
 
 
 def _other_markets_note(metas) -> str:
-    return "".join(f' {m["id"]} compares different markets: {OTHER_MARKETS[m["id"]]}.' for m in metas
+    return "".join(f' {m["title"]} compares different markets: {OTHER_MARKETS[m["id"]]}.' for m in metas
                    if m["id"] in OTHER_MARKETS)
 
 
@@ -181,32 +193,26 @@ def tests_run(metas, root: Path = ROOT) -> int:
 
 
 def slope(metas) -> str:
-    """The average trade on the author's data against the data each review was judged on, one line a review; two
-    dots and no line where the two are different markets."""
-    shown = _with_figures(metas)
+    """The average trade on the author's data against data the author never used: one line a review, from its name and
+    figure on the left to its name and figure on the right. Close results are spaced out so that no label or line
+    hides another; the figures are exact."""
+    shown = newest_first(_with_figures(metas))[:MOST_ON_CHART]
     if not shown:
         return ""
-    vals = [v for m in shown for v in (m["in_book"], m["after"])] + [0.0]
-    lo, hi = min(vals), max(vals)
-    y = lambda v: 30 + (hi - v) / ((hi - lo) or 1) * 180
-    left, right = 125, 300
-    la, lb = _spread([y(m["in_book"]) for m in shown]), _spread([y(m["after"]) for m in shown])
-    caption = max(252, max(la + lb) + 28)               # below the lowest label, however many reviews there are
-    out = [f'<svg class="slope" viewBox="0 0 430 {caption + 8:.0f}" role="img" aria-label="Average trade on the '
-           f'author\'s data and on data it was judged on">',
-           f'<line x1="{left}" y1="20" x2="{left}" y2="220" class="axis"/>',
-           f'<line x1="{right}" y1="20" x2="{right}" y2="220" class="axis"/>',
-           f'<line x1="{left}" y1="{y(0):.0f}" x2="{right}" y2="{y(0):.0f}" class="zero"/>',
-           f'<text x="{left}" y="{caption:.0f}" class="dim" text-anchor="middle">on the author\'s data</text>',
-           f'<text x="{right}" y="{caption:.0f}" class="dim" text-anchor="middle">on data it was judged on</text>']
-    for m, ta, tb in zip(shown, la, lb):
-        c, a, b = COLOUR[m["verdict"]], y(m["in_book"]), y(m["after"])
-        mark = (f'<circle cx="{left}" cy="{a:.0f}" r="4" fill="{c}"/><circle cx="{right}" cy="{b:.0f}" r="4" fill="{c}"/>'
-                if m["id"] in OTHER_MARKETS else
-                f'<line x1="{left}" y1="{a:.0f}" x2="{right}" y2="{b:.0f}" stroke="{c}" stroke-width="2.2"/>')
-        out += [mark,
-                f'<text x="{left - 10}" y="{ta + 4:.0f}" text-anchor="end">{m["id"]} {pct(m["in_book"])}</text>',
-                f'<text x="{right + 10}" y="{tb + 4:.0f}" fill="{c}">{m["id"]} {pct(m["after"])}</text>']
+    heights = _heights([(m["in_book"], m["after"]) for m in shown])
+    out = [f'<svg class="slope" viewBox="0 0 430 {max(map(max, heights)) + 26:.0f}" role="img" aria-label="Average trade on the '
+           f'author\'s data and on data the author never used">',
+           '<text x="150" y="16" class="dim" text-anchor="end">On the author\'s data</text>',
+           '<text x="280" y="16" class="dim">On data the author</text>',
+           '<text x="280" y="31" class="dim">never used</text>']
+    for m, (a, b) in zip(shown, heights):
+        c = COLOUR[m["verdict"]]
+        out.append(f'<line x1="160" y1="{a:.0f}" x2="270" y2="{b:.0f}" stroke="{c}" stroke-width="2.2"/>'
+                   f'<circle cx="160" cy="{a:.0f}" r="4" fill="{c}"/><circle cx="270" cy="{b:.0f}" r="4" fill="{c}"/>')
+        for x, height, side, value in ((150, a, ' text-anchor="end"', m["in_book"]), (280, b, "", m["after"])):
+            # the colour is a style: the stylesheet overrides `fill=` on text
+            out.append(f'<text x="{x}" y="{height - 3:.0f}" class="name"{side}>{_chart_name(m["title"])}</text>'
+                       f'<text x="{x}" y="{height + 12:.0f}"{side} style="fill:{c}">{pct(value)}</text>')
     return "\n".join(out + ["</svg>"])
 
 
@@ -228,10 +234,12 @@ def dashboard(metas, trades: dict, teaser: str = "", tests: int | None = None) -
     legend = "".join(f'<div>{badge(v)} <span class="mono">{count[v]}</span></div>' for v in shown)
     drawn = _same_market(_with_figures(metas))
     smaller = sum(m["after"] < m["in_book"] for m in drawn)
-    panels = (f'<div class="panels">\n<div class="card">\n<div class="lab">The average trade: on the author\'s data, '
-              f'and on data it was judged on</div>\n{slope(metas)}\n<div class="note">Average trade after costs; for a '
-              f'portfolio, the average month. Dashed line: zero. In {smaller} of {len(drawn)} reviews it was smaller '
-              f'on the judged data.{_other_markets_note(metas)}</div>\n</div>\n'
+    left_out = (f" The chart shows the {MOST_ON_CHART} newest; the table below has them all."
+                if len(_with_figures(metas)) > MOST_ON_CHART else "")
+    panels = (f'<div class="panels">\n<div class="card">\n<div class="lab">Does the idea still work on new data?</div>\n'
+              f'{slope(metas)}\n<div class="note">Average profit per trade after costs (for a portfolio, per month), '
+              f'from our own runs of each rule. Colour is our verdict. {smaller} of {len(drawn)} ideas made less on '
+              f'data the author never used.{_other_markets_note(metas)}{left_out}</div>\n</div>\n'
               f'<div class="card">\n<div class="lab">Verdicts so far</div>\n<div class="vbar">{bar}</div>\n'
               f'<div class="legend">{legend}</div>\n</div>\n</div>')
     out = [HERO, f'<div class="tiles">{tiles}</div>', "", teaser, panels, "", review_table(metas, trades), ""]

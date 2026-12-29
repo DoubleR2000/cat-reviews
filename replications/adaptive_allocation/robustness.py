@@ -7,7 +7,7 @@
    signal is taken (0, 5, 10, 15). The book's setting (126, 5, 60, 0) is one point in it.
 8. Random universes: 1,000 draws of 10 funds from the 35 in wider.csv (the book's 10 plus 25 US-listed ETFs
    trading by 2006), each run with the book's rule and beside its own equal weight.
-All runs: next close, 0.10% a side, as the judged line. Periods: 2007-06 -> 2014 and 2015 -> 2026-11.
+All runs: next close, 0.05% each way, as the judged line. Periods: 2007-06 -> 2014 and 2015 -> 2026-11.
 """
 import itertools
 import json
@@ -123,7 +123,9 @@ def main(live):
                       "each": [{"funds": names_, **r} for names_, r in uni],
                       "counts": {"aaa_beats_own_ew": {p: int(sum(gap(r, p) > 0 for _, r in uni)) for p in ("book", "after")},
                                  "book_universe_beats": {p: int(sum(r["aaa"][p] < mine["aaa"][p] for _, r in uni))
-                                                         for p in ("book", "after")}}}
+                                                         for p in ("book", "after")},
+                                 "book_list_held_equally_beats": {p: int(sum(r["ew"][p] < mine["ew"][p] for _, r in uni))
+                                                                  for p in ("book", "after")}}}
     u = n["universes"]
     print(f"\nRANDOM UNIVERSES: {DRAWS} draws of 10 from {len(names)} funds")
     print(f"  the rule beats its own equal weight (Sharpe) in {u['aaa_beats_own_ew']['book']:.0%} of draws in the "

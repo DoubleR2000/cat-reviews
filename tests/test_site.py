@@ -225,7 +225,7 @@ def test_dashboard_tiles_count_ideas_tradeable_trades_and_the_next_bar():
 def test_dashboard_chart_and_table_show_book_and_after_only_where_known():
     html = _dash()
     chart = html.split('<svg class="slope"', 1)[1].split("</svg>", 1)[0]
-    assert "I-1" in chart and "I-2" not in chart
+    assert "TI-1<" in chart and "TI-2<" not in chart
     assert "+2.45%" in chart and "−0.00%" in chart
     row = lambda rid: next(l for l in html.splitlines() if f"[{rid} T{rid}]" in l)
     assert "+2.45%" in row("I-1") and "−0.00%" in row("I-1")
@@ -235,29 +235,73 @@ def test_dashboard_chart_and_table_show_book_and_after_only_where_known():
 
 def test_chart_note_counts_the_reviews_that_did_worse_when_judged():
     with_figures = lambda i, book, judged: _m(i) | {"in_book": book, "after": judged}
-    note = lambda *metas: build_index.dashboard(list(metas), {}).split("Dashed line: zero. ", 1)[1].split("</div>", 1)[0]
-    fell, rose = with_figures("I-1", 0.02, 0.01), with_figures("I-2", 0.01, 0.02)
-    assert note(fell, rose, _m("I-3")) == "In 1 of 2 reviews it was smaller on the judged data."
+    page = build_index.dashboard([with_figures("I-1", 0.02, 0.01), with_figures("I-2", 0.01, 0.02), _m("I-3")], {})
+    assert "1 of 2 ideas made less on data the author never used.</div>" in page
 
 
 @pytest.mark.parametrize("reviews", [1, 8, 12])
-def test_chart_labels_never_touch_each_other_or_the_captions(reviews):
+def test_chart_labels_never_touch_each_other_or_leave_the_chart(reviews):
     import re
     metas = [_m(f"I-{i}") | {"in_book": 0.0001 * i, "after": -0.03} for i in range(reviews - 1)]  # all at the bottom
     chart = build_index.slope(metas + [_m("I-99") | {"in_book": 0.03, "after": 0.03}])
     height = int(re.search(r'viewBox="0 0 430 (\d+)"', chart).group(1))
-    captions = {int(y) for y in re.findall(r'y="(\d+)" class="dim"', chart)}
-    assert len(captions) == 1 and max(captions) < height
-    for side in ("115", "310"):
-        labels = sorted(int(y) for y in re.findall(rf'<text x="{side}" y="(\d+)"', chart))
-        assert len(labels) == reviews
-        assert all(b - a >= 18 for a, b in zip(labels, labels[1:] + sorted(captions))), (labels, captions)
+    for side in ("150", "280"):
+        names = sorted(int(y) for y in re.findall(rf'<text x="{side}" y="(\d+)" class="name"', chart))
+        assert len(names) == reviews and names[0] >= 31 + 12 and names[-1] + 15 < height
+        assert all(b - a >= 28 for a, b in zip(names, names[1:])), names
 
 
-def test_crowded_labels_stay_centred_on_their_points():
-    assert build_index._spread([100, 100, 100]) == [81, 100, 119]
-    assert build_index._spread([150, 50, 151]) == [141, 50, 160]  # far apart: untouched; the pair shares the shift
-    assert build_index._spread([30, 30]) == [30, 49]  # never above the chart's top
+def test_every_chart_line_runs_from_its_own_name_to_its_own_name():
+    """The Santa Claus rally and RSI(4) start 0.03% apart: a line drawn at the exact figure sat beside another
+    review's label. The colour is a style because the stylesheet overrides `fill=`."""
+    import re
+    metas = [m for m in (build_index.read(p)[0] for p in REVIEWS) if "in_book" in m]
+    chart = build_index.slope(metas)
+    lines = re.findall(r'<line x1="160" y1="(\d+)" x2="270" y2="(\d+)" stroke="(#\w+)" stroke-width="2.2"/>', chart)
+    assert len(lines) == len(metas) == len(set(lines)) > 5
+    for m in metas:
+        colour, ends = build_index.COLOUR[m["verdict"]], []
+        for x, key in (("150", "in_book"), ("280", "after")):
+            found = re.search(rf'<text x="{x}" y="(\d+)" class="name"[^>]*>{re.escape(m["title"])}</text>'
+                              rf'<text x="{x}" [^>]*style="fill:{colour}">{re.escape(build_index.pct(m[key]))}<', chart)
+            assert found, (m["id"], key)
+            ends.append(int(found.group(1)) + 3)
+        assert any(abs(int(a) - ends[0]) <= 1 and abs(int(b) - ends[1]) <= 1 and c == colour for a, b, c in lines), m["id"]
+        assert (ends[1] > ends[0]) == (m["after"] < m["in_book"]), f"{m['id']}: the line falls when the result fell"
+
+
+@pytest.mark.parametrize("reviews", [2, 8, 12, 40])
+def test_the_chart_stays_right_whatever_the_next_reviews_bring(reviews):
+    """Random results, many of them close: every line slopes the way its result went, no two names touch, the higher
+    result is always the higher name, and nothing leaves the chart. The first spacing rule failed 1 chart in 3 at 8
+    reviews and every one at 20."""
+    import random
+    import re
+    rng = random.Random(1)
+    for _ in range(200):
+        metas = [_m(f"I-{i}", reviewed=f"2026-{1 + i // 28:02}-{1 + i % 28:02}") | {
+            "in_book": rng.gauss(0.011, 0.008), "after": rng.gauss(0.003, 0.008)} for i in range(reviews)]
+        chart = build_index.slope(metas)
+        shown = metas[-build_index.MOST_ON_CHART:]  # the newest
+        ends = {m["id"]: [int(re.search(rf'<text x="{x}" y="(\d+)" class="name"[^>]*>T{m["id"]}<', chart).group(1))
+                          for x in ("150", "280")] for m in shown}
+        assert chart.count('class="name"') == 2 * len(shown)
+        for m in shown:
+            left, right = ends[m["id"]]
+            assert (right > left) == (m["after"] < m["in_book"]), m
+        for side, key in enumerate(("in_book", "after")):
+            down = [ends[m["id"]][side] for m in sorted(shown, key=lambda m: -m[key])]
+            assert all(b - a >= 28 for a, b in zip(down, down[1:])) and down[0] >= 43, down
+            assert down[-1] + 15 < int(re.search(r'viewBox="0 0 430 (\d+)"', chart).group(1))
+
+
+def test_a_long_name_is_cut_at_a_word_and_a_crowded_chart_says_what_it_leaves_out():
+    figures = {"in_book": 0.01, "after": 0.02}
+    chart = build_index.slope([_m("I-1") | figures | {"title": "A very long name for a trading idea nobody can fit"}])
+    assert chart.count(">A very long name for a…<") == 2
+    many = [_m(f"I-{i}") | figures for i in range(build_index.MOST_ON_CHART + 1)]
+    note = f"The chart shows the {build_index.MOST_ON_CHART} newest; the table below has them all."
+    assert note in build_index.dashboard(many, {}) and note not in build_index.dashboard(many[1:], {})
 
 
 def test_santas_judged_average_is_the_published_trades_own():
@@ -279,13 +323,13 @@ def test_the_next_bar_counts_tests_not_reviews(tmp_path):
     assert "t ≥ 2.89" in build_index.dashboard(live, {}, tests=25)
 
 
-def test_a_review_judged_on_other_markets_gets_no_line_and_no_place_in_the_count():
+def test_a_review_judged_on_other_markets_is_explained_and_has_no_place_in_the_count():
     figures = {"in_book": 0.01, "after": 0.02}
     santa, other = _m("I-063") | figures, _m("I-1") | figures
     lines = lambda *metas: build_index.slope(list(metas)).count('stroke-width="2.2"')
-    assert lines(santa, other) == 1 and build_index.slope([santa]).count("<circle") == 2
+    assert lines(santa, other) == 2
     html = build_index.dashboard([santa, other], {})
-    assert "In 0 of 1 reviews" in html and html.count("I-063 compares different markets") == 2  # chart and table
+    assert "0 of 1 ideas made less" in html and html.count("TI-063 compares different markets") == 2  # chart and table
     assert "different markets" not in build_index.dashboard([other], {})
 
 
