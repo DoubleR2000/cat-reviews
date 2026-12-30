@@ -178,6 +178,18 @@ def yardstick_overlap():
     return {"t": eng.overlapping_welch_t(net, base, days[:len(base)], h)}
 
 
+def deepest_close(a, trades):
+    """How far SPY stood below the price paid at the lowest close while a trade was open, for the deepest of the trades:
+    the day it was bought, that day, and the fall. No cost taken off. The exit is at an open, so its own day's close is out."""
+    day, falls = dates(a), []
+    for i, j in trades:
+        held = a["close"][i + 1:j + 1] / a["open"][i + 1] - 1
+        k = int(np.argmin(held))
+        falls.append((float(held[k]), str(day[i + 1]), str(day[i + 1 + k])))
+    fall, bought, low = min(falls)
+    return {"fall": fall, "bought": bought, "day": low}
+
+
 def without_the_best(count=5):
     """SPY's edge without its best trades: against the whole baseline, and with the same share of the baseline's best
     stretches removed too. Trimming one side only would punish any rule."""
@@ -289,6 +301,7 @@ def main(live):
                "power": power_for_the_book(before["trades"], after["trades"]), "own_average": book_with_own_average(),
                "yardstick_overlap": yardstick_overlap(),
                "any_day": any_day_same_exit(), "rsi4": rsi4_same_length(), "without_best_5": without_the_best(),
+               "deepest_close": {"to 2007": deepest_close(*spy_trades(BOOK, AFTER)), "2008 on": deepest_close(*spy_trades(AFTER, date(2100, 1, 1)))},
                "overlap": overlap_by_chance(), "close": reach_the_close(),
                "trade_list": {"trades": trades.height, "markets": trades["ticker"].n_unique()}}
     print(json.dumps(numbers, indent=1))

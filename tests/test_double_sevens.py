@@ -228,3 +228,10 @@ def test_trades_before_the_funds_own_200th_day_are_counted(pn, monkeypatch):
     monkeypatch.setattr(pn, "trend_on", lambda *_, **__: None)
     monkeypatch.setattr(pn.eng, "trades", lambda *_: signals)
     assert pn.book_with_own_average()["before_day_200"] == 2
+
+
+def test_the_deepest_close_counts_every_close_held_and_not_the_exit_day(pn):
+    a = {"date": np.array([date(2020, 1, k) for k in range(1, 7)]), "open": np.array([9., 10, 9, 8, 9, 9]),
+         "close": np.array([9., 9.5, 8, 9, 9, 1])}
+    # signal on the 1st, bought at 10 on the 2nd; signal on the 4th, sold at the open of the 5th
+    assert pn.deepest_close(a, [(0, 3)]) == {"fall": pytest.approx(-0.2), "bought": "2020-01-02", "day": "2020-01-03"}

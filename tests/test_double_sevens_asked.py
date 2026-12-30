@@ -158,7 +158,7 @@ def test_the_pages_sentences_quote_the_result_file(asked):
             f"it was {pct(shares['200']['below']['mean'])} and {pct(shares['200']['above']['mean'])}", f"instead of on any other day added only {pct(shares['200']['below']['edge'])}",
             f"SPY had only {b['n']} trades below it", f"in profit {round(short['win'] * 100)} times in 100 on SPY and still lost {-short['mean']:.2%} each",
             f"There were {fed['meetings']} scheduled meetings", f"has a t of {num(fed['SPY']['difference_t'])} on SPY and {num(fed['Equity']['difference_t'])}",
-            f"{fed['SPY']['fed week']['n']} SPY trades that began in the week of a decision made {pct(fed['SPY']['fed week']['mean'])}",
+            f"{fed['SPY']['fed week']['n']} SPY trades whose signal came in the week of a decision made {pct(fed['SPY']['fed week']['mean'])}",
             f"on a decision day it made {pct(fed['SPY while open']['decision_day'])} on average, on any other day {pct(fed['SPY while open']['other_day'])}",
             f"{num(fed['SPY while open']['held_with'], 1)} days against {num(fed['SPY while open']['held_without'], 1)}",
             f"{late['same trades on the future'] - late['index']:.2%} better on it than on the index",

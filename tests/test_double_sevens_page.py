@@ -276,6 +276,33 @@ def test_the_trade_list_is_counted_by_market():
     assert f"and {index} on the S&P 500 index" in WORDS
 
 
+def test_the_opening_gives_the_worst_trade_and_the_size_it_allows():
+    with open(ROOT / "docs" / "files" / "I-073" / "trades.csv", encoding="utf-8", newline="") as f:
+        spy = [r for r in csv.DictReader(f) if r["ticker"] == "SPY"]
+    book, since = (min(rows, key=lambda r: float(r["net"])) for rows in (
+        [r for r in spy if r["entry_signal"] < "2008"], [r for r in spy if r["entry_signal"] >= "2008"]))
+    lost = lambda r: f"{-float(r['net']):.1%}"  # noqa: E731
+    month = lambda day: date.fromisoformat(day).strftime("%B %Y")  # noqa: E731
+    drop = lambda years, who: page[years]["portfolio"][who]["max_dd"]  # noqa: E731
+    low, size = page["deepest_close"]["2008 on"], round(1000 / -float(since["net"]), -2)
+    judged = [r for r in spy if r["entry_signal"] >= "2008"]
+    years = (date.fromisoformat(judged[-1]["exit"]) - date(2008, 1, 1)).days / 365.25
+    yearly = sum(float(r["net"]) for r in judged) / years
+    assert round(len(judged) / years) == 10
+    opening = " ".join(PAGE.split("\n## ")[0].split())
+    assert [s for s in (
+        f"It lost {lost(since)}, after costs. It was bought in {month(since['entry'])}. In the book's years the worst lost {lost(book)} ({month(book['entry'])})",
+        f"you put in about ${size:,.0f}, which is $1,000 divided by {lost(since)}.",
+        f"At that size the rule makes about ${round(size * yearly, -2):,.0f} a year: ten trades or so, at {pct(page['2008 on']['trades']['mean'])} each",
+        f"80.4% winners, +0.85% a trade. Read those two beside what it could cost you. In our own test of the same years the worst trade lost {lost(book)}.",
+        f"called the *max drawdown*, was {-drop('to 2007', 'strategy'):.0%}, with all the money in every trade",
+        f"The worst of those trades lost {lost(since)}, and the max drawdown was {-drop('2008 on', 'strategy'):.0%}. "
+        f"Holding SPY, it was {-drop('2008 on', 'buy_and_hold'):.0%}.",
+        f"at the end of one day in {month(low['day'])} it stood {-low['fall']:.1%} below the price paid, about ${round(size * -low['fall'], -2):,.0f} on those ${size:,.0f}",
+    ) if s not in opening] == []
+    assert low["bought"] == since["entry"] and float(since["net"]) < float(book["net"])
+
+
 def test_the_size_of_the_fall_quotes_the_trade_page():
     trades = (ROOT / "docs" / "trades" / "I-073.md").read_text(encoding="utf-8")
     low, high = re.search(r"Move over the 5 days before: lowest fifth (\S+%), highest fifth (\S+%)", trades).groups()

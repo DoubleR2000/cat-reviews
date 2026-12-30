@@ -123,7 +123,7 @@ Against it, or not explained by it:
 Counted once a day, the 11,488 US trades are 2,518 days, and the t falls to 0.21: the many trades are mostly the
 same market dips.
 
-Each fund's figure is in `battery.json` (`travel.funds`). Not done: results in GBP (no FX series in the copy).
+Each fund's figure is in `battery.json` (`travel.funds`). *(corrected)* Results in pounds were done later: see Seven later questions.
 
 ## Act 8: would I trade it?
 - Positions open at once across the 71 US funds: median 20, 90th percentile 48, maximum 66. The pooled trades are
@@ -133,7 +133,8 @@ Each fund's figure is in `battery.json` (`travel.funds`). Not done: results in G
 - With I-041: no gain (above, Act 4).
 
 ## Not tested, or tested only in part
-- FOMC weeks (no meeting calendar in the copy); the payoff against real option prices; results in GBP.
+- The payoff against real option prices. *(corrected)* The weeks of Federal Reserve decisions and results in other
+  currencies were tested later: see Seven later questions.
 - Volatility and VIX buckets for SPY alone hold 4–32 trades in the top bucket: read the pooled US figure.
 - The S&P index before 1962 has no real opens; Line 2 and the decades use close fills.
 
