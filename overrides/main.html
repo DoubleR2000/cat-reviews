@@ -24,6 +24,14 @@
       {%- if config.extra.amazon_tag %}&amp;tag={{ config.extra.amazon_tag | urlencode }}{% endif %}"
       rel="nofollow noopener{% if config.extra.amazon_tag %} sponsored{% endif %}" target="_blank">find the book on Amazon UK</a>
     {%- if config.extra.amazon_tag %} <em>(As an Amazon Associate I earn from qualifying purchases.)</em>{% endif %}{% endif %}</p>
+  {% if page.meta.books %}
+  <p class="review-source"><strong>The books above, on Amazon UK:</strong>
+    {%- for book in page.meta.books %}{{ " ·" if not loop.first }} <a href="https://www.amazon.co.uk/s?k={{ book | urlencode }}
+      {%- if config.extra.amazon_tag %}&amp;tag={{ config.extra.amazon_tag | urlencode }}{% endif %}"
+      rel="nofollow noopener{% if config.extra.amazon_tag %} sponsored{% endif %}" target="_blank">{{ book | e }}</a>
+    {%- endfor %}
+    {%- if config.extra.amazon_tag %} <em>(As an Amazon Associate I earn from qualifying purchases.)</em>{% endif %}</p>
+  {% endif %}
   {% endif %}
   {% if page.meta and page.meta.id and config.extra.comment_endpoint %}
   <section class="private-comment">

@@ -13,6 +13,7 @@ docs/index.md), with the next review's teaser from docs/coming.yml above them un
 
 A review's companion page, docs/trades/<id>.md (made by tools/trade_report.py), is built only while its
 review is live, is linked from the end of the review, and stays out of the menu (not_in_nav in mkdocs.yml).
+A long review's second page, docs/details/<id>.md, is treated the same way; the review's own text links to it.
 """
 import html
 import re
@@ -30,6 +31,7 @@ MARKER = "<!-- REVIEWS -->"
 COMING = "coming.yml"  # docs/coming.yml: the next reviews' teasers; excluded from the built site in mkdocs.yml
 REVIEWS = "Reviews"  # the menu section this hook fills with the live reviews
 TRADES = "trades"  # docs/trades/<id>.md: a review's every-trade page
+DETAILS = "details"  # docs/details/<id>.md: a long review's second page, linked from its text
 TRADES_LINK = "Every trade, exhibit by exhibit"
 _hidden: set[str] = set()
 
@@ -44,7 +46,7 @@ def on_config(config):
     metas = {p.name: build_index.read(p)[0] for p in pages}
     _hidden.clear()
     _hidden.update(f"reviews/{n}" for n, m in metas.items() if not build_index.is_live(m, today()))
-    _hidden.update(f"{TRADES}/{n}" for n in metas if f"reviews/{n}" in _hidden)
+    _hidden.update(f"{part}/{n}" for part in (TRADES, DETAILS) for n in metas if f"reviews/{n}" in _hidden)
     live = [{f'{m["id"]} {m["title"]}': f"reviews/{n}"} for n, m in metas.items() if f"reviews/{n}" not in _hidden]
     config["nav"] = [{REVIEWS: live} if isinstance(i, dict) and REVIEWS in i else i for i in config["nav"]]
     return config

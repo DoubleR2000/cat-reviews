@@ -113,9 +113,13 @@ def test_no_comment_form_without_a_relay(tmp_path):
         assert 'name="botcheck"' not in _page(out, f"reviews/{page.stem}/index.html"), page.stem
 
 
+def links_to_a_book(meta):
+    return bool(meta.get("book") or meta.get("books"))
+
+
 def test_every_book_links_to_amazon_uk_without_a_tag(tmp_path):
     out = _build_with(tmp_path, amazon_tag="")
-    books = [p for p in LIVE if build_index.read(p)[0].get("book")]
+    books = [p for p in LIVE if links_to_a_book(build_index.read(p)[0])]
     assert books
     for page in books:
         built = _page(out, f"reviews/{page.stem}/index.html")
@@ -131,8 +135,8 @@ def test_amazon_tag_goes_on_every_book_link_with_its_disclosure(tmp_path):
     assert "small commission" in about and "never affects a verdict" in about and "No affiliate links" not in about
     for page in LIVE:
         built = _page(out, f"reviews/{page.stem}/index.html")
-        if build_index.read(page)[0].get("book"):
-            assert "&amp;tag=test-21" in built and "As an Amazon Associate I earn from qualifying purchases" in built
+        if links_to_a_book(build_index.read(page)[0]):
+            assert built.count("&amp;tag=test-21") == built.count("amazon.co.uk/s?k=") and "As an Amazon Associate I earn from qualifying purchases" in built
         else:
             assert "amazon.co.uk" not in built, page.stem
 
@@ -173,6 +177,7 @@ BOOK_AND_JUDGED = {
     "I-063": ("replications/santa_rally/home.json", ["in_book"], ["after"]),
     "I-065": ("replications/adaptive_allocation/home.json", ["in_book"], ["after"]),  # a portfolio: its average month
     "I-073": ("replications/double_sevens/page.json", ["to 2007", "trades", "mean"], ["2008 on", "trades", "mean"]),
+    "I-002": ("replications/fed_days/page.json", ["1994-March 2011", "net_average"], ["April 2011 on", "net_average"]),
 }
 
 
@@ -381,6 +386,8 @@ def _queued_site(tmp_path, coming=None):
         (docs / "trades").mkdir(exist_ok=True)
         (docs / "trades" / f"{rid}.md").write_text(f"# {rid}: every trade\n\n12 trades, 50% winners.\n",
                                                    encoding="utf-8")
+        (docs / "details").mkdir(exist_ok=True)
+        (docs / "details" / f"{rid}.md").write_text(f"# {rid}: the details\n", encoding="utf-8")
     cfg = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
     cfg = cfg.replace("docs_dir: docs", f"docs_dir: {docs.as_posix()}")
     cfg = cfg.replace("  - hooks/publish.py", f"  - {(ROOT / 'hooks' / 'publish.py').as_posix()}")
@@ -403,6 +410,12 @@ def test_a_queued_review_stays_hidden_until_its_date(tmp_path):
     assert (out / "reviews" / "I-997" / "index.html").exists() and "I-997" in home
     assert "I-039" in home and "<!-- LIVE -->" not in home
 
+
+
+def test_a_details_page_waits_for_its_review_and_stays_out_of_the_menu(tmp_path):
+    out = _queued_site(tmp_path)
+    assert not (out / "details" / "I-998").exists() and (out / "details" / "I-997" / "index.html").exists()
+    assert "details/I-997" not in (out / "reviews" / "I-039" / "index.html").read_text(encoding="utf-8")
 
 
 def test_a_trade_page_is_built_and_linked_only_with_its_live_review(tmp_path):

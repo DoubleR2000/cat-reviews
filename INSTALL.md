@@ -32,7 +32,7 @@ Mac or Linux it is `venv/bin/python` (not tested here).
 
 ## 3. RealTest
 
-RealTest is a paid Windows program with a 30-day free trial, from mhptrading.com.
+RealTest is a paid Windows program from mhptrading.com, with a 30-day free trial (so its licence file says).
 To run a script:
 
 1. **File > Open**, and choose the `.rts` file inside `cat-reviews`. Leave it in its folder: it finds its files from there.
@@ -45,14 +45,14 @@ The same from PowerShell, in the `cat-reviews` folder, with RealTest installed i
 & "$env:SystemDrive\RealTest\RealTest.exe" -import -test "$PWD\replications\santa_rally\rt\your_prices.rts" | Out-Null
 ```
 
-The prompt comes back when RealTest has closed. A run that worked prints nothing; one that failed prints RealTest's error message
+In our test the prompt came back when RealTest had closed. A run that worked prints nothing; one that failed prints RealTest's error message
 (our test, in a PowerShell window). The trades are then in `your_prices_trades.csv`, beside
 the script: check that the file's time is the time of your run.
 For another study, put its folder in place of `santa_rally` and its script in place of `your_prices.rts`. Its README names the list it saves.
 
 To check a run from PowerShell, open `batchlog.txt` in RealTest's own folder. It is written anew each time: `OK` lines when the run worked, and the error when it didn't.
 Read all of it. With the trade list open in another program, ours said `Unable to create` the list, then `OK`, and the old list stayed
-(our test). So close the list before you run.
+(our test, with 2.0.33; the manual says such a run ends with code 9 and no `OK`). So close the list before you run, and check its time afterwards.
 In RealTest's own window, errors pop up.
 
 ## 4. Your prices
@@ -65,16 +65,16 @@ Date,Open,High,Low,Close,Volume
 ```
 
 - Put them in `data/my_prices/`. Both engines read that folder, so there is no path to change.
-- It comes with made-up prices, named MADE_UP, to check your install. Move that file out of the folder once your own files are in, or RealTest trades it beside them. Keep it: some of the tests read it, and need it back in the folder.
+- It comes with made-up prices, named MADE_UP, to check your install. Move that file to any other folder once your own files are in, or RealTest trades it beside them. Keep it: some of the tests read it, so put it back before you run those again.
 - For the Santa Claus rally only `Date` and `Close` are needed, and capitals don't matter. Python trades on `Close` alone. RealTest
   also reads `AdjClose` (and, in our test, `Adj Close`), `RealClose`, `Split` and `Dividend`: delete those you don't mean it to use.
 - Dates as `2026-01-30`. Day first (30/01/2026): `--dates DMY` in Python, and `CSVDateFmt: DMY` under `DataPath` in RealTest. Month first
-  (01/30/2026): `--dates MDY` in Python; RealTest needs nothing, as that is its default.
+  (01/30/2026): `--dates MDY` in Python; in RealTest, `CSVDateFmt: MDY` under `DataPath`, unless its own date setting is already month first.
 - Commas between the columns and points in the numbers. Python also reads semicolons; RealTest needs `CSVDelim: Semicolon` under
   `DataPath`. Without it, in our test with a good file beside it, it skipped the semicolon file with no message.
-- **Dividends**, for the Santa Claus rally. Python uses the `Close` column and leaves `Adj Close` out; RealTest uses both, so its trades then
-  differ. For dividends to count in both, put `Adj Close` in the `Close` column, then delete the `Adj Close` column. If your file has no `Adj Close`, ask your vendor whether its `Close` includes dividends. A sign that it does: for a fund that pays them and never split, an old close is lower than the price published that day.
-- The RealTest scripts also have a switch to read Yahoo's prices. We haven't tested it for the Santa Claus rally; another study's README says if we did.
+- **Dividends**, for the Santa Claus rally. Python uses the `Close` column and leaves `Adj Close` out; RealTest used both in our test, so its trades then
+  differed. For dividends to count in both, put `Adj Close` in the `Close` column, then delete the `Adj Close` column. If your file has no `Adj Close`, ask your vendor whether its `Close` includes dividends. A sign that it does: for a fund that pays them and never split, an old close is lower than the price published that day.
+- Some studies' RealTest scripts have a switch to read Yahoo's prices. We haven't tested it for the Santa Claus rally; another study's README says if it has one, and if we tested it.
 
 ## 5. First run
 
@@ -125,3 +125,5 @@ Open the `cat-reviews` folder in your assistant and ask:
 | RealTest: `CSV DataPath does not exist` | Correct the `DataPath` line. If the script reads the study's own price files, first run the command its README gives to write them. |
 | RealTest: `No files with .csv extension were found` | The folder is empty: put your price files in `data/my_prices/`, or move MADE_UP.csv back. |
 | RealTest: `No symbols were imported` | Check that the files have a header row and commas between the columns (or add `CSVDelim: Semicolon`, section 4). |
+
+The three RealTest messages are the ones it gave in our own tests.
