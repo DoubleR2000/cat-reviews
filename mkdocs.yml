@@ -31,6 +31,9 @@ theme:
 extra_css:
   - css/verdicts.css
 
+extra_javascript:
+  - js/t_value.js
+
 # Visitor counts (GoatCounter: no cookies). The account name from goatcounter.com;
 # leave empty and no counting script is added.
 extra:
@@ -77,6 +80,8 @@ nav:
       - learn/index.md
       - "Quant notes":
           - "1 · Eight ways a backtest lies to you": learn/quant/tools.md
+          - "2 · Meet Mister t: could it be luck?": learn/quant/t-value.md
+          - "3 · When Mister t gets it wrong": learn/quant/t-traps.md
   - About: about.md
   - Subscribe (free): https://buttondown.com/catreviews
   - Reviews: []   # filled by hooks/publish.py from the live reviews

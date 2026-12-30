@@ -95,3 +95,29 @@ svg.slope .name { font-family: var(--md-text-font-family); font-size: 11.5px; }
   font: inherit; padding: .4rem .5rem; border: 1px solid var(--md-default-fg-color--lighter);
   border-radius: 4px; background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
 .subscribe button { justify-self: start; cursor: pointer; }
+
+/* Learn: live experiments (docs/js/learn.js) */
+.learn-sim { background: var(--cat-panel); border: 1px solid var(--cat-line); border-radius: 8px; padding: 0.8rem 1rem; margin: 1.2em 0; }
+.learn-sim-controls { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.learn-sim-controls .md-button { margin: 0; }
+.learn-sim-controls label { color: var(--cat-soft); font-size: 0.75rem; cursor: pointer; }
+.learn-sim canvas { display: block; width: 100%; }
+.learn-sim-count { color: var(--cat-soft); font-size: 0.72rem; margin: 0.5rem 0 0; min-height: 2.4em; }
+.learn-calc { display: grid; gap: 0.5rem; margin-bottom: 0.6rem; }
+.learn-calc label { display: grid; grid-template-columns: 4.2rem 1fr 3.4rem; align-items: center; gap: 0.6rem; color: var(--cat-soft); font-size: 0.75rem; }
+.learn-calc input[type="range"] { width: 100%; accent-color: var(--cat-ok); }
+.learn-calc output { color: var(--cat-ink); font-variant-numeric: tabular-nums; text-align: right; }
+.learn-sim .md-button--primary { background: var(--cat-ok); border-color: var(--cat-ok); color: var(--cat-bg); }
+.learn-sim .md-button--primary:disabled { opacity: 0.55; cursor: wait; }
+.md-typeset .learn-sim .md-button:not(.md-button--primary) { color: var(--cat-ink); border-color: var(--cat-soft); }
+.md-typeset .learn-sim .md-button[hidden] { display: none; }
+.learn-sim select { font: inherit; color: var(--cat-ink); background: var(--cat-bg); border: 1px solid var(--cat-line); border-radius: 4px; padding: 0.2rem; }
+.t-card { background: var(--cat-panel); border: 2px solid var(--cat-ok); border-radius: 10px; padding: 0.6rem 1.2rem; margin: 1.2em 0; }
+.md-typeset .t-card-head { font-size: 1.1rem; font-weight: 600; margin: 0.4em 0; }
+.md-typeset .t-card-foot { color: var(--cat-soft); margin: 0.4em 0; }
+@media print {
+  html:has(body.print-card), body.print-card { display: block; height: auto; min-height: 0; background: #fff; }
+  body.print-card::before, body.print-card::after { display: none; }
+  body.print-card > *:not(.t-card) { display: none; }
+  body.print-card > .t-card, body.print-card > .t-card * { color: #000; background: #fff; }
+}

@@ -615,3 +615,28 @@ def test_no_page_says_pp():
     """Returns and edges are in % on every page, never "pp" beside "%" (his ruling, 2026-12-09)."""
     pages = [f for f in (ROOT / "docs").rglob("*.md")]
     assert [f.name for f in pages if re.search(r"\bpp\b", f.read_text(encoding="utf-8"))] == []
+
+
+# A journal paper, written *Journal* 58(4) or *Journal*, 58(4).
+PAPER = re.compile(r"\*[^*]+\*,?\s+\d+\([\w, /–-]+\)")
+# Written before a DOI was asked for.
+BEFORE_DOIS = {"I-063", "I-065", "I-073", "science"}
+
+
+def papers_without_doi(text):
+    """The entries that cite more journal papers than they give DOIs. A paper that has none says so: (no DOI)."""
+    entries = re.split(r"\n\s*\n|\n(?=\s*- )", text)
+    return [e.strip() for e in entries if len(PAPER.findall(e)) > e.count("](https://doi.org/10.") + e.count("(no DOI)")]
+
+
+def test_a_paper_without_a_doi_is_found():
+    paper = '- A. Writer, "Title", *Some Journal* 58(4), 2002'
+    assert papers_without_doi(paper) == [paper]
+    assert papers_without_doi(paper + ", [doi:10.1/x](https://doi.org/10.1/x)") == papers_without_doi(paper + " (no DOI)") == []
+
+
+@pytest.mark.parametrize("page", sorted((ROOT / "docs").rglob("*.md")), ids=lambda p: p.stem)
+def test_every_paper_has_its_doi(page):
+    if page.stem in BEFORE_DOIS:
+        pytest.skip("written before DOIs were asked for")
+    assert papers_without_doi(page.read_text(encoding="utf-8")) == []

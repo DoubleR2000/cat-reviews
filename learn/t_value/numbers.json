@@ -1,0 +1,251 @@
+{
+ "worthless_lines": {
+  "lines": 1000,
+  "as_good": 47,
+  "best_money": 25306.048566528963,
+  "theory": 0.056923149003329024
+ },
+ "nine_trades": {
+  "average": 1.0,
+  "scatter": 2.0,
+  "swing": 0.6666666666666666,
+  "t": 1.5,
+  "chance": 0.08600164597595565,
+  "chance_many": 0.06680720126885806
+ },
+ "nine_worthless": {
+  "runs": 100000,
+  "within_swing": 68305,
+  "t_1_5": 8553
+ },
+ "sqrt_n": {
+  "scatter": 0.03,
+  "swing": {
+   "5": 0.013467289442138885,
+   "20": 0.006611431873908738,
+   "80": 0.0033784270020989888,
+   "320": 0.0016554878288119307
+  },
+  "formula": {
+   "5": 0.013416407864998738,
+   "20": 0.006708203932499369,
+   "80": 0.0033541019662496844,
+   "320": 0.0016770509831248422
+  }
+ },
+ "levels": {
+  "runs": 100000,
+  "thrown": {
+   "1": 15830,
+   "2": 2317,
+   "3": 141,
+   "4": 6
+  },
+  "theory": {
+   "1": 0.15865525393145707,
+   "2": 0.0227501319481792,
+   "3": 0.001349898031630093,
+   "4": 3.167124183311986e-05
+  }
+ },
+ "sharpe_years": {
+  "sharpe": 0.5,
+  "years": 16.0,
+  "reached": 2024,
+  "runs": 4000
+ },
+ "one_clock": {
+  "days": 2520,
+  "t_days": 1.5811388300841884,
+  "months": 120,
+  "t_months": 1.623787460740587
+ },
+ "fat_tails": {
+  "bell": 0.02345,
+  "fat": 0.02235
+ },
+ "crash_seller": {
+  "true_mean": -0.0007999999999999986,
+  "passed": 1617,
+  "runs": 10000,
+  "quiet": 1617,
+  "no_crash": 0.1608066690215766,
+  "passed_with_crash": 0,
+  "median_t_quiet": 7.7794792152243,
+  "best_t_with_crash": 1.4258728713351092
+ },
+ "daily_crash": {
+  "runs": 10000,
+  "years": 6,
+  "crash": 0.2,
+  "every": 5,
+  "gain_a_day": 0.00015885623510722796,
+  "passed": 0.1578,
+  "passed_with_crash": 0,
+  "crashes_they_met": 0.0,
+  "no_crash": 0.30105074434487583
+ },
+ "crash_grid": [
+  {
+   "years": 6,
+   "crash": 0.2,
+   "every": 5,
+   "passed": 0.1578,
+   "passed_with_crash": 0,
+   "crashes_they_met": 0.0
+  },
+  {
+   "years": 20,
+   "crash": 0.2,
+   "every": 5,
+   "passed": 0.0712,
+   "passed_with_crash": 539,
+   "crashes_they_met": 1.0
+  },
+  {
+   "years": 6,
+   "crash": 0.1,
+   "every": 1,
+   "passed": 0.06,
+   "passed_with_crash": 572,
+   "crashes_they_met": 2.0
+  },
+  {
+   "years": 6,
+   "crash": 0.05,
+   "every": 0.25,
+   "passed": 0.0388,
+   "passed_with_crash": 388,
+   "crashes_they_met": 15.0
+  }
+ ],
+ "crash_noise": {
+  "0.003": {
+   "passed": 0.1578
+  },
+  "0.006": {
+   "passed": 0.0521
+  },
+  "0.01": {
+   "passed": 0.0309
+  }
+ },
+ "bad_day": {
+  "before": 1.5811388300841884,
+  "after": 0.8015564917759433,
+  "yearly_after": 0.02998809996033316,
+  "scatter_after": 0.11833166258044522
+ },
+ "streaks": {
+  "carry": 0.3,
+  "runs": 10000,
+  "passed": 0.0679,
+  "monthly": 0.0249,
+  "theory": 0.07110662096819625
+ },
+ "streak_grid": {
+  "0.0": {
+   "passed": 0.0221,
+   "monthly": 0.0234
+  },
+  "0.1": {
+   "passed": 0.0331,
+   "monthly": 0.0238
+  },
+  "0.2": {
+   "passed": 0.0487,
+   "monthly": 0.0242
+  },
+  "0.3": {
+   "passed": 0.0679,
+   "monthly": 0.0249
+  }
+ },
+ "carry_of_example": {
+  "carry": 0.03300775117847024
+ },
+ "base_rate": {
+  "ideas": 1000,
+  "real": 100,
+  "two": {
+   "level": 2.0,
+   "fake": 22.08,
+   "real": 50.321
+  },
+  "bar": {
+   "level": 2.638257273476751,
+   "fake": 4.571,
+   "real": 26.816
+  }
+ },
+ "just_passed": {
+  "worthless": 0.5582332451861096,
+  "real_reaches_3": 0.16764031251317543
+ },
+ "base_rate_mixes": {
+  "10": {
+   "level": 2.0,
+   "fake": 24.383,
+   "real": 5.022
+  },
+  "100": {
+   "level": 2.0,
+   "fake": 22.08,
+   "real": 50.321
+  },
+  "500": {
+   "level": 2.0,
+   "fake": 12.319,
+   "real": 251.363
+  }
+ },
+ "tries": {
+  "1": {
+   "typical": 0.00658181315768876,
+   "passed": 0.0205,
+   "bar": 2.0
+  },
+  "10": {
+   "typical": 1.4984230769454487,
+   "passed": 0.202,
+   "bar": 2.5758293035489
+  },
+  "50": {
+   "typical": 2.202103966965047,
+   "passed": 0.67825,
+   "bar": 3.090232306167813
+  },
+  "1000": {
+   "typical": 3.192506944924695,
+   "passed": 1.0,
+   "bar": 3.89059188641312
+  }
+ },
+ "copies": {
+  "average": 1.0,
+  "scatter": 1.9123657749350298,
+  "swing": 0.3187276291558383,
+  "t": 3.137475099502783,
+  "chance": 0.001724007480534314,
+  "chance_many": 0.0008520487405373039
+ },
+ "costs": {
+  "before": 5.0,
+  "after": -5.0
+ },
+ "died_halfway": {
+  "runs": 4000,
+  "passed_whole": 0.908,
+  "median_t_whole": 3.288736748009475,
+  "median_t_first": 4.7403978952113635,
+  "median_t_second": 0.011233910283212915,
+  "alive_second_median": 2.3579304708455044,
+  "alive_second_below_2": 0.359,
+  "dead_second_below_1": 0.8455,
+  "alive_second_below_1": 0.08925
+ },
+ "healthy_half": {
+  "typical": 1.118033988749895,
+  "below_1": 0.4530203634930043
+ }
+}
